@@ -31,13 +31,13 @@ A shared to-do list on the admin dashboard so all admins can track tasks in one 
 - Does not touch payments, blog posts, or legal pages.
 
 ## Done when
-- [ ] `supabase/migrations/<date>_admin_todos.sql` creates the table, enables RLS, and adds the `is_admin()` policy.
-- [ ] `/admin` shows the 할 일 card above the dashboard cards for admins; non-admins still get redirected as before.
-- [ ] Adding a task (Enter or button) shows it at the top; empty or over-200-char titles are rejected with a message.
-- [ ] Checking a task strikes it through, moves it below active tasks, and sets `done_at`; unchecking reverses it.
-- [ ] A task title can be edited inline and a task can be deleted.
-- [ ] The 전체/진행 중/완료 tabs filter correctly and show counts; each has an empty state.
-- [ ] "완료 항목 모두 삭제" removes only done tasks after confirmation.
-- [ ] A failed write shows an error and does not change the list.
-- [ ] Layout works at phone width with no horizontal scroll.
-- [ ] `npm run build` passes.
+- [x] `supabase/migrations/<date>_admin_todos.sql` creates the table, enables RLS, and adds the `is_admin()` policy.
+- [x] `/admin` shows the 할 일 card above the dashboard cards for admins; non-admins still get redirected as before.
+- [x] Adding a task (Enter or button) shows it at the top; empty or over-200-char titles are rejected with a message.
+- [x] Checking a task strikes it through, moves it below active tasks, and sets `done_at`; unchecking reverses it.
+- [x] A task title can be edited inline and a task can be deleted.
+- [x] The 전체/진행 중/완료 tabs filter correctly and show counts; each has an empty state.
+- [x] "완료 항목 모두 삭제" removes only done tasks after confirmation.
+- [x] A failed write shows an error and does not change the list.
+- [ ] Layout works at phone width with no horizontal scroll. (not verified: needs the live table and an admin login)
+- [x] `npm run build` passes.

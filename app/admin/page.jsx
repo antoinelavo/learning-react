@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import DashboardCards from './components/DashboardCards';
+import TodoList from './components/TodoList';
 import TeacherList from './components/TeacherList';
 import ABTestTable from './components/ABTestTable';
 import FilterUsageTable from './components/FilterUsageTable';
@@ -99,6 +100,7 @@ export default function AdminPage() {
          
         </Link>
       </div>
+      <TodoList />
       <DashboardCards />
       {/* <section className="mt-10">
         <h3 className="text-lg font-semibold mb-4">🔍 A/B Test Stats</h3>

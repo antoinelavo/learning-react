@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Badge, Button, Card, Chip, Notice } from '@/components/ui';
-import { EVENT_CATEGORIES } from '@/data/exam-events';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { Badge, Button, Card, Chip } from '@/components/ui';
+import { EVENT_CATEGORIES, EXAM_EVENTS } from '@/data/exam-events';
 import {
   eventCountdown,
+  eventEnd,
   formatEventDate,
   googleCalendarUrl,
   kstToday,
@@ -14,23 +16,24 @@ import {
   writeSelectedEventId,
 } from '@/lib/examCalendar';
 
-const CATEGORY_COLOR = { IB: 'blue', SAT: 'orange', ADMISSION: 'green' };
+const CATEGORY_COLOR = { IB: 'blue', SAT: 'orange' };
 const CATEGORY_LABEL = Object.fromEntries(EVENT_CATEGORIES.map((c) => [c.value, c.label]));
-
-function monthKey(event) {
-  return event.start.slice(0, 7);
-}
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const pad = (n) => String(n).padStart(2, '0');
 
 function monthLabel(ym) {
   const [y, m] = ym.split('-');
   return `${y}년 ${Number(m)}월`;
 }
 
-const pad = (n) => String(n).padStart(2, '0');
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+function addMonths(ym, delta) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+}
 
-// Month grid: days inside an IB or 입시 range are tinted, SAT dates get an
-// orange ring. The whole of a multi-week range (e.g. IB May) is highlighted.
+// One month grid. Days inside an IB range are tinted blue (the whole of a
+// multi-week range is highlighted), SAT dates are tinted orange.
 function MonthGrid({ ym, events, today }) {
   const [y, m] = ym.split('-').map(Number);
   const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
@@ -38,36 +41,32 @@ function MonthGrid({ ym, events, today }) {
   const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
 
   const classify = (date) => {
-    let tint = '';
+    let ib = false;
     let sat = false;
     for (const e of events) {
-      const end = e.end || e.start;
-      if (date < e.start || date > end) continue;
-      if (e.category === 'IB') tint = 'ib';
-      else if (e.category === 'ADMISSION' && tint !== 'ib') tint = 'adm';
-      else if (e.category === 'SAT') sat = true;
+      if (date < e.start || date > eventEnd(e)) continue;
+      if (e.category === 'IB') ib = true;
+      if (e.category === 'SAT') sat = true;
     }
-    return { tint, sat };
+    return { ib, sat };
   };
 
   return (
-    <div className="grid grid-cols-7 gap-1 mb-3 text-center text-xs" role="img" aria-label={`${monthLabel(ym)} 달력`}>
+    <div className="grid grid-cols-7 gap-1 text-center text-sm" role="img" aria-label={`${monthLabel(ym)} 달력`}>
       {WEEKDAYS.map((d) => (
-        <div key={d} className="text-gray-400 py-1">{d}</div>
+        <div key={d} className="text-xs text-gray-400 py-1">{d}</div>
       ))}
       {cells.map((d, i) => {
         if (d == null) return <div key={`e${i}`} />;
         const date = `${ym}-${pad(d)}`;
-        const { tint, sat } = classify(date);
+        const { ib, sat } = classify(date);
         return (
           <div
             key={date}
             className={[
-              'rounded-md py-1.5',
-              tint === 'ib' ? 'bg-blue-100 text-blue-800 font-semibold' : '',
-              tint === 'adm' ? 'bg-green-100 text-green-800 font-semibold' : '',
-              !tint ? 'text-gray-600' : '',
-              sat ? 'ring-2 ring-orange-400' : '',
+              'rounded-md py-2',
+              ib ? 'bg-blue-100 text-blue-800 font-semibold' : sat ? 'bg-orange-100 text-orange-800 font-semibold' : 'text-gray-600',
+              ib && sat ? 'ring-2 ring-orange-400' : '',
               date === today ? 'outline outline-2 outline-gray-800' : '',
             ].join(' ')}
           >
@@ -83,26 +82,31 @@ export default function CalendarClient({ initialToday }) {
   const [today, setToday] = useState(initialToday);
   const [filter, setFilter] = useState('ALL');
   const [selectedId, setSelectedId] = useState(null);
+  const [viewYm, setViewYm] = useState(() => (resolveTargetEvent(null, initialToday)?.start || initialToday).slice(0, 7));
 
   useEffect(() => {
-    setToday(kstToday());
-    setSelectedId(readSelectedEventId());
+    const t = kstToday();
+    const saved = readSelectedEventId();
+    setToday(t);
+    setSelectedId(saved);
+    setViewYm((resolveTargetEvent(saved, t)?.start || t).slice(0, 7));
   }, []);
 
   const target = resolveTargetEvent(selectedId, today);
-  const events = useMemo(
-    () => upcomingEvents(today).filter((e) => filter === 'ALL' || e.category === filter),
-    [today, filter]
+  const upcoming = useMemo(() => upcomingEvents(today), [today]);
+  const filtered = useMemo(
+    () => upcoming.filter((e) => filter === 'ALL' || e.category === filter),
+    [upcoming, filter]
   );
-  const groups = useMemo(() => {
-    const map = new Map();
-    events.forEach((e) => {
-      const key = monthKey(e);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key).push(e);
-    });
-    return Array.from(map.entries());
-  }, [events]);
+
+  // Months from this month to the last month that has an event.
+  const minYm = today.slice(0, 7);
+  const lastEvent = EXAM_EVENTS.reduce((max, e) => (eventEnd(e) > max ? eventEnd(e) : max), today);
+  const maxYm = lastEvent.slice(0, 7);
+
+  const monthStart = `${viewYm}-01`;
+  const monthEnd = `${viewYm}-31`;
+  const monthEvents = filtered.filter((e) => e.start <= monthEnd && eventEnd(e) >= monthStart);
 
   const chooseTarget = (id) => {
     setSelectedId(id);
@@ -111,9 +115,9 @@ export default function CalendarClient({ initialToday }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-4">
-      <h1 className="text-2xl font-bold mb-1">시험·입시 일정 캘린더</h1>
+      <h1 className="text-2xl font-bold mb-1">IB·SAT 시험 일정</h1>
       <p className="text-sm text-gray-600 mb-4">
-        SAT 시험과 대학 입시 일정을 한곳에서 확인하세요. 모든 일정에 공식 출처와 확인일이 있습니다.
+        IB와 SAT 일정을 한곳에서 확인하세요. 모든 일정에 공식 출처와 확인일이 있습니다.
       </p>
 
       {target && (
@@ -135,58 +139,75 @@ export default function CalendarClient({ initialToday }) {
         ))}
       </div>
 
-      {groups.length === 0 ? (
-        <Card padding="sm" className="text-center text-gray-600">예정된 일정이 없습니다.</Card>
+      <Card padding="sm" className="mb-4">
+        <div className="flex items-center justify-between mb-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="이전 달"
+            disabled={viewYm <= minYm}
+            onClick={() => setViewYm(addMonths(viewYm, -1))}
+          >
+            <ChevronLeftIcon className="w-5 h-5" />
+          </Button>
+          <h2 className="text-base font-bold m-0">{monthLabel(viewYm)}</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="다음 달"
+            disabled={viewYm >= maxYm}
+            onClick={() => setViewYm(addMonths(viewYm, 1))}
+          >
+            <ChevronRightIcon className="w-5 h-5" />
+          </Button>
+        </div>
+        <MonthGrid ym={viewYm} events={monthEvents} today={today} />
+      </Card>
+
+      {monthEvents.length === 0 ? (
+        <Card padding="sm" className="text-center text-gray-600">이 달에는 일정이 없습니다.</Card>
       ) : (
-        groups.map(([month, list]) => (
-          <section key={month} className="mb-6">
-            <h2 className="text-base font-bold mb-2">{monthLabel(month)}</h2>
-            <MonthGrid ym={month} events={events} today={today} />
-            <ul className="space-y-3 list-none p-0 m-0">
-              {list.map((e) => {
-                const isTarget = target?.id === e.id;
-                return (
-                  <li key={e.id}>
-                    <Card padding="sm">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge color={CATEGORY_COLOR[e.category]}>{CATEGORY_LABEL[e.category]}</Badge>
-                            {isTarget && <Badge color="gray">내 D-day</Badge>}
-                          </div>
-                          <p className="font-semibold m-0">{e.title}</p>
-                          <p className="text-sm text-gray-600 m-0 mt-0.5">{formatEventDate(e)}</p>
-                          {e.note && <p className="text-xs text-gray-500 m-0 mt-1">{e.note}</p>}
-                        </div>
-                        <span className="text-lg font-bold text-blue-600 shrink-0">
-                          {eventCountdown(e, today)}
-                        </span>
+        <ul className="space-y-3 list-none p-0 m-0">
+          {monthEvents.map((e) => {
+            const isTarget = target?.id === e.id;
+            return (
+              <li key={e.id}>
+                <Card padding="sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge color={CATEGORY_COLOR[e.category]}>{CATEGORY_LABEL[e.category]}</Badge>
+                        {isTarget && <Badge color="gray">내 D-day</Badge>}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 mt-3">
-                        <Button href={googleCalendarUrl(e)} external target="_blank" rel="noopener noreferrer" variant="secondary" size="sm">
-                          Google 캘린더에 추가
-                        </Button>
-                        {e.target && !isTarget && (
-                          <Button variant="tinted" size="sm" onClick={() => chooseTarget(e.id)}>
-                            D-day로 설정
-                          </Button>
-                        )}
-                        <a
-                          href={e.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-gray-500 underline ml-auto"
-                        >
-                          출처 · {e.lastVerified} 확인
-                        </a>
-                      </div>
-                    </Card>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
+                      <p className="font-semibold m-0">{e.title}</p>
+                      <p className="text-sm text-gray-600 m-0 mt-0.5">{formatEventDate(e)}</p>
+                      {e.note && <p className="text-xs text-gray-500 m-0 mt-1">{e.note}</p>}
+                    </div>
+                    <span className="text-lg font-bold text-blue-600 shrink-0">{eventCountdown(e, today)}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
+                    <Button href={googleCalendarUrl(e)} external target="_blank" rel="noopener noreferrer" variant="secondary" size="sm">
+                      Google 캘린더에 추가
+                    </Button>
+                    {!isTarget && (
+                      <Button variant="tinted" size="sm" onClick={() => chooseTarget(e.id)}>
+                        D-day로 설정
+                      </Button>
+                    )}
+                    <a
+                      href={e.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-gray-500 underline ml-auto"
+                    >
+                      출처 · {e.lastVerified} 확인
+                    </a>
+                  </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

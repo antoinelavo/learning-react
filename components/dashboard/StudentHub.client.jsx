@@ -15,19 +15,8 @@ import {
 import { timeAgo } from '@/lib/timeAgo';
 
 const SHORTCUTS = [
-  { href: '/find', label: '선생님 찾기' },
-  { href: '/hagwons', label: 'IB 학원' },
-  { href: '/sat-hagwons', label: 'SAT 학원' },
-  { href: '/community', label: '커뮤니티' },
   { href: '/tools/ib-calculator', label: 'IB 성적 계산기' },
   { href: '/tools/calendar', label: '시험 일정' },
-];
-
-const GUIDES = [
-  { href: '/blog/ib-ia-how-to-write', label: 'IA 작성법' },
-  { href: '/blog/ib-ee-topics', label: 'EE 주제' },
-  { href: '/blog/ib-tok-essay', label: 'TOK 에세이' },
-  { href: '/blog/IB-exam-schedule', label: 'IB 시험 일정 가이드' },
 ];
 
 function SectionTitle({ children, action }) {
@@ -52,7 +41,7 @@ function DdayCard() {
   return (
     <Card padding="sm">
       <SectionTitle
-        action={<Button href="/tools/calendar" variant="tinted" size="sm">전체 일정</Button>}
+        action={<Button href="/tools/calendar" variant="tinted" size="sm">전체 일정 보기</Button>}
       >
         D-day
       </SectionTitle>
@@ -145,8 +134,6 @@ function ChatsCard({ user }) {
 export default function StudentHub({ user, onLogout, onDelete }) {
   return (
     <div className="max-w-3xl mx-auto space-y-4">
-      <h1 className="text-2xl font-bold m-0">내 대시보드</h1>
-
       <DdayCard />
       <ChatsCard user={user} />
 
@@ -163,15 +150,9 @@ export default function StudentHub({ user, onLogout, onDelete }) {
 
       <Card padding="sm">
         <SectionTitle>바로가기</SectionTitle>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {SHORTCUTS.map((s) => (
             <Button key={s.href} href={s.href} variant="secondary" size="sm">{s.label}</Button>
-          ))}
-        </div>
-        <p className="text-xs text-gray-500 mt-4 mb-2">IB 가이드</p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {GUIDES.map((s) => (
-            <Button key={s.href} href={s.href} variant="tinted" size="sm">{s.label}</Button>
           ))}
         </div>
       </Card>

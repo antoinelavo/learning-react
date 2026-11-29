@@ -1,14 +1,14 @@
 # Spec: Student dashboard hub, IB calculator and exam calendar
 
 ## Goal
-Give students a reason to come back: a real dashboard hub (D-day, chats, requests, shortcuts) plus two public tools, an IB grade calculator and an IB/SAT/admission date calendar. Modeled on Clastify's calculator, RevisionDojo's planner and ManageBac's calendar, adapted to Korean IB students.
+Give students a reason to come back: a real dashboard hub (D-day, chats, requests, shortcuts) plus two public tools, an IB grade calculator and an IB/SAT date calendar. Modeled on Clastify's calculator, RevisionDojo's planner and ManageBac's calendar, adapted to Korean IB students.
 
 ## Included
-- **Student dashboard** (`/dashboard`, student role only; teacher and admin views unchanged). Sections in this order:
-  1. D-day card: the exam the student picked, days remaining, link to the calendar.
+- **Student dashboard** (`/dashboard`, student role only; teacher and admin views unchanged; no page title). Sections in this order:
+  1. D-day card: the event the student picked, days remaining, a 전체 일정 보기 button to the calendar.
   2. Unread chats: unread count plus the latest conversations, linking to the chat panel.
   3. My tutor requests: each of the student's `student_jobs` with status and view count, a 새 요청 올리기 button, and an empty state.
-  4. Shortcuts: 선생님 찾기, 학원, SAT 학원, 커뮤니티, IB 성적 계산기, IB 시험 일정, and blog guides (IA, EE, TOK, exam schedule).
+  4. Shortcuts: 바로가기 to IB 성적 계산기 and 시험 일정 only (links already in the menu bar and blog guides are left out).
   5. My community posts: link to `/community/me`.
   6. Account settings: the existing email toggle, logout and delete, moved to the bottom.
 - **IB grade calculator** at `/tools/ib-calculator` (public, no login):
@@ -19,9 +19,9 @@ Give students a reason to come back: a real dashboard hub (D-day, chats, request
   - Each subject links to its official IB subject brief or guide.
   - Inputs saved in the browser only.
 - **Exam calendar** at `/tools/calendar` (public, no login):
-  - Events: IB May and November exam windows and results days, SAT dates and registration deadlines in Korea, Korean admission dates (수시/정시 windows, 대교협/adiga).
-  - Chronological list by month, D-day counter, category filters (IB, SAT, 입시), "Google 캘린더에 추가" link per event.
-  - The student can pick which exam to count down to; the choice is remembered in the browser and drives the dashboard D-day card.
+  - Events: IB exam sessions and SAT dates and registration deadlines in Korea. Korean admission dates are not included.
+  - One month grid with previous/next month buttons (no separate grid per month), the selected month's events listed below it, category filters (IB, SAT), D-day counter, "Google 캘린더에 추가" link per event.
+  - The student can set any event as the D-day (counting to its first day); the choice is remembered in the browser and drives the dashboard D-day card.
 - Data files in `data/` (events, subject weightings, core matrix) with a `lastVerified` date and an official source URL per entry.
 - Both tool pages added to `public/sitemap.xml` via `scripts/generate-sitemap.js`, with metadata and Korean titles and descriptions.
 

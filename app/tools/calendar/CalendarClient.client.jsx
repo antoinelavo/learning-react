@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { Badge, Button, Card, Chip } from '@/components/ui';
+import { Badge, Button, Card, Chip, InfoTip } from '@/components/ui';
 import { EVENT_CATEGORIES, EXAM_EVENTS } from '@/data/exam-events';
 import {
   eventCountdown,
@@ -115,10 +115,7 @@ export default function CalendarClient({ initialToday }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-4">
-      <h1 className="text-2xl font-bold mb-1">IB·SAT 시험 일정</h1>
-      <p className="text-sm text-gray-600 mb-4">
-        IB와 SAT 일정을 한곳에서 확인하세요. 모든 일정에 공식 출처와 확인일이 있습니다.
-      </p>
+      <h1 className="text-2xl font-bold mb-4">IB·SAT 시험 일정</h1>
 
       {target && (
         <Card padding="sm" className="mb-4 flex items-center justify-between gap-3">
@@ -179,9 +176,11 @@ export default function CalendarClient({ initialToday }) {
                         <Badge color={CATEGORY_COLOR[e.category]}>{CATEGORY_LABEL[e.category]}</Badge>
                         {isTarget && <Badge color="gray">내 D-day</Badge>}
                       </div>
-                      <p className="font-semibold m-0">{e.title}</p>
+                      <p className="font-semibold m-0 flex items-center gap-1">
+                        {e.title}
+                        {e.note && <InfoTip>{e.note}</InfoTip>}
+                      </p>
                       <p className="text-sm text-gray-600 m-0 mt-0.5">{formatEventDate(e)}</p>
-                      {e.note && <p className="text-xs text-gray-500 m-0 mt-1">{e.note}</p>}
                     </div>
                     <span className="text-lg font-bold text-blue-600 shrink-0">{eventCountdown(e, today)}</span>
                   </div>
@@ -200,7 +199,7 @@ export default function CalendarClient({ initialToday }) {
                       rel="noopener noreferrer"
                       className="text-xs text-gray-500 underline ml-auto"
                     >
-                      출처 · {e.lastVerified} 확인
+                      출처
                     </a>
                   </div>
                 </Card>

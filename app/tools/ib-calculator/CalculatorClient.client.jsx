@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Badge, Button, Card, Input, Notice, Select } from '@/components/ui';
+import { Badge, Button, Card, InfoTip, Input, Notice, Select } from '@/components/ui';
 import { DP_PASSING_CRITERIA_URL, IB_SUBJECTS, SUBJECTS_BY_KEY } from '@/data/ib-subjects';
 import {
   DEFAULT_BANDS,
@@ -119,21 +119,24 @@ function SubjectRow({ index, row, bands, taken, onChange }) {
               </div>
             );
           })}
-          <p className="text-sm text-gray-600 m-0">
-            {result.percent != null
-              ? `환산 점수 ${result.percent.toFixed(1)} / 100`
-              : '모든 항목의 점수와 만점을 입력하면 계산됩니다.'}
-          </p>
-          <p className="text-xs text-gray-500 m-0">
-            {subject.edition} 교육과정 기준입니다. 만점은 해당 시험지나 채점 기준에 적힌 값을 입력하세요.{' '}
-            {subject.sources.map((s, i) => (
-              <span key={s.url}>
-                {i > 0 && ' · '}
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-gray-600 m-0">
+              {result.percent != null ? `환산 점수 ${result.percent.toFixed(1)} / 100` : '점수와 만점을 입력하세요.'}
+            </p>
+            <InfoTip align="right">
+              {subject.edition} 교육과정 기준입니다. 만점은 시험지나 채점 기준에 적힌 값을 입력하세요.
+              <span className="block mt-1">
+                {subject.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && ' · '}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                      {subject.sources.length > 1 ? `출처 ${i + 1}` : '출처'}
+                    </a>
+                  </span>
+                ))}
               </span>
-            ))}
-            {' '}· {subject.lastVerified} 확인
-          </p>
+            </InfoTip>
+          </div>
         </div>
       )}
 
@@ -204,19 +207,14 @@ export default function CalculatorClient() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-4">
-      <h1 className="text-2xl font-bold mb-1">IB 성적 계산기</h1>
-      <p className="text-sm text-gray-600 mb-4">
-        시험과 IA 점수를 입력하면 공식 비중으로 환산해 과목별 예상 등급과 디플로마 총점(45점 만점)을 계산합니다.
-      </p>
-
-      <Notice color="yellow" className="mb-4">
-        <p className="m-0 font-semibold">예상 등급은 추정치입니다.</p>
-        <p className="m-0 mt-1 text-xs">
-          IB는 시험 세션마다 등급 구간(grade boundary)을 정하고 이를 공개하지 않습니다. 아래 기본 구간은 공식 값이 아니므로
-          참고용으로만 쓰고, 필요하면 직접 수정하세요. 과목 이름 옆에 표시된 시험 연도가 내가 치르는 교육과정과 맞는지
-          확인하세요. 목록에 없는 과목은 &quot;기타 과목&quot;으로 등급을 직접 입력해 총점만 계산할 수 있습니다.
-        </p>
-      </Notice>
+      <div className="flex items-center gap-1 mb-4">
+        <h1 className="text-2xl font-bold m-0">IB 성적 계산기</h1>
+        <InfoTip>
+          예상 등급은 추정치입니다. IB는 세션마다 등급 구간을 정하고 공개하지 않아, 기본 구간은 공식 값이 아닙니다
+          (아래에서 수정할 수 있어요). 과목명 옆의 시험 연도가 내 교육과정과 맞는지 확인하고, 목록에 없는 과목은
+          &quot;기타 과목&quot;으로 등급을 직접 입력하세요.
+        </InfoTip>
+      </div>
 
       <div className="space-y-3">
         {rows.map((row, i) => (
@@ -232,7 +230,13 @@ export default function CalculatorClient() {
       </div>
 
       <Card padding="sm" className="mt-4 space-y-3">
-        <h2 className="text-base font-bold m-0">TOK / EE 코어 점수</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="text-base font-bold m-0">TOK / EE 코어 점수</h2>
+          <InfoTip>
+            IB의 Core points matrix 기준입니다.{' '}
+            <a href={DP_PASSING_CRITERIA_URL} target="_blank" rel="noopener noreferrer" className="underline">출처</a>
+          </InfoTip>
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <Select aria-label="TOK 성적" value={tok} onChange={(e) => setTok(e.target.value)}>
             <option value="">TOK 성적</option>
@@ -248,21 +252,22 @@ export default function CalculatorClient() {
           </Select>
         </div>
         {!coreResult ? (
-          <p className="text-sm text-gray-600 m-0">TOK와 EE 성적을 고르면 코어 점수가 계산됩니다.</p>
+          <p className="text-sm text-gray-600 m-0">성적을 고르면 계산됩니다.</p>
         ) : coreResult.failing ? (
-          <Notice color="red" compact>TOK 또는 EE가 E이면 디플로마를 받을 수 없습니다 (IB의 Failing condition).</Notice>
+          <Notice color="red" compact>TOK 또는 EE가 E이면 디플로마를 받을 수 없습니다.</Notice>
         ) : (
           <p className="text-sm m-0">코어 점수 <strong>{coreResult.points}점</strong></p>
         )}
-        <p className="text-xs text-gray-500 m-0">
-          IB의{' '}
-          <a href={DP_PASSING_CRITERIA_URL} target="_blank" rel="noopener noreferrer" className="underline">Core points matrix</a>
-          를 기준으로 계산합니다.
-        </p>
       </Card>
 
       <Card padding="sm" className="mt-4 space-y-3">
-        <h2 className="text-base font-bold m-0">디플로마 총점</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="text-base font-bold m-0">디플로마 총점</h2>
+          <InfoTip>
+            CAS 이수와 TOK·EE 조건은 학교와 IB가 확인합니다.{' '}
+            <a href={DP_PASSING_CRITERIA_URL} target="_blank" rel="noopener noreferrer" className="underline">출처</a>
+          </InfoTip>
+        </div>
         <p className="text-3xl font-bold m-0">
           {diploma.total}
           <span className="text-base font-medium text-gray-500"> / {DIPLOMA_MAX_POINTS}</span>
@@ -277,17 +282,15 @@ export default function CalculatorClient() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-600 m-0">6과목의 등급이 모두 정해지면 수여 조건을 확인해 드립니다.</p>
+          <p className="text-sm text-gray-600 m-0">6과목 등급을 정하면 수여 조건을 확인합니다.</p>
         )}
-        <p className="text-xs text-gray-500 m-0">
-          CAS 이수, TOK·EE 성적 조건은 학교와 IB가 확인합니다. 전체 조건은{' '}
-          <a href={DP_PASSING_CRITERIA_URL} target="_blank" rel="noopener noreferrer" className="underline">IB 공식 안내</a>를 확인하세요.
-        </p>
       </Card>
 
       <Card padding="sm" className="mt-4 space-y-3">
-        <h2 className="text-base font-bold m-0">등급 구간 설정 (추정치)</h2>
-        <p className="text-xs text-gray-500 m-0">각 등급의 최소 환산 점수(%)입니다.</p>
+        <div className="flex items-center gap-1">
+          <h2 className="text-base font-bold m-0">등급 구간 (추정치)</h2>
+          <InfoTip>각 등급의 최소 환산 점수(%)입니다. 공식 값이 아니니 필요하면 수정하세요.</InfoTip>
+        </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {[7, 6, 5, 4, 3, 2].map((g) => (
             <label key={g} className="text-xs text-gray-600">

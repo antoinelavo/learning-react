@@ -18,7 +18,7 @@ export const EVENT_CATEGORIES = [
 
 const COLLEGE_BOARD = 'https://satsuite.collegeboard.org/sat/dates-deadlines';
 
-const SAT_REG_NOTE = '마감은 미국 동부 시간 밤 11시 59분 기준이라 한국 시간으로는 다음 날 낮입니다.';
+const SAT_REG_NOTE = '미국 동부 시간 밤 11시 59분 마감 (한국 시간 다음 날 낮).';
 
 export const EXAM_EVENTS = [
   // --- IB ---------------------------------------------------------------
@@ -28,10 +28,10 @@ export const EXAM_EVENTS = [
   {
     id: 'ib-2027-05',
     category: 'IB',
-    title: 'IB 5월 시험 세션',
+    title: 'IB Final Exams',
     start: '2027-05-01',
     end: '2027-05-31',
-    note: '5월 1일을 기준으로 D-day를 계산합니다. 과목별 정확한 시험 날짜는 IB 공식 일정이 나오면 업데이트되며, 그 전에는 학교 IB 코디네이터에게 확인하세요.',
+    note: '5월 1일 기준 D-day입니다. 과목별 정확한 날짜는 IB 공식 일정이 나오면 업데이트됩니다.',
     sourceUrl: 'https://www.ibo.org/programmes/diploma-programme/assessment-and-exams/',
     lastVerified: '2026-11-28',
   },

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge, Button, Card } from '@/components/ui';
+import { Badge, Button, Card, InfoTip } from '@/components/ui';
 import EmailNotificationToggle from '@/components/chat/EmailNotificationToggle.client';
 import { useChat } from '@/contexts/ChatContext';
 import { getConversationsWithParticipants } from '@/lib/chat/chatClient';
@@ -97,7 +97,7 @@ function ChatsCard({ user }) {
         <p className="text-sm text-gray-500 m-0">불러오는 중...</p>
       ) : conversations.length === 0 ? (
         <div className="text-sm text-gray-600">
-          <p className="m-0 mb-3">아직 대화가 없습니다. 마음에 드는 선생님께 먼저 메시지를 보내보세요.</p>
+          <p className="m-0 mb-3">아직 대화가 없습니다.</p>
           <Button href="/find" size="sm">선생님 찾기</Button>
         </div>
       ) : (
@@ -138,10 +138,15 @@ export default function StudentHub({ user, onLogout, onDelete }) {
       <ChatsCard user={user} />
 
       <Card padding="sm">
-        <SectionTitle>과외 요청</SectionTitle>
-        <p className="text-sm text-gray-600 m-0 mb-3">
-          요청 글은 계정과 연결되지 않고, 글을 올릴 때 정한 수정 비밀번호로 관리합니다. 요청 목록에서 내 글을 찾아 수정하거나 마감할 수 있어요.
-        </p>
+        <SectionTitle
+          action={
+            <InfoTip align="right">
+              요청 글은 계정과 연결되지 않고, 글을 올릴 때 정한 수정 비밀번호로 관리합니다.
+            </InfoTip>
+          }
+        >
+          과외 요청
+        </SectionTitle>
         <div className="flex flex-wrap gap-2">
           <Button href="/students/new" size="sm">새 요청 올리기</Button>
           <Button href="/students" variant="secondary" size="sm">요청 목록 보기</Button>
@@ -159,14 +164,12 @@ export default function StudentHub({ user, onLogout, onDelete }) {
 
       <Card padding="sm">
         <SectionTitle>커뮤니티</SectionTitle>
-        <p className="text-sm text-gray-600 m-0 mb-3">내가 쓴 글, 댓글, 스크랩을 한곳에서 볼 수 있어요.</p>
         <Button href="/community/me" variant="secondary" size="sm">내 활동 보기</Button>
       </Card>
 
       <Card padding="sm">
         <SectionTitle>계정 설정</SectionTitle>
         {user?.email && <p className="text-sm font-medium m-0 mb-1">계정 아이디: {user.email}</p>}
-        <p className="text-sm text-gray-600 m-0">학생 계정으로 로그인하셨습니다.</p>
         <div className="mt-3">
           <EmailNotificationToggle userId={user.id} />
         </div>

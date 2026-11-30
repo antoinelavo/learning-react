@@ -7,7 +7,6 @@ import { useChat } from '@/contexts/ChatContext';
 import { getConversationsWithParticipants } from '@/lib/chat/chatClient';
 import {
   eventCountdown,
-  formatEventDate,
   kstToday,
   readSelectedEventId,
   resolveTargetEvent,
@@ -39,27 +38,24 @@ function DdayCard() {
   }, []);
 
   return (
-    <Card padding="sm">
-      <SectionTitle
-        action={<Button href="/tools/calendar" variant="tinted" size="sm">전체 일정 보기</Button>}
-      >
-        D-day
-      </SectionTitle>
+    <Card padding="sm" className="text-center">
       {!today ? (
-        <p className="text-sm text-gray-500 m-0">불러오는 중...</p>
+        <p className="text-sm text-gray-500 m-0 py-6">불러오는 중...</p>
       ) : target ? (
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-semibold m-0 truncate">{target.title}</p>
-            <p className="text-sm text-gray-600 m-0">{formatEventDate(target)}</p>
-          </div>
-          <span className="text-2xl font-bold text-blue-600 shrink-0">
+        <>
+          <p className="m-0 pt-2 text-6xl font-extrabold leading-none tracking-tight text-blue-600">
             {eventCountdown(target, today)}
-          </span>
-        </div>
+          </p>
+          <p className="m-0 mt-3 text-sm text-gray-600">{target.title}</p>
+        </>
       ) : (
-        <p className="text-sm text-gray-600 m-0">예정된 일정이 없습니다.</p>
+        <p className="text-sm text-gray-600 m-0 py-6">예정된 일정이 없습니다.</p>
       )}
+      <div className="mt-4 flex justify-center">
+        <Button href="/tools/calendar" variant="ghost" size="sm" className="text-gray-500">
+          전체 일정 보기
+        </Button>
+      </div>
     </Card>
   );
 }

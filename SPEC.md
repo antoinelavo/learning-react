@@ -1,43 +1,31 @@
-# Spec: Admin to-do list
+# Spec: Manual test of teacher auto-approval (rejected case)
 
 ## Goal
-A shared to-do list on the admin dashboard so all admins can track tasks in one place.
+Check on the live site that a teacher profile with missing info is NOT auto-approved and stays pending. No code changes.
 
 ## Included
-- New "할 일" card on `/admin`, placed above `DashboardCards` (new component `app/admin/components/TodoList.jsx`).
-- Quick add: text input, Enter or "추가" button adds a task.
-- Toggle done/not done with a checkbox. Done tasks stay in the list, struck through.
-- Edit a task title inline; delete a single task.
-- Filter tabs (shared `Tabs` kit): 전체 / 진행 중 / 완료, with the active count shown.
-- "완료 항목 모두 삭제" button removes all done tasks (with a confirm).
-- Empty states for each filter; loading and error states.
-- New table `admin_todos` via a new migration file in `supabase/migrations/` (written, never run).
+- Supabase (project `scdoramzssnimcbsojml`), account `testaccount@example.com` (`users.id` 55428f80-c593-413b-a2c5-69bd9b3bbd40):
+  - Set `users.role` to `teacher`.
+  - Delete the old teacher row `teachers.id = 1` (approved, `is_test = true`) so it cannot trigger the `duplicate` rule.
+- The user logs in as the test account and submits `/apply` with some info removed (for example a long intro under 100 characters, or no photo).
+- Read-only check of the new `teachers` row: `status` stays `pending`, `is_test = false`.
+- After the test, delete the new teacher row. The account stays `teacher` unless the user asks to revert it to `student`.
 
 ## Not included
-- Priority, due dates, notes, assignees, drag reorder.
-- Showing who created or completed a task (`created_by` is stored but not displayed).
-- Notifications, email, per-admin private lists, realtime sync (a reload or re-fetch after each action is enough).
-- Any page other than `/admin`; no sitemap or SEO changes.
+- Testing the approved case (can be a second round).
+- Changes to code, migrations, RLS, payments or emails.
+- Any other teacher or user rows.
 
 ## Rules
-- Table `admin_todos`: `id uuid pk default gen_random_uuid()`, `title text not null` (1-200 chars, trimmed), `done boolean not null default false`, `created_by uuid references auth.users(id) default auth.uid()`, `created_at timestamptz default now()`, `done_at timestamptz` (set when marked done, cleared when un-done).
-- RLS on. One policy `for all to authenticated using (public.is_admin()) with check (public.is_admin())`, matching the existing pattern in `20261011_security_rls.sql`. No anon access.
-- The component reads and writes through the shared anon client in `lib/supabase.js`; RLS is the real protection. No service-role key, no new API routes.
-- Sort: active tasks first (newest on top), done tasks after (most recently done first).
-- Use the shared UI kit (`Button`, `Input`, `Tabs`, `cardClasses`, `Notice`). Real buttons for actions, no arrow glyphs. Text is Korean; code and comments are English.
-- Mobile: single column, tap targets at least 40px, no horizontal scroll.
-- A failed write shows an error `Notice` and leaves the list unchanged (no silent failures).
-- Ask-before-changing area touched: database. The migration file is added to the repo only. It must be run by hand in the Supabase dashboard; the build does not run it.
-- Does not touch payments, blog posts, or legal pages.
+- Only touch rows tied to `testaccount@example.com`. Look at each row before changing or deleting it.
+- `is_test` stays `false` on the new row, as requested. While the row exists it could show on `/find` if approved; it should not be, in this case.
+- Writes go through the Supabase connector. No migration files are added.
+- If the row-1 delete fails on a foreign key, stop and report; do not cascade.
+- Expected result reasons (from `lib/teacherAutoApprove.js`): `incomplete` or `short_intro`.
 
 ## Done when
-- [x] `supabase/migrations/<date>_admin_todos.sql` creates the table, enables RLS, and adds the `is_admin()` policy.
-- [x] `/admin` shows the 할 일 card above the dashboard cards for admins; non-admins still get redirected as before.
-- [x] Adding a task (Enter or button) shows it at the top; empty or over-200-char titles are rejected with a message.
-- [x] Checking a task strikes it through, moves it below active tasks, and sets `done_at`; unchecking reverses it.
-- [x] A task title can be edited inline and a task can be deleted.
-- [x] The 전체/진행 중/완료 tabs filter correctly and show counts; each has an empty state.
-- [x] "완료 항목 모두 삭제" removes only done tasks after confirmation.
-- [x] A failed write shows an error and does not change the list.
-- [ ] Layout works at phone width with no horizontal scroll. (not verified: needs the live table and an admin login)
-- [x] `npm run build` passes.
+- [ ] `users.role` for the test account is `teacher`.
+- [ ] Old `teachers.id = 1` is gone.
+- [ ] After the user's `/apply` submission, the new row has `status = 'pending'` and `is_test = false`.
+- [ ] The cleanup delete of the new row is confirmed.
+- [ ] `npm run build` passes (no code changed).

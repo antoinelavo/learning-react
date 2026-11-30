@@ -123,7 +123,7 @@ function SubjectRow({ index, row, bands, taken, onChange }) {
             <p className="text-sm text-gray-600 m-0">
               {result.percent != null ? `환산 점수 ${result.percent.toFixed(1)} / 100` : '점수와 만점을 입력하세요.'}
             </p>
-            <InfoTip align="right">
+            <InfoTip>
               {subject.edition} 교육과정 기준입니다. 만점은 시험지나 채점 기준에 적힌 값을 입력하세요.
               <span className="block mt-1">
                 {subject.sources.map((s, i) => (

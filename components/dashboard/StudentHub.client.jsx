@@ -136,7 +136,7 @@ export default function StudentHub({ user, onLogout, onDelete }) {
       <Card padding="sm">
         <SectionTitle
           action={
-            <InfoTip align="right">
+            <InfoTip>
               요청 글은 계정과 연결되지 않고, 글을 올릴 때 정한 수정 비밀번호로 관리합니다.
             </InfoTip>
           }

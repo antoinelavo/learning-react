@@ -8,7 +8,7 @@ Replace the outdated footer with a modern multi-column layout that is easier to 
 - Brand column: existing logo (`/images/mainlogo.svg`, links to `/`), a one-line Korean tagline, and the business info.
 - Three link columns:
   - **서비스:** 선생님 찾기 (`/find`), 학생 찾기 (`/students`), 학원 찾기 (`/hagwons`), SAT 학원 (`/sat-hagwons`), 커뮤니티 (`/community`)
-  - **리소스:** IB 관련 정보 (`/blog`), 도구 (`/tools`)
+  - **리소스:** IB 관련 정보 (`/blog`), IB 성적 계산기 (`/tools/ib-calculator`), 시험 일정 캘린더 (`/tools/calendar`) (`/tools` has no page, so the 도구 link was replaced)
   - **회사:** 소개 (`/aboutus`), 이용약관 (`/terms`), 개인정보처리방침 (`/privacy-policy`)
 - Bottom bar with the year and name: `2026 IB Master`, with no © symbol.
 - Delete the unused `components/Footer.js`.
@@ -26,9 +26,9 @@ Replace the outdated footer with a modern multi-column layout that is easier to 
 - Links are plain `Link` elements with hover and focus states. Site text is Korean.
 
 ## Done when
-- [ ] Footer shows the brand column and the three link columns with the exact links and order above, with 학생 찾기 second under 서비스.
-- [ ] Business info values are identical to the current ones.
-- [ ] Bottom bar has no © symbol.
-- [ ] Layout works at mobile and desktop widths in both light and dark mode (checked by running the site).
-- [ ] `components/Footer.js` is removed and nothing imports it.
-- [ ] `npm run build` passes.
+- [x] Footer shows the brand column and the three link columns with the exact links and order above, with 학생 찾기 second under 서비스.
+- [x] Business info values are identical to the current ones.
+- [x] Bottom bar has no © symbol.
+- [x] Layout works at mobile and desktop widths in both light and dark mode (checked by running the site).
+- [x] `components/Footer.js` is removed and nothing imports it.
+- [x] `npm run build` passes.

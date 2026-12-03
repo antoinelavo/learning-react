@@ -1,34 +1,97 @@
 import Link from 'next/link';
 
+const columns = [
+  {
+    title: '서비스',
+    links: [
+      { href: '/find', label: '선생님 찾기' },
+      { href: '/students', label: '학생 찾기' },
+      { href: '/hagwons', label: '학원 찾기' },
+      { href: '/sat-hagwons', label: 'SAT 학원' },
+      { href: '/community', label: '커뮤니티' },
+    ],
+  },
+  {
+    title: '리소스',
+    links: [
+      { href: '/blog', label: 'IB 관련 정보' },
+      { href: '/tools/ib-calculator', label: 'IB 성적 계산기' },
+      { href: '/tools/calendar', label: '시험 일정 캘린더' },
+    ],
+  },
+  {
+    title: '회사',
+    links: [
+      { href: '/aboutus', label: '소개' },
+      { href: '/terms', label: '이용약관' },
+      { href: '/privacy-policy', label: '개인정보처리방침' },
+    ],
+  },
+];
+
+const businessInfo = [
+  'IB Master',
+  '사업자 등록 번호 634-10-03129',
+  '통신판매업신고: 신고면제',
+  '010 9785 3409',
+  '성남시 분당구 미금로 177',
+  '대표 박유진',
+];
+
 export default function Footer() {
   return (
-    <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400 p-[5em]">
-      <div className="max-w-screen-xl mx-auto px-4 py-6 space-y-4">
-        <div className="flex flex-col justify-between items-center md:flex-row md:justify-between gap-[4em] max-w-[70em] mx-auto">
-          {/* Logo */}
-          <div className="flex items-center gap-2">
-            <Link href="/">
-              
-                <img
-                  src="/images/mainlogo.svg"
-                  alt="IB Master Logo"
-                  className="h-6"
-                />
-              
+    <footer className="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800">
+      <div className="max-w-5xl mx-auto px-4 py-12 md:py-16">
+        {/* Two columns: logo | links */}
+        <div className="grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
+          <div>
+            <Link href="/" className="inline-block">
+              <img
+                src="/images/mainlogo.svg"
+                alt="IB Master Logo"
+                className="h-7"
+              />
             </Link>
           </div>
 
-          {/* Links */}
-          <div className="flex flex-col md:flex-row flex-wrap items-start gap-4 font-medium text-gray-800 dark:text-gray-200">
-            <Link href="/aboutus"><div className="hover:underline">소개</div></Link>
-            <Link href="/blog"><div className="hover:underline">IB 관련 정보</div></Link>
-            <Link href="/terms"><div className="hover:underline">이용약관</div></Link>
-            <Link href="/privacy-policy"><div className="hover:underline">개인정보처리방침</div></Link>
-            <Link href="/sat-hagwons"><div className="hover:underline">SAT 학원 추천</div></Link>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {columns.map((column) => (
+              <nav key={column.title} aria-label={column.title}>
+                <h3 className="mb-5 text-xs font-semibold tracking-wider text-blue-500 dark:text-blue-400">
+                  {column.title}
+                </h3>
+                <ul className="space-y-3.5 text-sm">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-gray-700 dark:text-gray-300 transition-colors hover:text-blue-500 dark:hover:text-blue-400 focus-visible:text-blue-500 focus-visible:underline"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
+
+        {/* Business info below the links */}
+        <div className="mt-12 border-t border-gray-200 dark:border-gray-800 pt-8">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+            {businessInfo.map((item, index) => (
+              <li key={item} className="flex items-center gap-4">
+                {item}
+                {index < businessInfo.length - 1 && (
+                  <span aria-hidden="true" className="hidden h-3 w-px bg-gray-300 dark:bg-gray-700 sm:block" />
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs text-gray-400 dark:text-gray-500">2026 IB Master</p>
+        </div>
       </div>
-      <p className="text-center text-xs text-gray-300 mt-[10em]">IB Master | 사업자 등록 번호 634-10-03129 | 통신판매업신고: 신고면제 | 010 9785 3409 | 성남시 분당구 미금로 177 | 대표 박유진 </p>
     </footer>
   );
 }

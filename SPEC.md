@@ -5,7 +5,7 @@ Replace the outdated footer with a modern multi-column layout that is easier to 
 
 ## Included
 - Rewrite `components/Footer.server.jsx` (used by `app/layout.js` and `pages/_app.js`).
-- Two-column layout in a rounded card: logo on the left, the three link groups on the right, with the business info below the links. No tagline.
+- Two-column layout (no card, full-width with a top border): logo on the left, the three link groups on the right, with the business info below the links. No tagline.
 - Three link columns:
   - **서비스:** 선생님 찾기 (`/find`), 학생 찾기 (`/students`), 학원 찾기 (`/hagwons`), SAT 학원 (`/sat-hagwons`), 커뮤니티 (`/community`)
   - **리소스:** IB 관련 정보 (`/blog`), IB 성적 계산기 (`/tools/ib-calculator`), 시험 일정 캘린더 (`/tools/calendar`) (`/tools` has no page, so the 도구 link was replaced)

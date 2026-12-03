@@ -40,8 +40,8 @@ const businessInfo = [
 
 export default function Footer() {
   return (
-    <footer className="px-4 pb-6 pt-16 bg-white dark:bg-gray-950">
-      <div className="max-w-5xl mx-auto rounded-3xl bg-gray-50 dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-800 px-6 py-10 md:px-12 md:py-14">
+    <footer className="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800">
+      <div className="max-w-5xl mx-auto px-4 py-12 md:py-16">
         {/* Two columns: logo | links */}
         <div className="grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
           <div>

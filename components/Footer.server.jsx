@@ -40,52 +40,56 @@ const businessInfo = [
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400">
-      <div className="max-w-5xl mx-auto px-4 py-12">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          {/* Brand */}
-          <div className="space-y-4">
+    <footer className="px-4 pb-6 pt-16 bg-white dark:bg-gray-950">
+      <div className="max-w-5xl mx-auto rounded-3xl bg-gray-50 dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-800 px-6 py-10 md:px-12 md:py-14">
+        {/* Two columns: logo | links */}
+        <div className="grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
+          <div>
             <Link href="/" className="inline-block">
               <img
                 src="/images/mainlogo.svg"
                 alt="IB Master Logo"
-                className="h-6"
+                className="h-7"
               />
             </Link>
-            <p className="max-w-xs leading-relaxed">
-              IB·SAT 선생님과 학원을 한곳에서 찾아보세요.
-            </p>
-            <ul className="space-y-1 text-xs text-gray-500 dark:text-gray-400">
-              {businessInfo.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
           </div>
 
-          {/* Link columns */}
-          {columns.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
-              <h3 className="mb-4 font-semibold text-gray-900 dark:text-gray-100">
-                {column.title}
-              </h3>
-              <ul className="space-y-3">
-                {column.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="hover:text-gray-900 dark:hover:text-white hover:underline focus-visible:underline"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {columns.map((column) => (
+              <nav key={column.title} aria-label={column.title}>
+                <h3 className="mb-5 text-xs font-semibold tracking-wider text-blue-500 dark:text-blue-400">
+                  {column.title}
+                </h3>
+                <ul className="space-y-3.5 text-sm">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-gray-700 dark:text-gray-300 transition-colors hover:text-blue-500 dark:hover:text-blue-400 focus-visible:text-blue-500 focus-visible:underline"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 border-t border-gray-200 dark:border-gray-800 pt-6 text-xs text-gray-500 dark:text-gray-400">
-          2026 IB Master
+        {/* Business info below the links */}
+        <div className="mt-12 border-t border-gray-200 dark:border-gray-800 pt-8">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+            {businessInfo.map((item, index) => (
+              <li key={item} className="flex items-center gap-4">
+                {item}
+                {index < businessInfo.length - 1 && (
+                  <span aria-hidden="true" className="hidden h-3 w-px bg-gray-300 dark:bg-gray-700 sm:block" />
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs text-gray-400 dark:text-gray-500">2026 IB Master</p>
         </div>
       </div>
     </footer>

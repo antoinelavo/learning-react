@@ -100,8 +100,8 @@ export default function PaymentRequestsTable() {
     setConfirmingId(row.id);
     try {
       const result = await activatePremium({
-        // Bank-transfer requests never touch Toss/NicePay, so there's no
-        // real paymentKey — this row's own id (unique) stands in for one,
+        // Bank-transfer requests never touch PortOne, so there's no
+        // PortOne paymentId — this row's own id (unique) stands in for one,
         // keeping activatePremium's idempotency check meaningful.
         paymentId: `bank_${row.id}`,
         teacherId: row.teacher_id,

@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import TeacherCard from '@/components/TeacherCard';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
-import { Select, Button, cardClasses, Notice } from '@/components/ui';
+import { Select, Button, cardClasses } from '@/components/ui';
+import { onlinePaymentEnabled, portoneReady, randomPaymentId, requestPortonePayment, goToReturnRoute } from '@/lib/portoneClient';
+import { premiumTotal } from '@/lib/premiumPricing';
 
 const tiers = [
   {
@@ -50,11 +52,6 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-// Toss's per-transaction review policy caps how large a single card/bank
-// charge can be — above this, the buyer needs to split it into multiple
-// smaller purchases instead.
-const MAX_SINGLE_PAYMENT = 60000;
-
 // Fades a tier card up into place a beat after the card mounts, with a
 // per-item delay — same staggered technique used in TierUpgradeOffer.js's
 // feature list, applied here to the tier-pricing grid instead.
@@ -95,13 +92,6 @@ function CountUp({ target, duration = 1200 }) {
   }, [target, duration]);
 
   return <span>{count.toLocaleString()}</span>;
-}
-
-// Generate a random order ID to hand to Toss's payment window.
-function randomId() {
-  return [...crypto.getRandomValues(new Uint32Array(2))]
-    .map((word) => word.toString(16).padStart(8, "0"))
-    .join("")
 }
 
 // Check premium spot availability
@@ -250,7 +240,7 @@ const checkAvailability = async (subjectsToCheck) => {
     }
   }, [subjects]);
 
-  // Toss confirms payment via a server-side redirect back to this page
+  // PortOne's return route confirms payment via a server-side redirect back to this page
   // (?payment=success|failed), not a JS callback — surface the result here.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -260,7 +250,7 @@ const checkAvailability = async (subjectsToCheck) => {
     if (payment === 'success') {
       alert('결제가 완료되었습니다! 프리미엄 기능이 활성화되었습니다.');
     } else if (payment === 'failed') {
-      alert('결제에 실패했습니다. 다시 시도해주세요.');
+      alert(`결제에 실패했습니다. 다시 시도해주세요. (${params.get('reason') || 'unknown'}${params.get('message') ? `: ${params.get('message')}` : ''})`);
     }
 
     // Strip the query params so a refresh doesn't re-trigger the alert.
@@ -283,28 +273,12 @@ const checkAvailability = async (subjectsToCheck) => {
 
   const [duration, setDuration] = useState(1); // in months
 
-  const calculateTotal = () => {
-    const count = selectedSubjects.length;
-    if (count === 0) return 0;
+  const calculateTotal = () => premiumTotal(selectedSubjects.length, duration);
 
-    let base;
-    if (count === 1) base = 5000;
-    else if (count === 2) base = 10000;
-    else if (count === 3) base = 12000;
-    else base = count * 4000;
-
-    return base * duration;
-  };
-
-  const handlePayment = async () => {
+  const handlePayment = async (payMethod) => {
     // Validation
     if (selectedSubjects.length === 0) {
       alert('과목을 선택해주세요.');
-      return;
-    }
-
-    if (calculateTotal() > MAX_SINGLE_PAYMENT) {
-      alert(`1회 결제 금액은 ₩${MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 여러 번에 나누어 결제해주세요.`);
       return;
     }
 
@@ -318,7 +292,7 @@ const checkAvailability = async (subjectsToCheck) => {
       return;
     }
 
-    if (typeof window === 'undefined' || typeof window.TossPayments === 'undefined') {
+    if (!portoneReady()) {
       alert('결제 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
       return;
     }
@@ -327,7 +301,7 @@ const checkAvailability = async (subjectsToCheck) => {
 
     try {
       // Generate unique order ID
-      const orderId = randomId();
+      const orderId = randomPaymentId();
       const totalAmount = calculateTotal();
 
       const { error: logError } = await supabase.from('payment_request').insert([
@@ -343,37 +317,33 @@ const checkAvailability = async (subjectsToCheck) => {
       ]);
 
       if (logError) {
-        // Without this row the successUrl callback can't look up who paid —
-        // don't send the buyer into Toss's payment window for nothing.
+        // Without this row the return route can't look up who paid —
+        // don't send the buyer into the payment window for nothing.
         alert('결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.');
         setPaymentProcessing(false);
         return;
       }
 
-      // Hand off to Toss's payment window. There is no success callback
-      // here — Toss redirects the browser straight to successUrl/failUrl,
-      // which confirm/activate premium server-side before landing on
-      // /dashboard?payment=success|failed. The promise below only rejects
-      // for failures that happen before that handoff (e.g. the buyer
-      // closing the window).
-      const tossPayments = window.TossPayments(process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY);
-      tossPayments
-        .requestPayment('CARD', {
-          amount: totalAmount,
-          orderId,
-          orderName: `프리미엄 프로필 ${selectedSubjects.join(', ')} (${duration}개월)`,
-          customerName: teacher.name,
-          successUrl: `${window.location.origin}/api/toss/success`,
-          failUrl: `${window.location.origin}/api/toss/fail`,
-        })
-        .catch((result) => {
-          if (result?.code === 'USER_CANCEL') {
-            setPaymentProcessing(false);
-            return;
-          }
-          alert(`결제 실패: ${result?.message || '알 수 없는 오류'}`);
-          setPaymentProcessing(false);
-        });
+      // On desktop the window resolves here and we hand off to the return
+      // route, which verifies the payment with PortOne and activates
+      // premium before landing on /dashboard?payment=success|failed. On
+      // mobile the browser leaves for the PG page and PortOne redirects to
+      // the same route, so nothing below runs there.
+      const result = await requestPortonePayment({
+        paymentId: orderId,
+        orderName: `프리미엄 프로필 ${selectedSubjects.join(', ')} (${duration}개월)`,
+        totalAmount,
+        payMethod,
+        customerName: teacher.name,
+      });
+
+      if (!result.ok) {
+        alert(`결제 실패: ${result.message} (${result.code})`);
+        setPaymentProcessing(false);
+        return;
+      }
+
+      goToReturnRoute(orderId);
     } catch (error) {
       alert('결제 처리 중 오류가 발생했습니다. 다시 시도해주세요.');
       setPaymentProcessing(false);
@@ -384,11 +354,6 @@ const checkAvailability = async (subjectsToCheck) => {
     // Validation
     if (selectedSubjects.length === 0) {
         alert('과목을 선택해주세요.');
-        return;
-    }
-
-    if (calculateTotal() > MAX_SINGLE_PAYMENT) {
-        alert(`1회 결제 금액은 ₩${MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 여러 번에 나누어 결제해주세요.`);
         return;
     }
 
@@ -431,7 +396,7 @@ const checkAvailability = async (subjectsToCheck) => {
 
   return (
     <ScrollFadeIn className={cardClasses({ className: 'p-6 sm:p-8' })}>
-      <Script src="https://js.tosspayments.com/v1/payment" strategy="afterInteractive" />
+      <Script src="https://cdn.portone.io/v2/browser-sdk.js" strategy="afterInteractive" />
 
       <h2 className="text-lg font-bold mb-1">프리미엄 프로필</h2>
       <p className="text-sm text-gray-500 mb-6">
@@ -581,21 +546,26 @@ const checkAvailability = async (subjectsToCheck) => {
           총 결제 금액: <span className="text-blue-600">₩ {calculateTotal().toLocaleString()}</span>
         </div>
 
-        {calculateTotal() > MAX_SINGLE_PAYMENT ? (
-          <Notice color="red" className="mt-6 text-center font-semibold">
-            1회 결제 금액은 ₩{MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 과목이나 기간을 나누어 여러 번 결제해주세요.
-          </Notice>
-        ) : (
         <div className="mx-auto text-center flex flex-col sm:flex-row justify-center gap-2">
-          <Button
-            onClick={handlePayment}
-            disabled={paymentProcessing || selectedSubjects.length === 0}
-            size="lg" className="mt-6"
-          >
-            {paymentProcessing
-              ? '결제 진행 중...'
-              : '결제하기 (카드 - 현재 테스트 중입니다. 실결제로 이어지지 않습니다)'}
-          </Button>
+          {onlinePaymentEnabled(teacher) && (
+            <>
+              <Button
+                onClick={() => handlePayment('CARD')}
+                disabled={paymentProcessing || selectedSubjects.length === 0}
+                size="lg" className="mt-6"
+              >
+                {paymentProcessing ? '결제 진행 중...' : '카드 결제'}
+              </Button>
+
+              <Button
+                onClick={() => handlePayment('TRANSFER')}
+                disabled={paymentProcessing || selectedSubjects.length === 0}
+                size="lg" className="mt-6"
+              >
+                실시간 계좌이체
+              </Button>
+            </>
+          )}
 
           <div className="text-center">
             <Button
@@ -607,7 +577,6 @@ const checkAvailability = async (subjectsToCheck) => {
             </Button>
           </div>
         </div>
-        )}
         {/* Account number text that appears/disappears */}
         {showAccountNumber && (
           <div className="mt-4 p-4 bg-gray-50 rounded-lg border text-center">

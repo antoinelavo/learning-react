@@ -41,7 +41,7 @@ Check every public page in `app/` (its `page` file, plus any `layout` that sets 
 
 Community page files under `app/community/` follow the same rules; step 5 covers what to check there.
 
-**Off limits:** payment pages and routes (Toss, NicePay, tier/premium), legal pages (`/terms`, `/privacy-policy`, refund policy), `app/admin/`, the footer's business info, `supabase/`, and `lib/`. Report problems there as weak points.
+**Off limits:** payment pages and routes (PortOne, tier/premium), legal pages (`/terms`, `/privacy-policy`, refund policy), `app/admin/`, the footer's business info, `supabase/`, and `lib/`. Report problems there as weak points.
 
 Anything larger (a new page, new routes, a redesign, client components that should be server-rendered for SEO) goes in weak points.
 

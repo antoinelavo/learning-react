@@ -52,7 +52,7 @@ Read every file in `app/api/` and `pages/api/`.
 - Each route must check who is calling, or be safe to call by anyone:
   - Admin routes: `getAdminFromRequest(request)`.
   - Cron: there are none today. A new one must check `Authorization: Bearer $CRON_SECRET`.
-  - Toss/NicePay: the amount is checked against the stored order and the payment is confirmed with the provider (or the webhook signature is verified) before activation. The `pending` → `paid` guard in `lib/premiumActivation.js` / `lib/tierActivation.js` stays.
+  - PortOne: the amount is checked against the stored order, the payment is re-fetched from PortOne and must be `PAID`, and the webhook signature is verified before activation. The `pending` → `paid` guard in `lib/premiumActivation.js` / `lib/tierActivation.js` stays.
   - Email-sending routes (`notify-subscribers`, `chat/notify-message`): content comes from the database, not the request body, and the caller can't choose recipients.
   - Public read routes (e.g. `app/api/dashboard/*`) return only aggregate, non-personal data.
 - Flag any route that returns raw Supabase error messages containing data, or that logs personal data.
@@ -63,7 +63,7 @@ Read every file in `app/api/` and `pages/api/`.
 - No `select('*')` on `teachers`, `student_jobs` or `hagwon_requests` from client code (it fails for normal users and suggests someone is working around the column grants).
 - Search the repo for secrets: `grep -rnE "(service_role|SUPABASE_SERVICE_ROLE_KEY|sk_live|test_sk_|live_sk_|re_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN)" --exclude-dir=node_modules --exclude-dir=.next .` Only `process.env.*` references and documentation are allowed. A real key in the repo is `critical`: don't copy it into the report, name the file and line only.
 - `git log --since="35 days ago" --name-only --pretty=format:` must not include `.env*` files.
-- No secret may use the `NEXT_PUBLIC_` prefix (`grep -rn "NEXT_PUBLIC_" --exclude-dir=node_modules --exclude-dir=.next .` and check each name). `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TOSS_CLIENT_KEY`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `NEXT_PUBLIC_SITE_URL` are expected.
+- No secret may use the `NEXT_PUBLIC_` prefix (`grep -rn "NEXT_PUBLIC_" --exclude-dir=node_modules --exclude-dir=.next .` and check each name). `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_PORTONE_STORE_ID`, `NEXT_PUBLIC_PORTONE_CHANNEL_KEY`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `NEXT_PUBLIC_SITE_URL` are expected.
 - Client-only access checks (e.g. admin pages checking `role === 'admin'` in the browser, or a password kept in `localStorage`) are findings only if no server-side check (RLS, RPC, API auth) backs them.
 
 ## 4. Dependencies
@@ -90,7 +90,7 @@ Fetch from `https://www.ibmaster.net` politely (one request at a time, short pau
 - `package-lock.json` via `npm audit fix` (section 4).
 - **SQL:** write a new migration file `supabase/migrations/YYYYMMDD_security_audit.sql` with the proposed policy, grant or function changes, each with a comment explaining what it fixes. Never run it. Before adding a policy that restricts access, find every `.from('<table>')` and `.rpc(...)` call for that table in the code and confirm the site still works; list that check in the report. If a fix would need code changes too, make both in the same PR.
 
-**Not allowed (report only):** Toss/NicePay routes' payment logic, `lib/toss.js`, prices, the activation guards, legal pages, the footer's business info, blog posts, visible site text, layout or styles. Never weaken an existing policy, grant or check.
+**Not allowed (report only):** PortOne routes' payment logic, `lib/portone*.js`, prices, the activation guards, legal pages, the footer's business info, blog posts, visible site text, layout or styles. Never weaken an existing policy, grant or check.
 
 ## 7. Build
 

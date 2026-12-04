@@ -16,8 +16,8 @@ function redirectTo(request, path) {
   return NextResponse.redirect(`${new URL(request.url).origin}${path}`, 303);
 }
 
-function failPath(kind, reason) {
-  const r = encodeURIComponent(reason);
+function failPath(kind, reason, message) {
+  const r = encodeURIComponent(reason) + (message ? `&message=${encodeURIComponent(message.slice(0, 200))}` : '');
   return kind === 'tier'
     ? `/dashboard?tab=pricing&tier=failed&reason=${r}`
     : `/dashboard?payment=failed&reason=${r}`;
@@ -45,7 +45,7 @@ export async function GET(request) {
   }
 
   if (errorCode) {
-    return redirectTo(request, failPath(found.kind, errorCode));
+    return redirectTo(request, failPath(found.kind, errorCode, searchParams.get('message')));
   }
 
   const result = await settlePortonePayment(db, paymentId, found);

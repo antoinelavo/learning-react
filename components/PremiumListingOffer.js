@@ -250,7 +250,7 @@ const checkAvailability = async (subjectsToCheck) => {
     if (payment === 'success') {
       alert('결제가 완료되었습니다! 프리미엄 기능이 활성화되었습니다.');
     } else if (payment === 'failed') {
-      alert(`결제에 실패했습니다. 다시 시도해주세요. (${params.get('reason') || 'unknown'})`);
+      alert(`결제에 실패했습니다. 다시 시도해주세요. (${params.get('reason') || 'unknown'}${params.get('message') ? `: ${params.get('message')}` : ''})`);
     }
 
     // Strip the query params so a refresh doesn't re-trigger the alert.

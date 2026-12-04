@@ -119,13 +119,14 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
       alert('결제가 완료되었습니다! 플러스 회원으로 전환되었습니다.');
       onUpgraded?.();
     } else if (tier === 'failed') {
-      alert(`결제에 실패했습니다. 다시 시도해주세요. (${params.get('reason') || 'unknown'})`);
+      alert(`결제에 실패했습니다. 다시 시도해주세요. (${params.get('reason') || 'unknown'}${params.get('message') ? `: ${params.get('message')}` : ''})`);
     }
 
     // Strip tier/reason but keep ?tab=pricing so a refresh stays on this tab.
     const url = new URL(window.location.href);
     url.searchParams.delete('tier');
     url.searchParams.delete('reason');
+    url.searchParams.delete('message');
     router.replace(url.pathname + url.search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

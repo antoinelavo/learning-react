@@ -182,7 +182,7 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
       });
 
       if (!result.ok) {
-        alert(`결제 실패: ${result.message}`);
+        alert(`결제 실패: ${result.message} (${result.code})`);
         setPaymentProcessing(false);
         return;
       }

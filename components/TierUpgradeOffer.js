@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation';
 import { Info } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { revealsRemaining } from '@/lib/reveal';
-import { portoneReady, randomPaymentId, requestPortonePayment, goToReturnRoute } from '@/lib/portoneClient';
+import { onlinePaymentEnabled, portoneReady, randomPaymentId, requestPortonePayment, goToReturnRoute } from '@/lib/portoneClient';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
 import { Button, cardClasses } from '@/components/ui';
 
@@ -311,21 +311,25 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2">
-        <Button
-          onClick={() => handleUpgrade('CARD')}
-          disabled={paymentProcessing}
-          size="lg" className="flex-1"
-        >
-          {paymentProcessing ? '결제 진행 중...' : '카드 결제'}
-        </Button>
+        {onlinePaymentEnabled(teacher) && (
+          <>
+            <Button
+              onClick={() => handleUpgrade('CARD')}
+              disabled={paymentProcessing}
+              size="lg" className="flex-1"
+            >
+              {paymentProcessing ? '결제 진행 중...' : '카드 결제'}
+            </Button>
 
-        <Button
-          onClick={() => handleUpgrade('TRANSFER')}
-          disabled={paymentProcessing}
-          size="lg" className="flex-1"
-        >
-          실시간 계좌이체
-        </Button>
+            <Button
+              onClick={() => handleUpgrade('TRANSFER')}
+              disabled={paymentProcessing}
+              size="lg" className="flex-1"
+            >
+              실시간 계좌이체
+            </Button>
+          </>
+        )}
 
         <Button
           onClick={handleBankTransfer}

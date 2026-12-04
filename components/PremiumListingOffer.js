@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import TeacherCard from '@/components/TeacherCard';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
 import { Select, Button, cardClasses } from '@/components/ui';
-import { portoneReady, randomPaymentId, requestPortonePayment, goToReturnRoute } from '@/lib/portoneClient';
+import { onlinePaymentEnabled, portoneReady, randomPaymentId, requestPortonePayment, goToReturnRoute } from '@/lib/portoneClient';
 import { premiumTotal } from '@/lib/premiumPricing';
 
 const tiers = [
@@ -547,21 +547,25 @@ const checkAvailability = async (subjectsToCheck) => {
         </div>
 
         <div className="mx-auto text-center flex flex-col sm:flex-row justify-center gap-2">
-          <Button
-            onClick={() => handlePayment('CARD')}
-            disabled={paymentProcessing || selectedSubjects.length === 0}
-            size="lg" className="mt-6"
-          >
-            {paymentProcessing ? '결제 진행 중...' : '카드 결제'}
-          </Button>
+          {onlinePaymentEnabled(teacher) && (
+            <>
+              <Button
+                onClick={() => handlePayment('CARD')}
+                disabled={paymentProcessing || selectedSubjects.length === 0}
+                size="lg" className="mt-6"
+              >
+                {paymentProcessing ? '결제 진행 중...' : '카드 결제'}
+              </Button>
 
-          <Button
-            onClick={() => handlePayment('TRANSFER')}
-            disabled={paymentProcessing || selectedSubjects.length === 0}
-            size="lg" className="mt-6"
-          >
-            실시간 계좌이체
-          </Button>
+              <Button
+                onClick={() => handlePayment('TRANSFER')}
+                disabled={paymentProcessing || selectedSubjects.length === 0}
+                size="lg" className="mt-6"
+              >
+                실시간 계좌이체
+              </Button>
+            </>
+          )}
 
           <div className="text-center">
             <Button

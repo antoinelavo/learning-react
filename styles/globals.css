@@ -65,60 +65,6 @@ p {
    opacity animations only, all motion gated on reduced-motion.
    ------------------------------------------------------------------ */
 
-/* Hero: layered radial gradients instead of blur filters (cheap to paint). */
-.lp-hero {
-  background:
-    radial-gradient(60% 50% at 15% 0%, rgba(61, 155, 233, 0.22), transparent 70%),
-    radial-gradient(45% 45% at 90% 15%, rgba(147, 211, 255, 0.35), transparent 70%),
-    linear-gradient(to bottom, rgba(50, 173, 230, 0.06), #f9fafb);
-}
-
-/* Gradient accent text. Solid blue fallback where background-clip:text is missing. */
-.lp-gradient-text {
-  color: #3d9be9;
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .lp-gradient-text {
-    background-image: linear-gradient(90deg, #2686d1, #5fb4f5);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  }
-}
-
-@media (forced-colors: active) {
-  .lp-gradient-text {
-    background: none;
-    -webkit-text-fill-color: currentColor;
-    color: CanvasText;
-  }
-}
-
-/* Small accent bar under section headings. */
-.lp-heading::after {
-  content: '';
-  display: block;
-  width: 2.5rem;
-  height: 3px;
-  margin: 0.75rem auto 0;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #2686d1, #69c1ff);
-}
-
-/* Quote blocks. */
-.lp-quote {
-  border-left: 4px solid #93d3ff;
-  background: linear-gradient(to right, rgba(61, 155, 233, 0.08), transparent 70%);
-  border-radius: 0 1rem 1rem 0;
-}
-.lp-quote-right {
-  border-left: 0;
-  border-right: 4px solid #93d3ff;
-  background: linear-gradient(to left, rgba(61, 155, 233, 0.08), transparent 70%);
-  border-radius: 1rem 0 0 1rem;
-}
-
 /* FAQ chevron (replaces the default marker). */
 .lp-faq summary {
   list-style: none;
@@ -179,17 +125,9 @@ p {
     }
   }
 
-  /* Buttons: slight scale on hover, press on active. */
+  /* Buttons: small press effect. */
   .lp-press {
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  @media (hover: hover) {
-    .lp-press:hover {
-      transform: translateY(-1px);
-      --tw-shadow: 0 8px 20px -8px rgba(38, 134, 209, 0.5);
-      --tw-shadow-colored: 0 8px 20px -8px rgba(38, 134, 209, 0.5);
-      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-    }
   }
   .lp-press:active {
     transform: scale(0.97);
@@ -209,47 +147,4 @@ p {
       block-size: auto;
     }
   }
-}
-
-/* Text cards: accent stripe on the left, comfortable reading width. */
-.lp-textcard {
-  position: relative;
-  overflow: hidden;
-}
-.lp-textcard::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: linear-gradient(to bottom, #69c1ff, #2686d1);
-}
-.lp-prose {
-  max-width: 42rem;
-  margin-inline: auto;
-}
-
-/* Inline highlight for key phrases and numbers. */
-.lp-chip {
-  background: rgba(61, 155, 233, 0.14);
-  color: #1c6aa9;
-  padding: 0.05em 0.45em;
-  border-radius: 0.5rem;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-/* Bottom banner. */
-.lp-banner {
-  background:
-    radial-gradient(55% 55% at 50% 45%, rgba(61, 155, 233, 0.18), transparent 80%),
-    linear-gradient(to top, rgba(50, 173, 230, 0.1), #f9fafb);
-}
-.lp-banner-primary {
-  background: linear-gradient(135deg, #bde5ff, #69c1ff);
-  box-shadow: 0 10px 24px -10px rgba(38, 134, 209, 0.55);
-}
-.lp-banner-secondary {
-  background: #fff;
-  border: 1px solid #bde5ff;
-  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.25);
 }

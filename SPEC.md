@@ -33,8 +33,10 @@ Make the landing page (`/`, `app/page.js`) look more modern with CSS-only stylin
 - [x] Verified by screenshots at 375px and 1280px that nothing is clipped, hidden or horizontally scrolling.
 - [x] `npm run build` passes.
 
-## Follow-up (approved in chat): buttons, text cards, banner
-- [x] "더보기 →" links became real tinted buttons with no arrow glyph, per `CLAUDE.md`.
-- [x] Hero: 선생님 찾기 is the large primary button and 학생 찾기 is a secondary button.
-- [x] Text cards: left accent stripe, narrower reading column, and key numbers or phrases highlighted as chips (markup only, text unchanged).
-- [x] Bottom tiles replaced by a full-width banner with the same two CTAs (same text).
+## Follow-up (approved in chat): restraint pass
+Decorative effects were removed as too much. What remains:
+- [x] Plain look: no gradient text, accent bars, stripes, text chips, ring highlights, glows or gradient banners. Hero keeps the original soft gradient.
+- [x] Kept: CSS scroll reveal, subtle card hover lift, small button press, FAQ chevron and smooth open.
+- [x] "더보기 →" links became real tinted buttons with no arrow glyph.
+- [x] Hero: 선생님 찾기 is the large primary button, 학생 찾기 is a secondary one.
+- [x] Bottom tiles became a flat full-width banner with the same two CTAs and text.

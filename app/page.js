@@ -65,10 +65,10 @@ export default function Home() {
       {/* Hero Section */}
       <div
           id="heroSection"
-          className="flex flex-col md:flex-row justify-center mx-auto lp-hero pt-[1em]"
+          className="flex flex-col md:flex-row justify-center mx-auto bg-gradient-to-b from-[#32ade61a] to-gray-50 pt-[1em]"
         >
           <div className="flex flex-col justify-center text-left px-6 text-center md:text-left">
-            <h1 className="text-4xl font-bold mb-2 text-balance leading-[1.2] sm:leading-relaxed">IB 과외 <span className="lp-gradient-text">무료 매칭</span> 플랫폼</h1>
+            <h1 className="text-4xl font-bold mb-2 text-balance leading-[1.2] sm:leading-relaxed">IB 과외 무료 매칭 플랫폼</h1>
             <p className="text-l font-normal text-gray-500 leading-[2em] mb-6 text-balance">
               국내 유일 수수료 0원 과외 플랫폼
             </p>
@@ -106,21 +106,21 @@ export default function Home() {
 
       {/* Problem Quote */}
       <section id="problemQuote" className="max-w-4xl mx-auto px-4 text-left space-y-8 md:space-y-12 mt-24 md:mt-40">
-          <p className="lp-quote lp-reveal px-6 py-6 mb-0 text-2xl font-bold leading-relaxed max-w-[22em] text-balance">
+          <p className="lp-reveal mb-0 text-2xl font-bold leading-relaxed max-w-[22em] text-balance">
             비싼 과외비를 내면 좋은 수업을 받을 줄 알았는데,
-            알고 보니 <span className="lp-gradient-text">수업료의 25%가 플랫폼</span>으로 간다고?
+            알고 보니 <span className="text-blue-500">수업료의 25%가 플랫폼</span>으로 간다고?
           </p>
 
         
-          <p className="lp-quote lp-quote-right lp-reveal px-6 py-6 mb-0 text-2xl font-bold text-right leading-relaxed text-balance md:max-w-[26em] md:ml-auto">
-            <span className="lp-gradient-text">플랫폼 수수료</span>를 내야하니,
-            <span className="lp-gradient-text">수업료</span>를 더 받을까?
+          <p className="lp-reveal mb-0 text-2xl font-bold text-right leading-relaxed text-balance md:max-w-[26em] md:ml-auto">
+            <span className="text-blue-500">플랫폼 수수료</span>를 내야하니,
+            <span className="text-blue-500">수업료</span>를 더 받을까?
           </p>
         
 
         
-          <p className="lp-quote lp-reveal px-6 py-6 mb-0 text-2xl font-bold text-left leading-relaxed text-balance">
-            아무리 생각해도 수수료는 <span className="lp-gradient-text">부당해</span>!
+          <p className="lp-reveal mb-0 text-2xl font-bold text-left leading-relaxed text-balance">
+            아무리 생각해도 수수료는 <span className="text-blue-500">부당해</span>!
           </p>
         
       </section>
@@ -132,7 +132,7 @@ export default function Home() {
         <p className="lp-reveal text-center text-black text-2xl font-bold px-8 text-balance leading-relaxed">선생님이 만든, 선생님과 학생을 위한 플랫폼</p>
         <div id="comparisonBlocks" className="mt-12 flex flex-col md:flex-row justify-center gap-8 md:gap-10 px-4 max-w-5xl mx-auto">
           {/* 타 플랫폼 */}
-            <div className={cardClasses({ className: 'lp-reveal flex flex-col gap-12 p-8 text-center bg-gray-50' })}>
+            <div className={cardClasses({ className: 'lp-reveal flex flex-col gap-12 p-8 text-center' })}>
               <p className="text-[25px] font-bold text-gray-500">타 플랫폼</p>
               {[
                 "수업료의 일부분을 플랫폼이 가져감",
@@ -151,7 +151,7 @@ export default function Home() {
             </div>
 
             {/* IB Master */}
-            <div className={cardClasses({ className: 'lp-reveal flex flex-col gap-12 p-8 text-center ring-2 ring-blue-300 bg-gradient-to-b from-blue-50 to-white' })}>
+            <div className={cardClasses({ className: 'lp-reveal flex flex-col gap-12 p-8 text-center' })}>
               <p className="text-[25px] font-bold text-black">
                 <span>IB </span>
                 <span className="text-blue-500">Master</span>
@@ -182,7 +182,7 @@ export default function Home() {
       </section>
       {/* FAQ Section */}
       <section className="max-w-3xl mx-auto my-[10dvh] px-4 py-24">
-        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-10">FAQ</h2>
+        <h2 className="text-3xl font-bold text-center text-black mb-10">FAQ</h2>
 
         <div className="space-y-4">
           <details className={cardClasses({ className: 'lp-faq lp-lift lp-reveal group p-6' })}>
@@ -221,9 +221,9 @@ export default function Home() {
 
       {/* Text */}
       
-      <section className={cardClasses({ className: 'lp-reveal lp-textcard max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12 sm:px-12' })}>
-        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-8">IB 과외란?</h2>
-        <div className="lp-prose space-y-6 text-m leading-8 text-gray-600">
+      <section className={cardClasses({ className: 'lp-reveal max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12' })}>
+        <h2 className="text-3xl font-bold text-center text-black mb-8">IB 과외란?</h2>
+        <div className="space-y-6 text-m leading-8 text-gray-600">
           <p>
             IB 과외는 <strong>International Baccalaureate(IB)</strong> 과정을 이수하는 학생들을 위한 전문 수업입니다.
             일반 고등학교와는 다른 평가 체계, 프로젝트 기반 과제, 전 세계 공통 기준을 바탕으로 한 IB 커리큘럼은 고유한 학습 전략을 요구합니다.
@@ -233,7 +233,7 @@ export default function Home() {
             이에 따라 과목별 맞춤 전략과 시험 대비법이 중요하며, 일반적인 과외보다는 <strong>IB 전문 과외</strong>가 요구됩니다.
           </p>
           <p>
-            <strong>IB Master</strong>는 국내 유일의 <span className="lp-chip font-semibold">100% 수수료 없는 IB 과외 매칭 플랫폼</span>으로,
+            <strong>IB Master</strong>는 국내 유일의 <span className="text-blue-500 font-semibold">100% 수수료 없는 IB 과외 매칭 플랫폼</span>으로,
             IB 졸업생을 포함한 전문 선생님들과 학생들을 직접 연결합니다.
             각종 플랫폼의 수수료가 부당하다고 느껴 한 과외 선생님이 직접 만든 플랫폼으로,
             모든 학생과 과외 선생님이 비용 없이 만날 수 있는 미래를 실천합니다.
@@ -243,9 +243,9 @@ export default function Home() {
       
       
       
-      <section className={cardClasses({ className: 'lp-reveal lp-textcard max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12 sm:px-12' })}>
-        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-8">IB 과외가 필요한 이유</h2>
-        <div className="lp-prose space-y-6 text-m leading-8 text-gray-600">
+      <section className={cardClasses({ className: 'lp-reveal max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12' })}>
+        <h2 className="text-3xl font-bold text-center text-black mb-8">IB 과외가 필요한 이유</h2>
+        <div className="space-y-6 text-m leading-8 text-gray-600">
           <p>
             IB 커리큘럼은 일반 고등학교 수업과 다르게, 자체적인 평가 방식과 과제 중심 학습이 특징입니다.
             IA, EE, TOK 등 요소들이 성적에 큰 영향을 주며, 과목별로 HL/SL 난이도 구분이 있어 효과적인 대비가 필요합니다.
@@ -264,12 +264,12 @@ export default function Home() {
       
 
       
-      <section className={cardClasses({ className: 'lp-reveal lp-textcard max-w-4xl mx-[5dvw] sm:mx-auto px-6 py-12 sm:px-12' })}>
-        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-8">IB 과외 시급은 얼마인가요?</h2>
-        <div className="lp-prose space-y-6 text-m leading-8 text-gray-600">
+      <section className={cardClasses({ className: 'lp-reveal max-w-4xl mx-[5dvw] sm:mx-auto px-6 py-12' })}>
+        <h2 className="text-3xl font-bold text-center text-black mb-8">IB 과외 시급은 얼마인가요?</h2>
+        <div className="space-y-6 text-m leading-8 text-gray-600">
           <p>
             IB 과외 시급은 선생님의 경력, 과목 난이도, 수업 방식(온라인/오프라인), 지역에 따라 다르지만,
-            평균적으로 시간당 <strong className="lp-chip">4만 원에서 10만 원 사이</strong>로 형성되어 있습니다.
+            평균적으로 시간당 <strong>4만 원에서 10만 원 사이</strong>로 형성되어 있습니다.
             특히 HL 과목이나 영어 네이티브 수업은 시급이 더 높을 수 있습니다.
           </p>
           <p>
@@ -287,13 +287,13 @@ export default function Home() {
       </section>
       
       {/* Registration CTA */}
-      <section className="lp-banner mt-16 px-4 py-20 sm:py-28">
+      <section className="mt-16 px-4 py-20 sm:py-28 bg-gray-50">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch justify-center gap-4 sm:gap-6">
-          <a href="/find" className="lp-banner-primary lp-lift flex-1 rounded-2xl px-8 py-8 text-center no-underline">
+          <a href="/find" className="lp-lift flex-1 rounded-2xl bg-blue-100 px-8 py-8 text-center no-underline">
             <p className="text-sm mb-1 text-gray-800">지금 바로</p>
             <p className="text-2xl font-bold mb-0 text-gray-900">과외 선생님 찾기</p>
           </a>
-          <a href="/students" className="lp-banner-secondary lp-lift flex-1 rounded-2xl px-8 py-8 text-center no-underline">
+          <a href="/students" className="lp-lift flex-1 rounded-2xl bg-white border border-gray-200 px-8 py-8 text-center no-underline">
             <p className="text-sm mb-1 text-gray-600">프로필 작성하고</p>
             <p className="text-2xl font-bold mb-0 text-gray-900">학생 찾기</p>
           </a>

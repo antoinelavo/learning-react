@@ -51,7 +51,7 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
 - **Roles:** user role is `users.role`; teacher approval state is `teachers.status` (helpers `getUserRole`/`getTeacherStatus` in `lib/supabase.js`).
 - **Onboarding:** OAuth sign-ups (Kakao/Google) get a `users` row with no `role` or `username` (`handle_new_user` trigger). `components/OnboardingGate.client.jsx`, mounted in `Providers`, shows a blocking modal on every page except the auth flow pages until both are set. It waits for `profileLoaded` from `AuthContext`, so a failed profile query doesn't trigger it.
 - Component filenames ending in `.client.jsx` / `.server.jsx` mark client vs. server components.
-- Features are planned in `SPEC.md` (written via `/spec`, implemented via `/build`).
+- Features are planned in `SPEC.md` (written via `/spec`, implemented via `/build`). Both skills live in `.claude/skills/`; `.claude/launch.json` holds the dev-server launch config.
 - `TODO.md` tracks planned work (community board launch checklist, unsubscribe flows).
 
 ## Rules
@@ -67,16 +67,3 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
 - Database: anything in `supabase/migrations/`, schema, or RLS policies. New migrations are run by hand in the Supabase dashboard.
 - Blog posts in `content/blog/`.
 - Legal pages (terms, privacy, refund policy) and the footer's business info.
-
-## Response style
-
-- Lead with the next action.
-- Number multi-step tasks.
-- End with one concrete next step.
-- Suppress tangents.
-- Restate state every turn.
-- Give specific time estimates (minutes, not "a bit").
-- Make wins visible.
-- Report errors matter-of-factly.
-- Cap lists to 5 items.
-- No preamble. No recap. No closers.

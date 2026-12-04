@@ -210,3 +210,46 @@ p {
     }
   }
 }
+
+/* Text cards: accent stripe on the left, comfortable reading width. */
+.lp-textcard {
+  position: relative;
+  overflow: hidden;
+}
+.lp-textcard::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(to bottom, #69c1ff, #2686d1);
+}
+.lp-prose {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+/* Inline highlight for key phrases and numbers. */
+.lp-chip {
+  background: rgba(61, 155, 233, 0.14);
+  color: #1c6aa9;
+  padding: 0.05em 0.45em;
+  border-radius: 0.5rem;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Bottom banner. */
+.lp-banner {
+  background:
+    radial-gradient(55% 55% at 50% 45%, rgba(61, 155, 233, 0.18), transparent 80%),
+    linear-gradient(to top, rgba(50, 173, 230, 0.1), #f9fafb);
+}
+.lp-banner-primary {
+  background: linear-gradient(135deg, #bde5ff, #69c1ff);
+  box-shadow: 0 10px 24px -10px rgba(38, 134, 209, 0.55);
+}
+.lp-banner-secondary {
+  background: #fff;
+  border: 1px solid #bde5ff;
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.25);
+}

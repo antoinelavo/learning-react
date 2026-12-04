@@ -26,9 +26,9 @@ Make the landing page (`/`, `app/page.js`) look more modern with CSS-only stylin
 - No "Ask before changing" areas are touched.
 
 ## Done when
-- [ ] Hero, problem quotes, comparison cards, FAQ, SEO text cards and bottom CTA tiles have the new styling, with identical Korean text and order.
-- [ ] Scroll reveal is CSS-only, uses `animation-timeline: view()` under `@supports`, and is disabled under `prefers-reduced-motion: reduce`.
-- [ ] Hover, press and FAQ-open effects work (checked in a browser).
-- [ ] No new JS or client components on the page, and the LCP image markup is unchanged.
-- [ ] Verified by screenshots at 375px and 1280px that nothing is clipped, hidden or horizontally scrolling.
-- [ ] `npm run build` passes.
+- [x] Hero, problem quotes, comparison cards, FAQ, SEO text cards and bottom CTA tiles have the new styling, with identical Korean text and order.
+- [x] Scroll reveal is CSS-only, uses `animation-timeline: view()` under `@supports`, and is disabled under `prefers-reduced-motion: reduce`.
+- [x] Hover, press and FAQ-open effects work (checked in a browser).
+- [x] No new JS or client components on the page, and the LCP image markup is unchanged.
+- [x] Verified by screenshots at 375px and 1280px that nothing is clipped, hidden or horizontally scrolling.
+- [x] `npm run build` passes.

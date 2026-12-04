@@ -65,18 +65,18 @@ export default function Home() {
       {/* Hero Section */}
       <div
           id="heroSection"
-          className="flex flex-col md:flex-row justify-center mx-auto bg-gradient-to-b from-[#32ade61a] to-gray-50 pt-[1em]"
+          className="flex flex-col md:flex-row justify-center mx-auto lp-hero pt-[1em]"
         >
           <div className="flex flex-col justify-center text-left px-6 text-center md:text-left">
-            <h1 className="text-4xl font-bold mb-2 text-balance leading-[1.2] sm:leading-relaxed">IB 과외 무료 매칭 플랫폼</h1>
+            <h1 className="text-4xl font-bold mb-2 text-balance leading-[1.2] sm:leading-relaxed">IB 과외 <span className="lp-gradient-text">무료 매칭</span> 플랫폼</h1>
             <p className="text-l font-normal text-gray-500 leading-[2em] mb-6 text-balance">
               국내 유일 수수료 0원 과외 플랫폼
             </p>
             <div className="flex gap-4 justify-center md:justify-start">
-              <a href="/find" className={buttonClasses()}>
+              <a href="/find" className={buttonClasses({ className: 'lp-press' })}>
                 선생님 찾기
               </a>
-              <a href="/students" className={buttonClasses({ variant: 'secondary' })}>
+              <a href="/students" className={buttonClasses({ variant: 'secondary', className: 'lp-press' })}>
                 학생 찾기
               </a>
             </div>
@@ -105,22 +105,22 @@ export default function Home() {
 
 
       {/* Problem Quote */}
-      <section id="problemQuote" className="max-w-4xl mx-auto px-4 text-left space-y-28 mt-[15em]">
-          <p className="text-2xl font-bold leading-relaxed max-w-[22em] text-balance">
+      <section id="problemQuote" className="max-w-4xl mx-auto px-4 text-left space-y-8 md:space-y-12 mt-24 md:mt-40">
+          <p className="lp-quote lp-reveal px-6 py-6 mb-0 text-2xl font-bold leading-relaxed max-w-[22em] text-balance">
             비싼 과외비를 내면 좋은 수업을 받을 줄 알았는데,
-            알고 보니 <span className="text-blue-500">수업료의 25%가 플랫폼</span>으로 간다고?
+            알고 보니 <span className="lp-gradient-text">수업료의 25%가 플랫폼</span>으로 간다고?
           </p>
 
         
-          <p className="text-2xl font-bold text-right leading-relaxed text-balance">
-            <span className="text-blue-500">플랫폼 수수료</span>를 내야하니,
-            <span className="text-blue-500">수업료</span>를 더 받을까?
+          <p className="lp-quote lp-quote-right lp-reveal px-6 py-6 mb-0 text-2xl font-bold text-right leading-relaxed text-balance md:max-w-[26em] md:ml-auto">
+            <span className="lp-gradient-text">플랫폼 수수료</span>를 내야하니,
+            <span className="lp-gradient-text">수업료</span>를 더 받을까?
           </p>
         
 
         
-          <p className="text-2xl font-bold text-left leading-relaxed text-balance">
-            아무리 생각해도 수수료는 <span className="text-blue-500">부당해</span>!
+          <p className="lp-quote lp-reveal px-6 py-6 mb-0 text-2xl font-bold text-left leading-relaxed text-balance">
+            아무리 생각해도 수수료는 <span className="lp-gradient-text">부당해</span>!
           </p>
         
       </section>
@@ -128,11 +128,11 @@ export default function Home() {
 
       {/* Comparison Section */}
       <section id="comparison" className="pt-32">
-        <p className="text-center text-gray-400 text-lg font-normal mb-[0.25em]">이러한 생각에서 시작된</p>
-        <p className="text-center text-black text-2xl font-bold px-8 text-balance leading-relaxed">선생님이 만든, 선생님과 학생을 위한 플랫폼</p>
-        <div id="comparisonBlocks" className="mt-16 flex flex-col md:flex-row justify-center gap-20 max-w-5xl mx-auto">
+        <p className="lp-reveal text-center text-gray-400 text-lg font-normal mb-[0.25em]">이러한 생각에서 시작된</p>
+        <p className="lp-reveal text-center text-black text-2xl font-bold px-8 text-balance leading-relaxed">선생님이 만든, 선생님과 학생을 위한 플랫폼</p>
+        <div id="comparisonBlocks" className="mt-12 flex flex-col md:flex-row justify-center gap-8 md:gap-10 px-4 max-w-5xl mx-auto">
           {/* 타 플랫폼 */}
-            <div className={cardClasses({ className: 'flex flex-col gap-12 p-8 text-center mx-[10dvw] md:mx-0' })}>
+            <div className={cardClasses({ className: 'lp-reveal flex flex-col gap-12 p-8 text-center bg-gray-50' })}>
               <p className="text-[25px] font-bold text-gray-500">타 플랫폼</p>
               {[
                 "수업료의 일부분을 플랫폼이 가져감",
@@ -151,7 +151,7 @@ export default function Home() {
             </div>
 
             {/* IB Master */}
-            <div className={cardClasses({ className: 'flex flex-col gap-12 p-8 text-center mx-[10dvw] md:mx-0' })}>
+            <div className={cardClasses({ className: 'lp-reveal flex flex-col gap-12 p-8 text-center ring-2 ring-blue-300 bg-gradient-to-b from-blue-50 to-white' })}>
               <p className="text-[25px] font-bold text-black">
                 <span>IB </span>
                 <span className="text-blue-500">Master</span>
@@ -182,10 +182,10 @@ export default function Home() {
       </section>
       {/* FAQ Section */}
       <section className="max-w-3xl mx-auto my-[10dvh] px-4 py-24">
-        <h2 className="text-3xl font-bold text-center text-black mb-10">FAQ</h2>
+        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-10">FAQ</h2>
 
         <div className="space-y-4">
-          <details className={cardClasses({ className: 'group p-6' })}>
+          <details className={cardClasses({ className: 'lp-faq lp-lift lp-reveal group p-6' })}>
             <summary className="cursor-pointer text-lg font-normal text-black group-open:text-blue-600 transition">
               프로필 게시 비용이 있나요?
             </summary>
@@ -194,7 +194,7 @@ export default function Home() {
             </p>
           </details>
 
-          <details className={cardClasses({ className: 'group p-6' })}>
+          <details className={cardClasses({ className: 'lp-faq lp-lift lp-reveal group p-6' })}>
             <summary className="cursor-pointer text-lg font-normal text-black group-open:text-blue-600 transition">
               IB 학원은 어떻게 찾나요?
             </summary>
@@ -208,7 +208,7 @@ export default function Home() {
             </p>
           </details>
 
-          <details className={cardClasses({ className: 'group p-6' })}>
+          <details className={cardClasses({ className: 'lp-faq lp-lift lp-reveal group p-6' })}>
             <summary className="cursor-pointer text-lg font-normal text-black group-open:text-blue-600 transition">
               학생들에게 제 연락처를 공유해도 되나요?
             </summary>
@@ -221,8 +221,8 @@ export default function Home() {
 
       {/* Text */}
       
-      <section className={cardClasses({ className: 'max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12' })}>
-        <h2 className="text-3xl font-bold text-center text-black mb-8">IB 과외란?</h2>
+      <section className={cardClasses({ className: 'lp-reveal max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12' })}>
+        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-8">IB 과외란?</h2>
         <div className="space-y-6 text-m leading-8 text-gray-500">
           <p>
             IB 과외는 <strong>International Baccalaureate(IB)</strong> 과정을 이수하는 학생들을 위한 전문 수업입니다.
@@ -243,8 +243,8 @@ export default function Home() {
       
       
       
-      <section className={cardClasses({ className: 'max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12' })}>
-        <h2 className="text-3xl font-bold text-center text-black mb-8">IB 과외가 필요한 이유</h2>
+      <section className={cardClasses({ className: 'lp-reveal max-w-4xl mx-[5dvw] sm:mx-auto mb-[3em] px-6 py-12' })}>
+        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-8">IB 과외가 필요한 이유</h2>
         <div className="space-y-6 text-m leading-8 text-gray-500">
           <p>
             IB 커리큘럼은 일반 고등학교 수업과 다르게, 자체적인 평가 방식과 과제 중심 학습이 특징입니다.
@@ -267,8 +267,8 @@ export default function Home() {
       
 
       
-      <section className={cardClasses({ className: 'max-w-4xl mx-[5dvw] sm:mx-auto px-6 py-12' })}>
-        <h2 className="text-3xl font-bold text-center text-black mb-8">IB 과외 시급은 얼마인가요?</h2>
+      <section className={cardClasses({ className: 'lp-reveal max-w-4xl mx-[5dvw] sm:mx-auto px-6 py-12' })}>
+        <h2 className="lp-heading text-3xl font-bold text-center text-black mb-8">IB 과외 시급은 얼마인가요?</h2>
         <div className="space-y-6 text-m leading-8 text-gray-500">
           <p>
             IB 과외 시급은 선생님의 경력, 과목 난이도, 수업 방식(온라인/오프라인), 지역에 따라 다르지만,
@@ -293,15 +293,15 @@ export default function Home() {
       </section>
       
       {/* Registration CTA */}
-      <section className="flex flex-col sm:flex-row justify-center items-center gap-8 px-4 py-20 bg-gradient-to-t from-[#32ade61a] to-gray-50 h-[60dvh]">
+      <section className="flex flex-col sm:flex-row justify-center items-center gap-8 px-4 py-20 mt-16 bg-gradient-to-t from-[#32ade61a] to-gray-50 min-h-[60dvh]">
         <a href="/find" className="no-underline">
-          <div className="w-[80dvw] h-[10em] sm:w-[15em] sm:h-[15em] bg-blue-300/80 rounded-2xl flex flex-col items-center justify-center text-center transform transition-transform duration-300 hover:scale-105">
+          <div className="w-[80dvw] h-[10em] sm:w-[15em] sm:h-[15em] lp-lift bg-gradient-to-br from-blue-200 to-blue-400 shadow-lg rounded-3xl flex flex-col items-center justify-center text-center">
             <p className="text-base text-black">지금 바로</p>
             <p className="text-2xl font-bold text-black">과외 선생님 찾기</p>
           </div>
         </a>
         <a href="/students" className="no-underline">
-          <div className="w-[80dvw] h-[10em] sm:w-[15em] sm:h-[15em] bg-blue-300/30 rounded-2xl flex flex-col items-center justify-center text-center transform transition-transform duration-300 hover:scale-105">
+          <div className="w-[80dvw] h-[10em] sm:w-[15em] sm:h-[15em] lp-lift bg-white border border-blue-200 shadow-md rounded-3xl flex flex-col items-center justify-center text-center">
             <p className="text-base text-black">프로필 작성하고</p>
             <p className="text-2xl font-bold text-black">학생 찾기</p>
           </div>

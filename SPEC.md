@@ -1,34 +1,34 @@
-# Spec: Modern footer
+# Spec: Modern landing page (CSS only)
 
 ## Goal
-Replace the outdated footer with a modern multi-column layout that is easier to navigate and still shows the required business info.
+Make the landing page (`/`, `app/page.js`) look more modern with CSS-only styling and simple effects, without hurting performance or SEO.
 
 ## Included
-- Rewrite `components/Footer.server.jsx` (used by `app/layout.js` and `pages/_app.js`).
-- Two-column layout (no card, full-width with a top border): logo on the left, the three link groups on the right, with the business info below the links. No tagline.
-- Three link columns:
-  - **서비스:** 선생님 찾기 (`/find`), 학생 찾기 (`/students`), 학원 찾기 (`/hagwons`), SAT 학원 (`/sat-hagwons`), 커뮤니티 (`/community`)
-  - **리소스:** IB 관련 정보 (`/blog`), IB 성적 계산기 (`/tools/ib-calculator`), 시험 일정 캘린더 (`/tools/calendar`) (`/tools` has no page, so the 도구 link was replaced)
-  - **회사:** 소개 (`/aboutus`), 이용약관 (`/terms`), 개인정보처리방침 (`/privacy-policy`)
-- Bottom bar with the year and name: `2026 IB Master`, with no © symbol.
-- Delete the unused `components/Footer.js`.
+- **Scroll reveal:** sections fade and slide in as they enter the viewport, using CSS scroll-driven animations (`animation-timeline: view()`) inside `@supports`. Unsupported browsers see the final state immediately.
+- **Hover and press:** cards lift with a soft shadow, buttons and the bottom CTA tiles scale slightly, and FAQ `<details>` open smoothly.
+- **Hero polish:** soft blurred brand-blue gradient background, and a subtle gradient on the key words of the problem quotes and headline.
+- **Section styling:** a modern look for the comparison cards, the problem quotes, the SEO text cards and the bottom CTA tiles, with consistent rounded corners, borders, spacing and shadows.
+- Keyframes and helper classes go in `styles/globals.css` or `tailwind.config.js`. Everything else is Tailwind classes in `app/page.js`.
 
 ## Not included
-- No CTA button, social links, newsletter form or contact email.
-- No changes to the header, terms or privacy pages, or the business info values.
+- No Korean text changes, no section reordering or removal.
+- No new JS, components, client components, animation libraries or images.
+- No changes to the header, footer or other pages.
+- No changes to metadata, JSON-LD or the hero image (`next/image`, `priority`, `fetchPriority`).
 
 ## Rules
-- Business info text is kept exactly as is: `IB Master | 사업자 등록 번호 634-10-03129 | 통신판매업신고: 신고면제 | 010 9785 3409 | 성남시 분당구 미금로 177 | 대표 박유진`. Only its layout and styling change (for example, one item per line or a wrapped list). This is the "Ask before changing" footer area, and the user approved layout-only changes.
-- Remains a server component with no client JS.
-- Desktop: brand column plus three link columns. Mobile: columns stack, or links go in a 2-column grid. No horizontal scroll.
-- Keep dark-mode classes. Text must have enough contrast, so no `text-gray-300` on white.
-- Replace the `p-[5em]` and `mt-[10em]` spacing with normal Tailwind spacing.
-- Links are plain `Link` elements with hover and focus states. Site text is Korean.
+- Text stays in server-rendered HTML. Nothing is hidden with `display: none`. Reveal effects only change opacity and transform.
+- The reveal must not cause layout shift, so animate transform and opacity only. The hero must not be animated in a way that delays LCP.
+- Wrap all motion in `@media (prefers-reduced-motion: no-preference)`. Reduced-motion users get no animation.
+- Keep existing UI kit usage (`buttonClasses`, `cardClasses`) where it fits.
+- Brand blue stays the Tailwind `blue-500` (`#3D9BE9`).
+- Layout works from 375px to desktop with no horizontal scroll. Contrast stays readable.
+- No "Ask before changing" areas are touched.
 
 ## Done when
-- [x] Footer shows the brand column and the three link columns with the exact links and order above, with 학생 찾기 second under 서비스.
-- [x] Business info values are identical to the current ones.
-- [x] Bottom bar has no © symbol.
-- [x] Layout works at mobile and desktop widths in both light and dark mode (checked by running the site).
-- [x] `components/Footer.js` is removed and nothing imports it.
-- [x] `npm run build` passes.
+- [ ] Hero, problem quotes, comparison cards, FAQ, SEO text cards and bottom CTA tiles have the new styling, with identical Korean text and order.
+- [ ] Scroll reveal is CSS-only, uses `animation-timeline: view()` under `@supports`, and is disabled under `prefers-reduced-motion: reduce`.
+- [ ] Hover, press and FAQ-open effects work (checked in a browser).
+- [ ] No new JS or client components on the page, and the LCP image markup is unchanged.
+- [ ] Verified by screenshots at 375px and 1280px that nothing is clipped, hidden or horizontally scrolling.
+- [ ] `npm run build` passes.

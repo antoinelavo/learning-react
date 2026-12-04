@@ -336,7 +336,7 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
           disabled={bankTransferRequested}
           size="lg" className="flex-1"
         >
-          {showAccountNumber ? '입금 후 1일 내 플러스 회원으로 전환됩니다.' : '무통장 입금'}
+          {showAccountNumber ? '입금 후 1일 내 플러스 회원으로 전환됩니다.' : '결제하기 (계좌이체)'}
         </Button>
       </div>
 

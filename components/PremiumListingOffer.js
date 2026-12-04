@@ -573,7 +573,7 @@ const checkAvailability = async (subjectsToCheck) => {
               disabled={bankTransferRequested || selectedSubjects.length === 0}
               size="lg" fullWidth className="mt-6"
             >
-              {showAccountNumber ? '입금 후 1일 내 프리미엄 프로필이 적용됩니다.' : '무통장 입금'}
+              {showAccountNumber ? '입금 후 1일 내 프리미엄 프로필이 적용됩니다.' : '결제하기 (계좌이체)'}
             </Button>
           </div>
         </div>

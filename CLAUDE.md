@@ -67,3 +67,16 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
 - Database: anything in `supabase/migrations/`, schema, or RLS policies. New migrations are run by hand in the Supabase dashboard.
 - Blog posts in `content/blog/`.
 - Legal pages (terms, privacy, refund policy) and the footer's business info.
+
+## Response style
+
+- Lead with the next action.
+- Number multi-step tasks.
+- End with one concrete next step.
+- Suppress tangents.
+- Restate state every turn.
+- Give specific time estimates (minutes, not "a bit").
+- Make wins visible.
+- Report errors matter-of-factly.
+- Cap lists to 5 items.
+- No preamble. No recap. No closers.

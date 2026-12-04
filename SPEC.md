@@ -37,11 +37,11 @@ Take all card and bank-transfer payments through PortOne V2 using the existing K
 - Secrets are only read from env vars on the server. `PORTONE_API_SECRET` and `PORTONE_WEBHOOK_SECRET` are never exposed to client code.
 
 ## Done when
-- [ ] No references to `toss`, `nicepay` (any case) remain in `app/`, `lib/`, `components/`, `CLAUDE.md` or the audit prompt files. Old migration files and old audit reports are exempt.
-- [ ] `lib/toss.js`, `lib/nicepay.js`, `app/api/toss/` and `app/api/nicepay/` are gone.
-- [ ] Both offers open the PortOne window with card or instant bank transfer, using the new env vars.
-- [ ] `/api/portone/return` and `/api/portone/webhook` exist, verify with PortOne, check the amount, and call the shared activation functions.
-- [ ] A migration file with the renames exists, and the activation code uses the new column names.
-- [ ] The `MAX_SINGLE_PAYMENT` cap is removed.
-- [ ] `CLAUDE.md` describes the PortOne flow and env vars.
-- [ ] `npm run build` passes.
+- [x] No references to `toss`, `nicepay` (any case) remain in `app/`, `lib/`, `components/`, `CLAUDE.md` or the audit prompt files. Old migration files and old audit reports are exempt.
+- [x] `lib/toss.js`, `lib/nicepay.js`, `app/api/toss/` and `app/api/nicepay/` are gone.
+- [x] Both offers open the PortOne window with card or instant bank transfer, using the new env vars.
+- [x] `/api/portone/return` and `/api/portone/webhook` exist, verify with PortOne, check the amount, and call the shared activation functions.
+- [x] A migration file with the renames exists, and the activation code uses the new column names.
+- [x] The `MAX_SINGLE_PAYMENT` cap is removed.
+- [x] `CLAUDE.md` describes the PortOne flow and env vars.
+- [x] `npm run build` passes.

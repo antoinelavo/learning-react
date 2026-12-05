@@ -188,5 +188,9 @@ join public.teachers t on t.id = l.seller_teacher_id
 join public.verified_sellers_public vs on vs.teacher_id = l.seller_teacher_id
 where l.status = 'approved';
 
+-- Supabase's default privileges also grant writes on new objects: strip them
+-- first so the views are select-only.
+revoke all on public.verified_sellers_public from anon, authenticated;
+revoke all on public.marketplace_listings_public from anon, authenticated;
 grant select on public.verified_sellers_public to anon, authenticated;
 grant select on public.marketplace_listings_public to anon, authenticated;

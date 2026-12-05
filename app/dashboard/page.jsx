@@ -12,6 +12,8 @@ import TierUpgradeOffer from '@/components/TierUpgradeOffer';
 import TeacherCard from '@/components/TeacherCard';
 import EmailNotificationToggle from '@/components/chat/EmailNotificationToggle.client';
 import StudentHub from '@/components/dashboard/StudentHub.client';
+import MyPurchases from '@/components/marketplace/MyPurchases.client';
+import SellerPanel from '@/components/marketplace/SellerPanel.client';
 import { revealsRemaining } from '@/lib/reveal';
 import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice } from '@/components/ui';
 
@@ -117,7 +119,8 @@ export default function DashboardPage() {
   // (?tab=pricing&tier=success|failed).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('tab') === 'pricing') setActiveTab('pricing');
+    const tab = params.get('tab');
+    if (['pricing', 'sell', 'purchases'].includes(tab)) setActiveTab(tab);
   }, []);
 
   // The browser sometimes restores a scroll position left over from a
@@ -353,7 +356,22 @@ export default function DashboardPage() {
 
       {/* Student Section */}
       {role === 'student' && user && (
-        <StudentHub user={user} onLogout={handleLogout} onDelete={handleDelete} />
+        <>
+          <Tabs
+            className="mb-6"
+            value={activeTab === 'purchases' ? 'purchases' : 'info'}
+            onChange={setActiveTab}
+            tabs={[
+              { value: 'info', label: '내 정보' },
+              { value: 'purchases', label: '내 구매' },
+            ]}
+          />
+          {activeTab === 'purchases' ? (
+            <MyPurchases />
+          ) : (
+            <StudentHub user={user} onLogout={handleLogout} onDelete={handleDelete} />
+          )}
+        </>
       )}
 
 
@@ -376,6 +394,8 @@ export default function DashboardPage() {
           tabs={[
             { value: 'info', label: '내 정보' },
             { value: 'pricing', label: '더 많은 학생 만나기' },
+            { value: 'sell', label: '자료 판매' },
+            { value: 'purchases', label: '내 구매' },
           ]}
         />
 
@@ -613,6 +633,9 @@ export default function DashboardPage() {
           </div>
         )
       )}
+
+      {activeTab === 'sell' && <SellerPanel />}
+      {activeTab === 'purchases' && <MyPurchases />}
         </>
       )}
 

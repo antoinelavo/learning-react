@@ -44,7 +44,7 @@ Verified teachers sell IB documents (IA, EE, TOK, study guides, notes, question 
 - **Test data:** keep the `is_test = false` filter on any public teacher query.
 
 ## Done when
-- [ ] The migration file creates listings, orders, payouts, verifications and reports tables, drops the three old empty tables, enables RLS on all, and has a public view of approved listings without `file_key`.
+- [x] The migration file creates listings, orders, payouts, verifications and reports tables, drops the three old empty tables, enables RLS on all, and has a public view of approved listings without `file_key`.
 - [ ] An approved teacher can upload proof, and admin can approve or reject it. The 인증 badge then shows on their listings and profile. A seller without approved verification cannot submit a listing.
 - [ ] A verified seller can create a listing with PDF and 2 preview images, and see it as pending. Admin can approve, reject or unpublish it, and the seller gets an email.
 - [ ] `/marketplace` lists only approved listings. Filters and sort work, and the page has an empty state. Mobile layout has no horizontal scroll.
@@ -54,5 +54,5 @@ Verified teachers sell IB documents (IA, EE, TOK, study guides, notes, question 
 - [ ] Admin can refund a paid order within 7 days that has no download. Refunds after download are refused. The no-refund-after-download notice shows before checkout.
 - [ ] Admin payout page shows seller earnings (paid, un-refunded, older than 7 days) per month, and marking it paid records the payout and excludes those orders from the next batch.
 - [ ] 문의하기 opens chat with the author. Reporting works and appears in the admin queue.
-- [ ] No header or footer link points to the marketplace.
-- [ ] `npm run build` passes.
+- [x] No header or footer link points to the marketplace.
+- [x] `npm run build` passes.

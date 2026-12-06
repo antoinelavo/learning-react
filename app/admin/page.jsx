@@ -70,6 +70,12 @@ export default function AdminPage() {
           선생님 검색
         </Link>
         <Link
+          href="/admin/marketplace"
+          className={buttonClasses({ variant: 'tinted', size: 'sm' })}
+        >
+          자료 마켓
+        </Link>
+        <Link
           href="/admin/statistics"
           className={buttonClasses({ variant: 'tinted', size: 'sm' })}
         >

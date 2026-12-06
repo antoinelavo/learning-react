@@ -29,7 +29,7 @@ Verified teachers sell IB documents (IA, EE, TOK, study guides, notes, question 
 - Sitemap regeneration.
 
 ## Rules
-- **Sellers:** only teachers with `teachers.status = 'approved'` and not `is_test` can create listings. Selling also requires an approved verification. Each listing needs admin approval before it is public. Any edit by the seller sends it back to pending.
+- **Sellers:** only teachers with `teachers.status = 'approved'` can create listings. Beta gate: while `MARKETPLACE_SELLER_MODE` is unset (default `test_only`) only `is_test` teachers can sell; set it to `all` to open selling to real (non-test) teachers. Selling also requires an approved verification. Each listing needs admin approval before it is public. Any edit by the seller sends it back to pending.
 - **Seller declaration:** at listing creation the seller ticks "본인이 작성한 자료이며 IB 공식 자료가 아닙니다."
 - **Verification privacy:** proof files go to a private R2 prefix, never public. Only admin can read them (signed URL, via admin API route). Consent text states the purpose is seller identity and credential verification only. Any other use needs new consent. Never expose proof files or document names to buyers.
 - **Prices:** 3,000 to 100,000원, whole won, one price per listing. Enforced server side and by a DB check.

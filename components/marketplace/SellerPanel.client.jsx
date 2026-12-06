@@ -31,7 +31,11 @@ export default function SellerPanel() {
   if (error) return <Notice color="red">{error}</Notice>;
   if (!state) return <p className="text-center text-gray-500 py-8">불러오는 중…</p>;
   if (!state.eligible) {
-    return <Card className="text-center text-gray-600">프로필 승인 완료 후 이용할 수 있습니다.</Card>;
+    return (
+      <Card className="text-center text-gray-600">
+        {state.reason === 'beta' ? '자료 판매는 곧 오픈합니다.' : '프로필 승인 완료 후 이용할 수 있습니다.'}
+      </Card>
+    );
   }
 
   const verification = state.verification;

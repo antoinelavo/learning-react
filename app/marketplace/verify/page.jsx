@@ -45,7 +45,13 @@ export default function VerifyPage() {
         method: 'POST',
         body: { kind: 'proof', contentType: file.type, size: file.size },
       });
-      if (!signed.ok) throw new Error('업로드를 시작하지 못했습니다.');
+      if (!signed.ok) {
+        const text = {
+          not_available: '자료 판매는 아직 오픈 전입니다.',
+          not_approved_teacher: '프로필이 승인된 선생님만 신청할 수 있습니다.',
+        }[signed.data.error];
+        throw new Error(text || `업로드를 시작하지 못했습니다. (${signed.data.error || '오류'})`);
+      }
       const put = await fetch(signed.data.url, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
       if (!put.ok) throw new Error('파일 업로드에 실패했습니다.');
 

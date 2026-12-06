@@ -2,14 +2,17 @@
 // status, own listings and sales numbers.
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, getUserFromRequest } from '@/lib/supabaseAdmin';
-import { getApprovedTeacher, requireSeller, jsonError } from '@/lib/marketplaceAuth';
+import { getApprovedTeacher, sellerAllowed, requireSeller, jsonError } from '@/lib/marketplaceAuth';
 
 export async function GET(request) {
   try {
     const user = await getUserFromRequest(request);
     if (!user) return jsonError('unauthorized', 401);
     // Not an approved teacher: tell the UI instead of failing.
-    if (!(await getApprovedTeacher(user))) return NextResponse.json({ eligible: false });
+    const teacher = await getApprovedTeacher(user);
+    if (!teacher) return NextResponse.json({ eligible: false, reason: 'not_approved' });
+    // Beta: selling is closed to this account for now.
+    if (!sellerAllowed(teacher)) return NextResponse.json({ eligible: false, reason: 'beta' });
 
     const auth = await requireSeller(request);
     if (auth.response) return auth.response;

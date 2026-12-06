@@ -23,6 +23,7 @@ const ERRORS = {
   file_missing: 'PDF 업로드가 완료되지 않았습니다.',
   invalid_file: 'PDF 파일을 확인해주세요.',
   not_verified: '판매자 인증이 승인되어야 등록할 수 있습니다.',
+  not_available: '자료 판매는 아직 오픈 전입니다.',
 };
 
 // `listing` is set when editing (PDF and previews are kept unless replaced).

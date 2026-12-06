@@ -32,8 +32,10 @@ export default function ListingActions({ listing }) {
       if (result.ok) router.push('/dashboard?tab=purchases');
       else setMessage({ color: 'red', text: result.message });
     } catch (err) {
-      console.error(err);
-      setMessage({ color: 'red', text: '결제를 시작하지 못했습니다. 잠시 후 다시 시도해주세요.' });
+      console.error('marketplace checkout failed:', err);
+      // Show the real reason so a failure can be diagnosed from a screenshot.
+      const detail = err?.message ? ` (${String(err.message).slice(0, 160)})` : '';
+      setMessage({ color: 'red', text: `결제를 시작하지 못했습니다. 잠시 후 다시 시도해주세요.${detail}` });
     } finally {
       setBusy(false);
     }

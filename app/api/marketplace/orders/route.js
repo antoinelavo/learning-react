@@ -20,6 +20,19 @@ export async function POST(request) {
     const body = await request.json().catch(() => ({}));
     const db = getSupabaseAdmin();
 
+    // Inicis V2 (the PortOne card channel) requires the buyer's name.
+    const { data: profile } = await db.from('users').select('username, email').eq('id', user.id).maybeSingle();
+    const email = profile?.email || user.email || undefined;
+    const fullName = profile?.username || (email ? email.split('@')[0] : '') || '구매자';
+    const checkout = (listing, orderId) => ({
+      orderId,
+      orderName: listing.title.slice(0, 40),
+      amount: listing.price_krw,
+      storeId,
+      channelKey,
+      customer: { fullName, email },
+    });
+
     // Public view = approved listing of a verified seller.
     const { data: listing } = await db
       .from('marketplace_listings_public')
@@ -52,15 +65,7 @@ export async function POST(request) {
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (pending) {
-      return NextResponse.json({
-        orderId: pending.order_id,
-        orderName: listing.title.slice(0, 40),
-        amount: listing.price_krw,
-        storeId,
-        channelKey,
-      });
-    }
+    if (pending) return NextResponse.json(checkout(listing, pending.order_id));
 
     const { platformFeeKrw, sellerEarningKrw } = splitPrice(listing.price_krw);
     // Short and unique; also used as the PortOne paymentId.
@@ -80,13 +85,7 @@ export async function POST(request) {
       return jsonError('server_error', 500);
     }
 
-    return NextResponse.json({
-      orderId,
-      orderName: listing.title.slice(0, 40),
-      amount: listing.price_krw,
-      storeId,
-      channelKey,
-    });
+    return NextResponse.json(checkout(listing, orderId));
   } catch (err) {
     console.error('marketplace orders POST:', err);
     return jsonError('server_error', 500);

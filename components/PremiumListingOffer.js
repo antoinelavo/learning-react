@@ -1,11 +1,11 @@
 'use client';
-import Script from 'next/script';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import TeacherCard from '@/components/TeacherCard';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
 import { Select, Button, cardClasses, Notice } from '@/components/ui';
+import { payWithPortOne } from '@/lib/portoneClient';
 
 const tiers = [
   {
@@ -50,7 +50,7 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-// Toss's per-transaction review policy caps how large a single card/bank
+// The payment review policy caps how large a single card/bank
 // charge can be — above this, the buyer needs to split it into multiple
 // smaller purchases instead.
 const MAX_SINGLE_PAYMENT = 60000;
@@ -97,7 +97,7 @@ function CountUp({ target, duration = 1200 }) {
   return <span>{count.toLocaleString()}</span>;
 }
 
-// Generate a random order ID to hand to Toss's payment window.
+// Generate a random order ID to hand to PortOne's payment window.
 function randomId() {
   return [...crypto.getRandomValues(new Uint32Array(2))]
     .map((word) => word.toString(16).padStart(8, "0"))
@@ -250,7 +250,7 @@ const checkAvailability = async (subjectsToCheck) => {
     }
   }, [subjects]);
 
-  // Toss confirms payment via a server-side redirect back to this page
+  // /api/portone/complete confirms payment server-side and redirects back to this page
   // (?payment=success|failed), not a JS callback — surface the result here.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -318,11 +318,6 @@ const checkAvailability = async (subjectsToCheck) => {
       return;
     }
 
-    if (typeof window === 'undefined' || typeof window.TossPayments === 'undefined') {
-      alert('결제 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
-      return;
-    }
-
     setPaymentProcessing(true);
 
     try {
@@ -343,37 +338,28 @@ const checkAvailability = async (subjectsToCheck) => {
       ]);
 
       if (logError) {
-        // Without this row the successUrl callback can't look up who paid —
-        // don't send the buyer into Toss's payment window for nothing.
+        // Without this row the return route can't look up who paid — don't
+        // send the buyer into the payment window for nothing.
         alert('결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.');
         setPaymentProcessing(false);
         return;
       }
 
-      // Hand off to Toss's payment window. There is no success callback
-      // here — Toss redirects the browser straight to successUrl/failUrl,
-      // which confirm/activate premium server-side before landing on
-      // /dashboard?payment=success|failed. The promise below only rejects
-      // for failures that happen before that handoff (e.g. the buyer
-      // closing the window).
-      const tossPayments = window.TossPayments(process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY);
-      tossPayments
-        .requestPayment('CARD', {
-          amount: totalAmount,
-          orderId,
-          orderName: `프리미엄 프로필 ${selectedSubjects.join(', ')} (${duration}개월)`,
-          customerName: teacher.name,
-          successUrl: `${window.location.origin}/api/toss/success`,
-          failUrl: `${window.location.origin}/api/toss/fail`,
-        })
-        .catch((result) => {
-          if (result?.code === 'USER_CANCEL') {
-            setPaymentProcessing(false);
-            return;
-          }
-          alert(`결제 실패: ${result?.message || '알 수 없는 오류'}`);
-          setPaymentProcessing(false);
-        });
+      // Opens PortOne's payment window. When the buyer pays, the browser
+      // goes to /api/portone/complete, which confirms the payment on the
+      // server, activates premium, and lands on
+      // /dashboard?payment=success|failed. The call only returns here if the
+      // window failed or the buyer didn't pay.
+      const result = await payWithPortOne({
+        orderId,
+        orderName: `프리미엄 프로필 ${selectedSubjects.join(', ')} (${duration}개월)`,
+        amount: totalAmount,
+        customerName: teacher.name,
+      });
+      if (!result.ok) {
+        alert(`결제 실패: ${result.message}`);
+        setPaymentProcessing(false);
+      }
     } catch (error) {
       alert('결제 처리 중 오류가 발생했습니다. 다시 시도해주세요.');
       setPaymentProcessing(false);
@@ -431,8 +417,6 @@ const checkAvailability = async (subjectsToCheck) => {
 
   return (
     <ScrollFadeIn className={cardClasses({ className: 'p-6 sm:p-8' })}>
-      <Script src="https://js.tosspayments.com/v1/payment" strategy="afterInteractive" />
-
       <h2 className="text-lg font-bold mb-1">프리미엄 프로필</h2>
       <p className="text-sm text-gray-500 mb-6">
         과목별 검색 결과에서 <span className="font-semibold text-blue-600">상단 노출</span> · 평균 클릭 수{' '}

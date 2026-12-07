@@ -82,7 +82,7 @@ Why applicant profiles first: matches the visitors (admissions information seeke
   - Define the normal commission (suggested 20–30%) so "0%" is meaningful. The old schema used `platform_fee_krw`.
   - Wording: "as long as the marketplace exists", not "career".
 - **Verification:** the owner wants teachers to upload official documents (student ID card, enrollment certificate, transcript) with the student ID number and similar details crossed out, for credibility with students and parents.
-  - Korean precedent: Everytime accepts student ID, school webmail, enrollment certificate or portal ID; 김과외 verifies identity and education itself. No evidence either shows the raw documents publicly.
+  - Korean precedent: Everytime accepts student ID, school webmail, enrollment certificate or portal ID. 김과외 (the owner's reference, "kimstudy") says it verifies members' identity and education itself and has strengthened the process through links with universities; a wiki page says identity verification became mandatory for all member types in June 2023 (low-reliability source). One community post claims 김과외 education verification wants documents with nothing blocked out, an unverified anecdote that suggests redacted uploads may not be accepted there. No evidence that 김과외 or Everytime shows the raw documents publicly; they appear to verify privately and show a result.
   - Recommended safe design: upload to a **private** R2 bucket, admin review queue, delete the original after approval, strip image metadata, and show only a badge ("재학 인증 완료" plus university and year) or an admin-processed copy. Also offer school email verification (`.ac.kr` with a Resend code) as the low-friction, no-image path. Verification should be required for the badge and the reward, not for creating a listing.
   - Optional public proof (score report excerpt) should be admin-reviewed before it goes live. The owner was told the privacy risks (redaction mistakes, easily faked images, sensitive data stored); this is the owner's decision, so implement what they choose but keep uploads private by default.
   - `teachers.student_id_number` already exists as a private column; check what is collected now.
@@ -147,7 +147,7 @@ Why applicant profiles first: matches the visitors (admissions information seeke
 - Which provider will process cards (KG Inicis directly, via PortOne, Toss)? Are Plus and Premium both pending approval?
 - Is the business registered? Is 통신판매중개업 filed? Who will do the 3.3% withholding and reporting?
 - Final prices, commission rate, founding-seller cap N and the review date.
-- What does kimstudy.com do? (Could not be found in research; the owner believes it has a similar verification arrangement.)
+- Which parts of 김과외's verification does the owner want to copy? ("Kimstudy" in the conversation means 김과외; see section 4 for what research found.)
 - Exactly which documents sellers must upload and what stays public (badge only, or a reviewed redacted copy).
 - Retention rule for private verification documents.
 
@@ -159,7 +159,7 @@ Why applicant profiles first: matches the visitors (admissions information seeke
 - Kmong study-abroad consulting, about ₩60k/hour: https://kmong.com/gig/92064
 - Soomgo study-abroad consulting prices: https://soomgo.com/prices/%EC%9C%A0%ED%95%99-%EC%BB%A8%EC%84%A4%ED%8C%85
 - Everytime verification methods: https://www.segye.com/newsView/20230914504038 and https://seoulstart.com/ko/guides/korea-student-apps-guide
-- 김과외 verification: https://apps.apple.com/kr/app/id1392809044
+- 김과외 verification: https://apps.apple.com/kr/app/id1392809044 (also https://thewiki.kr/w/김과외 and the community post https://orbi.kr/00077328056, both low reliability)
 - Kmong tax and settlement: https://kmong.com/support/expert-center/posts/708 and https://guide.taxmedicenter.com/talent-market-income/
 - Toss 정산지급대행: https://www.tosspayments.com/blog/articles/30365
 - Korean unique ID and resident number rules: https://www.easylaw.go.kr/CSA/template/hwp/csm/1257/2-3-2-7/parsed/content.view.html

@@ -11,8 +11,9 @@ import TierUpgradeOffer from '@/components/TierUpgradeOffer';
 import TeacherCard from '@/components/TeacherCard';
 import EmailNotificationToggle from '@/components/chat/EmailNotificationToggle.client';
 import StudentHub from '@/components/dashboard/StudentHub.client';
-import MyPurchases from '@/components/marketplace/MyPurchases.client';
-import SellerPanel from '@/components/marketplace/SellerPanel.client';
+// Marketplace tabs are hidden for now (re-enable the spots marked MARKETPLACE).
+// import MyPurchases from '@/components/marketplace/MyPurchases.client';
+// import SellerPanel from '@/components/marketplace/SellerPanel.client';
 import { revealsRemaining } from '@/lib/reveal';
 import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice } from '@/components/ui';
 
@@ -119,7 +120,8 @@ export default function DashboardPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
-    if (['pricing', 'sell', 'purchases'].includes(tab)) setActiveTab(tab);
+    // MARKETPLACE: add 'sell' and 'purchases' back to this list to re-enable their deep links.
+    if (['pricing'].includes(tab)) setActiveTab(tab);
   }, []);
 
   // The browser sometimes restores a scroll position left over from a
@@ -355,6 +357,11 @@ export default function DashboardPage() {
 
       {/* Student Section */}
       {role === 'student' && user && (
+        <StudentHub user={user} onLogout={handleLogout} onDelete={handleDelete} />
+      )}
+
+      {/* MARKETPLACE: to re-enable the student 내 구매 tab, replace the StudentHub block above with:
+      {role === 'student' && user && (
         <>
           <Tabs
             className="mb-6"
@@ -372,6 +379,7 @@ export default function DashboardPage() {
           )}
         </>
       )}
+      */}
 
 
 
@@ -391,8 +399,9 @@ export default function DashboardPage() {
           tabs={[
             { value: 'info', label: '내 정보' },
             { value: 'pricing', label: '더 많은 학생 만나기' },
-            { value: 'sell', label: '자료 판매' },
-            { value: 'purchases', label: '내 구매' },
+            // MARKETPLACE: re-enable these two tabs.
+            // { value: 'sell', label: '자료 판매' },
+            // { value: 'purchases', label: '내 구매' },
           ]}
         />
 
@@ -631,8 +640,10 @@ export default function DashboardPage() {
         )
       )}
 
+      {/* MARKETPLACE: re-enable the two panels.
       {activeTab === 'sell' && <SellerPanel />}
       {activeTab === 'purchases' && <MyPurchases />}
+      */}
         </>
       )}
 

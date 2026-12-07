@@ -14,3 +14,8 @@ Running list for the IB resources marketplace (spec: `SPEC.md`). Newest context 
 - [ ] Switch PortOne from the test channel to a live channel (new `PORTONE_CHANNEL_KEY`) and register the webhook in live mode.
 - [ ] Decide how buyers ask for a refund (the 내 구매 tab only says to ask the operators), and add the no-refund-after-download notice to the refund policy page.
 - [ ] Add header and footer links to `/marketplace` once it is public.
+
+## Payments (from the PortOne switch)
+
+- [ ] **Premium listing price is set by the browser.** `payment_request.amount` is inserted by the teacher's browser and the server only checks PortOne's amount against that row, so a teacher can pay less than the real price. This was already true with Toss. Compute the price on the server (`/api/portone/...`) before launch. The 플러스 price is checked against 9000 and is fine.
+- [ ] **PortOne webhook URL.** PortOne allows one URL per mode. Point it at `/api/portone/webhook` (handles marketplace, 플러스 and premium). The old `/api/marketplace/portone-webhook` still works but only handles marketplace orders.

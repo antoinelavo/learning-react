@@ -1,13 +1,12 @@
 'use client';
 // components/TierUpgradeOffer.js
 // The 플러스(Plus) tier upgrade checkout — ₩9,000, one-time. Framed to the
-// buyer as a 12-month term that renews for free afterward (Toss's payment
+// buyer as a 12-month term that renews for free afterward (the payment
 // review policy disallows selling an indefinite/"lifetime" service), but
 // nothing in teachers.tier actually expires — a free renewal forever has
 // the same real-world effect as never expiring, so there's no separate
-// expiry/renewal mechanism to build. Adapted from PremiumListingOffer.js's
-// Toss integration (same Script tag, window.TossPayments(...).requestPayment
-// pattern, order-logged-before-checkout flow) rather than built fresh,
+// expiry/renewal mechanism to build. Same PortOne flow as
+// PremiumListingOffer.js (order-logged-before-checkout, lib/portoneClient.js),
 // just without the subject/duration selection that feature needs.
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -16,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { revealsRemaining } from '@/lib/reveal';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
 import { Button, cardClasses } from '@/components/ui';
+import { payWithPortOne } from '@/lib/portoneClient';
 
 const PLUS_TIER_AMOUNT = 9000;
 const FREE_TIER_LIMIT = 2;
@@ -47,7 +47,7 @@ function InfoTooltip({ text }) {
   );
 }
 
-// Generate a random order ID to hand to Toss's payment window.
+// Generate a random order ID to hand to PortOne's payment window.
 function randomId() {
   return [...crypto.getRandomValues(new Uint32Array(2))]
     .map((word) => word.toString(16).padStart(8, '0'))
@@ -113,7 +113,7 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
   const [showAccountNumber, setShowAccountNumber] = useState(false);
   const [bankTransferRequested, setBankTransferRequested] = useState(false);
 
-  // Toss confirms payment via a server-side redirect back to this page
+  // /api/portone/complete confirms payment server-side and redirects back to this page
   // (?tab=pricing&tier=success|failed), not a JS callback — surface the
   // result here, same as PremiumListingOffer's ?payment=success|failed.
   useEffect(() => {
@@ -148,11 +148,6 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
 
     if (paymentProcessing) return;
 
-    if (typeof window === 'undefined' || typeof window.TossPayments === 'undefined') {
-      alert('결제 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
-      return;
-    }
-
     setPaymentProcessing(true);
 
     try {
@@ -163,54 +158,38 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
           teacher_id: teacher.id,
           amount: PLUS_TIER_AMOUNT,
           currency: 'KRW',
-          provider: 'toss',
-          toss_order_id: orderId,
+          provider: 'portone',
+          order_id: orderId,
           status: 'pending',
         },
       ]);
 
       if (logError) {
-        // Without this row the successUrl callback can't look up who paid —
-        // don't send the buyer into Toss's payment window for nothing.
-        // TEMP DEBUG — surfaces the real Supabase error so we can diagnose
-        // the "결제 준비 중 오류" report. Remove once diagnosed.
+        // Without this row the return route can't look up who paid — don't
+        // send the buyer into the payment window for nothing.
         console.error('TierUpgradeOffer: payments insert failed', logError);
-        alert(
-          `결제 준비 중 오류가 발생했습니다.\n[debug]\ncode: ${logError?.code ?? 'none'}\nmessage: ${
-            logError?.message ?? String(logError)
-          }\ndetails: ${logError?.details ?? 'none'}\nhint: ${logError?.hint ?? 'none'}`
-        );
+        alert('결제 준비 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
         setPaymentProcessing(false);
         return;
       }
 
-      // Hand off to Toss's payment window. There is no success callback
-      // here — Toss redirects the browser straight to successUrl/failUrl,
-      // which confirm/activate the tier server-side before landing back on
-      // this tab. The promise below only rejects for failures that happen
-      // before that handoff (e.g. the buyer closing the window).
-      const tossPayments = window.TossPayments(process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY);
-      tossPayments
-        .requestPayment('CARD', {
-          amount: PLUS_TIER_AMOUNT,
-          orderId,
-          orderName: 'IB Master 플러스 회원 전환',
-          customerName: teacher.name,
-          successUrl: `${window.location.origin}/api/toss/tier-success`,
-          failUrl: `${window.location.origin}/api/toss/tier-fail`,
-        })
-        .catch((result) => {
-          if (result?.code === 'USER_CANCEL') {
-            setPaymentProcessing(false);
-            return;
-          }
-          alert(`결제 실패: ${result?.message || '알 수 없는 오류'}`);
-          setPaymentProcessing(false);
-        });
+      // Opens PortOne's payment window. When the buyer pays, the browser
+      // goes to /api/portone/complete, which confirms the payment on the
+      // server, activates the tier, and lands back on this tab. The call
+      // only returns here if the window failed or the buyer didn't pay.
+      const result = await payWithPortOne({
+        orderId,
+        orderName: 'IB Master 플러스 회원 전환',
+        amount: PLUS_TIER_AMOUNT,
+        customerName: teacher.name,
+      });
+      if (!result.ok) {
+        alert(`결제 실패: ${result.message}`);
+        setPaymentProcessing(false);
+      }
     } catch (error) {
-      // TEMP DEBUG — see the payments-insert branch above. Remove once diagnosed.
       console.error('TierUpgradeOffer: unhandled error', error);
-      alert(`결제 처리 중 오류가 발생했습니다.\n[debug] ${error?.message ?? String(error)}`);
+      alert('결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
       setPaymentProcessing(false);
     }
   };

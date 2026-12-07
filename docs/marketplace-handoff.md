@@ -83,8 +83,14 @@ Why applicant profiles first: matches the visitors (admissions information seeke
   - Wording: "as long as the marketplace exists", not "career".
 - **Verification:** the owner wants teachers to upload official documents (student ID card, enrollment certificate, transcript) with the student ID number and similar details crossed out, for credibility with students and parents.
   - Korean precedent: Everytime accepts student ID, school webmail, enrollment certificate or portal ID. 김과외 (the owner's reference, "kimstudy") says it verifies members' identity and education itself and has strengthened the process through links with universities; a wiki page says identity verification became mandatory for all member types in June 2023 (low-reliability source). One community post claims 김과외 education verification wants documents with nothing blocked out, an unverified anecdote that suggests redacted uploads may not be accepted there. No evidence that 김과외 or Everytime shows the raw documents publicly; they appear to verify privately and show a result.
-  - Recommended safe design: upload to a **private** R2 bucket, admin review queue, delete the original after approval, strip image metadata, and show only a badge ("재학 인증 완료" plus university and year) or an admin-processed copy. Also offer school email verification (`.ac.kr` with a Resend code) as the low-friction, no-image path. Verification should be required for the badge and the reward, not for creating a listing.
-  - Optional public proof (score report excerpt) should be admin-reviewed before it goes live. The owner was told the privacy risks (redaction mistakes, easily faked images, sensitive data stored); this is the owner's decision, so implement what they choose but keep uploads private by default.
+  - **Design to build (follows the 김과외 / Everytime pattern: verify privately, show only the result):**
+    1. Two verification routes: school email (`.ac.kr` with a Resend code, no images stored) or document upload (student ID, enrollment certificate or transcript).
+    2. Document uploads go to a **private** R2 bucket, are never publicly readable, and are only opened in an admin review queue.
+    3. Accept the upload even if the seller has not redacted it, because 김과외 reportedly may not accept blocked-out documents (unverified anecdote). The admin sees the full document; nothing from it is ever shown publicly.
+    4. After approval, delete the original (or keep it only for a stated retention period) and strip metadata from anything kept. Store only the result: verified flag, university, year, date, reviewer.
+    5. Public display is a badge ("재학 인증 완료" plus university and year). No document image appears on the site.
+    6. Verification is required for the badge and the founding-seller reward, not for creating a listing.
+  - **Owner's wish for public, redacted documents (not the default design):** the owner believes visible documents add credibility. If kept, make it an optional extra: the seller uploads a redacted score report or transcript excerpt as part of their profile, an admin reviews it first, and it only appears with the badge. Risks the owner has been told about: redaction mistakes, easily faked images, sensitive data stored and shown. The owner decides; do not publish raw uploads.
   - `teachers.student_id_number` already exists as a private column; check what is collected now.
   - Privacy law: resident registration numbers cannot be processed even with consent; student IDs usually don't show them, transcripts and enrollment certificates may. Update the privacy policy (legal page, ask the owner first) and set a retention rule.
 - **Pricing:** the owner proposed ₩50,000 per story (anchored on consulting at about ₩100k/hour). Research suggests this may be high for one story:
@@ -129,7 +135,7 @@ Why applicant profiles first: matches the visitors (admissions information seeke
 2. Free competition (Naver cafes, Orbi) and paid competition (Kmong PDF bundles at ₩55–79k for 38 cases).
 3. Early sales earn the platform nothing with 0% commission; define what the marketplace earns afterwards.
 4. Sharing of purchased PDFs (mitigate with watermarks).
-5. Sensitive-document handling (privacy, breach liability, forged uploads).
+5. Sensitive-document handling (privacy, breach liability, forged uploads). Unredacted private uploads are safer to verify but make storage security and a short retention period more important; never expose them publicly or through any client-readable path.
 6. Traffic is about 1,300 users/month and informational; conversion to buyers may be low until traffic or trust grows.
 7. The solo owner's time. Marketplace work must not displace selling work already agreed (hagwon outreach, capped-teacher sale, checkout test).
 
@@ -148,8 +154,8 @@ Why applicant profiles first: matches the visitors (admissions information seeke
 - Is the business registered? Is 통신판매중개업 filed? Who will do the 3.3% withholding and reporting?
 - Final prices, commission rate, founding-seller cap N and the review date.
 - Which parts of 김과외's verification does the owner want to copy? ("Kimstudy" in the conversation means 김과외; see section 4 for what research found.)
-- Exactly which documents sellers must upload and what stays public (badge only, or a reviewed redacted copy).
-- Retention rule for private verification documents.
+- Confirm the verification design in section 4: private unredacted upload plus badge only, or also the optional public redacted excerpt?
+- Retention rule for private verification documents (delete after approval, or keep for how long).
 
 ## 10. Research sources
 

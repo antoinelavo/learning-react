@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import Script from 'next/script';
 import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/authFetch';
 import { resizeImage } from '@/lib/resizeImage';
@@ -12,6 +11,9 @@ import TierUpgradeOffer from '@/components/TierUpgradeOffer';
 import TeacherCard from '@/components/TeacherCard';
 import EmailNotificationToggle from '@/components/chat/EmailNotificationToggle.client';
 import StudentHub from '@/components/dashboard/StudentHub.client';
+// Marketplace tabs are hidden for now (re-enable the spots marked MARKETPLACE).
+// import MyPurchases from '@/components/marketplace/MyPurchases.client';
+// import SellerPanel from '@/components/marketplace/SellerPanel.client';
 import { revealsRemaining } from '@/lib/reveal';
 import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice } from '@/components/ui';
 
@@ -113,11 +115,13 @@ export default function DashboardPage() {
 
   // Support deep-linking straight to the pricing tab (e.g. from the
   // student board when a free-tier teacher hits their reveal limit), and
-  // keep it selected across the Toss tier-upgrade redirect
+  // keep it selected across the PortOne tier-upgrade redirect
   // (?tab=pricing&tier=success|failed).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('tab') === 'pricing') setActiveTab('pricing');
+    const tab = params.get('tab');
+    // MARKETPLACE: add 'sell' and 'purchases' back to this list to re-enable their deep links.
+    if (['pricing'].includes(tab)) setActiveTab(tab);
   }, []);
 
   // The browser sometimes restores a scroll position left over from a
@@ -356,14 +360,33 @@ export default function DashboardPage() {
         <StudentHub user={user} onLogout={handleLogout} onDelete={handleDelete} />
       )}
 
+      {/* MARKETPLACE: to re-enable the student 내 구매 tab, replace the StudentHub block above with:
+      {role === 'student' && user && (
+        <>
+          <Tabs
+            className="mb-6"
+            value={activeTab === 'purchases' ? 'purchases' : 'info'}
+            onChange={setActiveTab}
+            tabs={[
+              { value: 'info', label: '내 정보' },
+              { value: 'purchases', label: '내 구매' },
+            ]}
+          />
+          {activeTab === 'purchases' ? (
+            <MyPurchases />
+          ) : (
+            <StudentHub user={user} onLogout={handleLogout} onDelete={handleDelete} />
+          )}
+        </>
+      )}
+      */}
+
 
 
       {/* Teacher Section */}
           
       {role === 'teacher' && teacher && (
         <>
-        <Script src="https://js.tosspayments.com/v1/payment" strategy="afterInteractive" />
-
         {/* Tabs — mobile-friendly: full-width, evenly split buttons rather
             than a horizontal scroller, since there are only two. Not
             sticky: the site's own header is already sticky at top:0, and
@@ -376,6 +399,9 @@ export default function DashboardPage() {
           tabs={[
             { value: 'info', label: '내 정보' },
             { value: 'pricing', label: '더 많은 학생 만나기' },
+            // MARKETPLACE: re-enable these two tabs.
+            // { value: 'sell', label: '자료 판매' },
+            // { value: 'purchases', label: '내 구매' },
           ]}
         />
 
@@ -613,6 +639,11 @@ export default function DashboardPage() {
           </div>
         )
       )}
+
+      {/* MARKETPLACE: re-enable the two panels.
+      {activeTab === 'sell' && <SellerPanel />}
+      {activeTab === 'purchases' && <MyPurchases />}
+      */}
         </>
       )}
 

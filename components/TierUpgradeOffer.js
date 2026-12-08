@@ -16,6 +16,7 @@ import { revealsRemaining } from '@/lib/reveal';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
 import { Button, cardClasses } from '@/components/ui';
 import { payWithPortOne } from '@/lib/portoneClient';
+import BuyerContactFields, { useBuyerContact } from '@/components/BuyerContactFields';
 
 const PLUS_TIER_AMOUNT = 9000;
 const FREE_TIER_LIMIT = 2;
@@ -109,6 +110,7 @@ function UsageBar({ used, limit }) {
 
 export default function TierUpgradeOffer({ teacher, onUpgraded }) {
   const router = useRouter();
+  const buyer = useBuyerContact();
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [showAccountNumber, setShowAccountNumber] = useState(false);
   const [bankTransferRequested, setBankTransferRequested] = useState(false);
@@ -148,6 +150,11 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
 
     if (paymentProcessing) return;
 
+    // Inicis needs the buyer's mobile number (and email); check before
+    // creating the pending payment row.
+    const contact = buyer.validate();
+    if (!contact) return;
+
     setPaymentProcessing(true);
 
     try {
@@ -182,6 +189,8 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
         orderName: 'IB Master 플러스 회원 전환',
         amount: PLUS_TIER_AMOUNT,
         customerName: teacher.name,
+        customerPhone: contact.phoneNumber,
+        customerEmail: contact.email,
       });
       if (!result.ok) {
         alert(`결제 실패: ${result.message}`);
@@ -308,6 +317,8 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
           <InfoTooltip text={RENEWAL_NOTE} />
         </span>
       </div>
+
+      <BuyerContactFields contact={buyer} disabled={paymentProcessing} className="mb-4" />
 
       <div className="flex flex-col sm:flex-row gap-2">
         <Button

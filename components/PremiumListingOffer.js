@@ -6,6 +6,7 @@ import TeacherCard from '@/components/TeacherCard';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
 import { Select, Button, cardClasses, Notice } from '@/components/ui';
 import { payWithPortOne } from '@/lib/portoneClient';
+import BuyerContactFields, { useBuyerContact } from '@/components/BuyerContactFields';
 
 const tiers = [
   {
@@ -208,6 +209,7 @@ export default function PremiumListingOffer({teacher}) {
   const router = useRouter();
   const [teacherCounts, setTeacherCounts] = useState({});
   const [selectedSubjects, setSelectedSubjects] = useState([]);
+  const buyer = useBuyerContact();
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [subjectAvailability, setSubjectAvailability] = useState({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
@@ -318,6 +320,11 @@ const checkAvailability = async (subjectsToCheck) => {
       return;
     }
 
+    // Inicis needs the buyer's mobile number (and email); check before
+    // creating the pending payment_request row.
+    const contact = buyer.validate();
+    if (!contact) return;
+
     setPaymentProcessing(true);
 
     try {
@@ -355,6 +362,8 @@ const checkAvailability = async (subjectsToCheck) => {
         orderName: `프리미엄 프로필 ${selectedSubjects.join(', ')} (${duration}개월)`,
         amount: totalAmount,
         customerName: teacher.name,
+        customerPhone: contact.phoneNumber,
+        customerEmail: contact.email,
       });
       if (!result.ok) {
         alert(`결제 실패: ${result.message}`);
@@ -571,6 +580,8 @@ const checkAvailability = async (subjectsToCheck) => {
             1회 결제 금액은 ₩{MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 과목이나 기간을 나누어 여러 번 결제해주세요.
           </Notice>
         ) : (
+        <>
+        <BuyerContactFields contact={buyer} disabled={paymentProcessing} className="mt-6 max-w-sm mx-auto" />
         <div className="mx-auto text-center flex flex-col sm:flex-row justify-center gap-2">
           <Button
             onClick={handlePayment}
@@ -592,6 +603,7 @@ const checkAvailability = async (subjectsToCheck) => {
             </Button>
           </div>
         </div>
+        </>
         )}
         {/* Account number text that appears/disappears */}
         {showAccountNumber && (

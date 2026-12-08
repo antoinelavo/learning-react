@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Notice, Select, Textarea } from '@/components/ui';
+import BuyerContactFields, { useBuyerContact } from '@/components/BuyerContactFields';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChat } from '@/contexts/ChatContext';
 import { REPORT_REASONS } from '@/lib/marketplace';
@@ -12,6 +13,7 @@ export default function ListingActions({ listing }) {
   const router = useRouter();
   const { user, role, loading } = useAuth();
   const { openChatWithTeacher } = useChat();
+  const buyer = useBuyerContact();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [reporting, setReporting] = useState(false);
@@ -25,10 +27,14 @@ export default function ListingActions({ listing }) {
 
   const handleBuy = async () => {
     if (!user) return goToLogin();
+    // Inicis needs the buyer's mobile number (and email); check before the
+    // pending order is created.
+    const contact = buyer.validate();
+    if (!contact) return;
     setBusy(true);
     setMessage(null);
     try {
-      const result = await startCheckout(listing.id);
+      const result = await startCheckout(listing.id, contact);
       if (result.ok) router.push('/dashboard?tab=purchases');
       else setMessage({ color: 'red', text: result.message });
     } catch (err) {
@@ -78,6 +84,8 @@ export default function ListingActions({ listing }) {
       <Notice color="gray" compact>
         파일을 내려받은 뒤에는 환불할 수 없습니다. 결제 후 7일 이내, 내려받기 전에만 환불이 가능합니다.
       </Notice>
+
+      {!isOwn && user && <BuyerContactFields contact={buyer} disabled={busy} />}
 
       <div className="flex flex-wrap gap-2">
         {!isOwn && (

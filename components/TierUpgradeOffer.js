@@ -189,7 +189,7 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
       }
     } catch (error) {
       console.error('TierUpgradeOffer: unhandled error', error);
-      alert('결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      alert(`결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.${error?.message ? ` (${String(error.message).slice(0, 200)})` : ''}`);
       setPaymentProcessing(false);
     }
   };

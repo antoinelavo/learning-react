@@ -361,7 +361,8 @@ const checkAvailability = async (subjectsToCheck) => {
         setPaymentProcessing(false);
       }
     } catch (error) {
-      alert('결제 처리 중 오류가 발생했습니다. 다시 시도해주세요.');
+      console.error('PremiumListingOffer: unhandled error', error);
+      alert(`결제 처리 중 오류가 발생했습니다. 다시 시도해주세요.${error?.message ? ` (${String(error.message).slice(0, 200)})` : ''}`);
       setPaymentProcessing(false);
     }
   };

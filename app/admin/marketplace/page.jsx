@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge, Button, Card, Notice, Tabs } from '@/components/ui';
 import { apiJson, errorText } from '@/lib/marketplaceClient';
-import { docTypeLabel, formatKrw, LISTING_STATUS_LABELS, REPORT_REASONS } from '@/lib/marketplace';
+import { docTypeLabel, formatKrw, isStory, LISTING_STATUS_LABELS, REPORT_REASONS } from '@/lib/marketplace';
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('ko-KR') : '');
 
@@ -49,16 +49,29 @@ function Listings() {
           <div className="flex flex-wrap gap-1.5">
             <Badge color={l.status === 'approved' ? 'green' : l.status === 'pending' ? 'yellow' : 'gray'}>{LISTING_STATUS_LABELS[l.status]}</Badge>
             <Badge>{docTypeLabel(l.doc_type)}</Badge>
-            <Badge color="gray">{l.subject}{l.level ? ` ${l.level}` : ''}</Badge>
+            {isStory(l.doc_type)
+              ? <Badge color="gray">{l.story_curriculum}</Badge>
+              : <Badge color="gray">{l.subject}{l.level ? ` ${l.level}` : ''}</Badge>}
           </div>
           <p className="font-bold m-0">{l.title}</p>
-          <p className="text-sm text-gray-500 m-0">{l.seller?.name} · {formatKrw(l.price_krw)} · {l.page_count}쪽 · {fmtDate(l.created_at)}</p>
+          <p className="text-sm text-gray-500 m-0">{l.seller?.name} · {formatKrw(l.price_krw)}{!isStory(l.doc_type) && ` · ${l.page_count}쪽`} · {fmtDate(l.created_at)}</p>
+          {isStory(l.doc_type) && (
+            <p className="text-sm m-0">
+              {l.story_university} · {l.story_major} · {l.story_curriculum} · {l.story_score} · {l.story_year}년 입학
+            </p>
+          )}
           <p className="text-sm whitespace-pre-line m-0">{l.description}</p>
+          {isStory(l.doc_type) && (
+            <details className="text-sm border border-gray-200 rounded-xl p-3">
+              <summary className="cursor-pointer font-medium">스토리 본문 ({l.story_body?.length ?? 0}자)</summary>
+              <p className="whitespace-pre-line mt-2 mb-0">{l.story_body}</p>
+            </details>
+          )}
           {l.preview_urls?.length > 0 && (
             <div className="flex gap-2">{l.preview_urls.map((u) => <img key={u} src={u} alt="" className="h-24 rounded border" />)}</div>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button href={l.pdfUrl} external variant="secondary" size="sm" target="_blank" rel="noreferrer">PDF 열기</Button>
+            {l.pdfUrl && <Button href={l.pdfUrl} external variant="secondary" size="sm" target="_blank" rel="noreferrer">PDF 열기</Button>}
             {(l.status === 'pending' || l.status === 'unpublished') && <Button size="sm" onClick={() => send(l.id, 'approve')}>승인</Button>}
             {l.status === 'pending' && (
               <Button variant="danger" size="sm" onClick={() => { const r = askReason('반려 사유'); if (r) send(l.id, 'reject', r); }}>반려</Button>

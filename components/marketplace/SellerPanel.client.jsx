@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Badge, Button, Card, Notice } from '@/components/ui';
 import { apiJson } from '@/lib/marketplaceClient';
-import { docTypeLabel, formatKrw, LISTING_STATUS_LABELS } from '@/lib/marketplace';
+import { docTypeLabel, formatKrw, isStory, LISTING_STATUS_LABELS } from '@/lib/marketplace';
 import ListingForm from './ListingForm.client';
 
 const STATUS_COLOR = { pending: 'yellow', approved: 'green', rejected: 'red', unpublished: 'gray' };
@@ -70,12 +70,16 @@ export default function SellerPanel() {
 
           {form ? (
             <ListingForm
-              listing={form === 'new' ? null : form}
+              listing={typeof form === 'string' ? null : form}
+              initialDocType={form === 'newStory' ? 'story' : undefined}
               onCancel={() => setForm(null)}
               onDone={() => { setForm(null); load(); }}
             />
           ) : (
-            <Button onClick={() => setForm('new')}>새 자료 등록</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => setForm('new')}>새 자료 등록</Button>
+              <Button variant="secondary" onClick={() => setForm('newStory')}>새 합격 스토리 등록</Button>
+            </div>
           )}
 
           <div className="space-y-3">
@@ -85,10 +89,12 @@ export default function SellerPanel() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge color={STATUS_COLOR[l.status]}>{LISTING_STATUS_LABELS[l.status]}</Badge>
                   <Badge>{docTypeLabel(l.doc_type)}</Badge>
-                  <Badge color="gray">{l.subject}{l.level ? ` ${l.level}` : ''}</Badge>
+                  {isStory(l.doc_type)
+                    ? <Badge color="gray">{l.story_university} · {l.story_curriculum}</Badge>
+                    : <Badge color="gray">{l.subject}{l.level ? ` ${l.level}` : ''}</Badge>}
                 </div>
                 <p className="font-bold m-0">{l.title}</p>
-                <p className="text-sm text-gray-500 m-0">{formatKrw(l.price_krw)} · {l.page_count}쪽</p>
+                <p className="text-sm text-gray-500 m-0">{formatKrw(l.price_krw)}{!isStory(l.doc_type) && ` · ${l.page_count}쪽`}</p>
                 {l.status === 'rejected' && l.reject_reason && (
                   <Notice color="red" compact>반려 사유: {l.reject_reason}</Notice>
                 )}

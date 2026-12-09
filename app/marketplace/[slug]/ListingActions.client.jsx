@@ -6,7 +6,7 @@ import { Button, Notice, Select, Textarea } from '@/components/ui';
 import BuyerContactFields, { useBuyerContact } from '@/components/BuyerContactFields';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChat } from '@/contexts/ChatContext';
-import { REPORT_REASONS } from '@/lib/marketplace';
+import { REPORT_REASONS, isStory } from '@/lib/marketplace';
 import { apiJson, errorText, goToLogin, startCheckout } from '@/lib/marketplaceClient';
 
 export default function ListingActions({ listing }) {
@@ -82,7 +82,9 @@ export default function ListingActions({ listing }) {
   return (
     <div className="space-y-3">
       <Notice color="gray" compact>
-        파일을 내려받은 뒤에는 환불할 수 없습니다. 결제 후 7일 이내, 내려받기 전에만 환불이 가능합니다.
+        {isStory(listing.doc_type)
+          ? '열람 후 환불 불가. 결제 후 7일 이내, 전체 내용을 열람하기 전에만 환불이 가능합니다.'
+          : '파일을 내려받은 뒤에는 환불할 수 없습니다. 결제 후 7일 이내, 내려받기 전에만 환불이 가능합니다.'}
       </Notice>
 
       {!isOwn && user && <BuyerContactFields contact={buyer} disabled={busy} />}

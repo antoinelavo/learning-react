@@ -14,7 +14,7 @@ export async function GET(request) {
     const status = new URL(request.url).searchParams.get('status');
     let query = getSupabaseAdmin()
       .from('marketplace_listings')
-      .select('id, slug, title, description, doc_type, subject, level, price_krw, page_count, file_key, preview_urls, status, reject_reason, created_at, seller:teachers(id, name)')
+      .select('id, slug, title, description, doc_type, subject, level, price_krw, page_count, file_key, preview_urls, status, reject_reason, created_at, story_university, story_major, story_curriculum, story_score, story_year, story_body, seller:teachers(id, name)')
       .order('created_at', { ascending: false })
       .limit(200);
     if (status) query = query.eq('status', status);
@@ -25,7 +25,7 @@ export async function GET(request) {
     const listings = await Promise.all(
       (data || []).map(async ({ file_key, ...l }) => ({
         ...l,
-        pdfUrl: await signPrivateDownload({ key: file_key, expiresIn: 300 }),
+        pdfUrl: file_key ? await signPrivateDownload({ key: file_key, expiresIn: 300 }) : null,
       }))
     );
     return NextResponse.json({ listings });

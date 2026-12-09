@@ -19,6 +19,8 @@ export async function POST(request, { params }) {
       .maybeSingle();
     if (!order || order.buyer_id !== auth.user.id) return jsonError('not_found', 404);
     if (order.status !== 'paid') return jsonError('not_paid', 403);
+    // A 합격 스토리 has no file: it is read through /story instead.
+    if (!order.listing?.file_key) return jsonError('not_a_file', 400);
 
     const url = await signPrivateDownload({
       key: order.listing.file_key,

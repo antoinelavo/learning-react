@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Badge, cardClasses } from '@/components/ui';
-import { docTypeLabel, formatKrw } from '@/lib/marketplace';
+import { docTypeLabel, formatKrw, isStory } from '@/lib/marketplace';
 import { teacherProfilePath } from '@/lib/teacherProfile';
 import ListingActions from './ListingActions.client';
 
@@ -43,6 +43,7 @@ export default async function ListingPage({ params }) {
   if (!listing) notFound();
 
   const profilePath = teacherProfilePath({ id: listing.seller_teacher_id, name: listing.seller_name });
+  const story = isStory(listing.doc_type);
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-4 pb-24">
@@ -50,11 +51,33 @@ export default async function ListingPage({ params }) {
 
       <div className="flex flex-wrap gap-1.5 mt-3 mb-2">
         <Badge>{docTypeLabel(listing.doc_type)}</Badge>
-        <Badge color="gray">{listing.subject}</Badge>
-        {listing.level && <Badge color="gray">{listing.level}</Badge>}
-        <Badge color="gray">{listing.page_count}쪽 · PDF</Badge>
+        {story ? (
+          <>
+            <Badge color="gray">{listing.story_curriculum}</Badge>
+            <Badge color="gray">{listing.story_year}년 입학</Badge>
+          </>
+        ) : (
+          <>
+            <Badge color="gray">{listing.subject}</Badge>
+            {listing.level && <Badge color="gray">{listing.level}</Badge>}
+            <Badge color="gray">{listing.page_count}쪽 · PDF</Badge>
+          </>
+        )}
       </div>
       <h1 className="text-2xl font-bold m-0 mb-4">{listing.title}</h1>
+
+      {story && (
+        <section className={`${cardClasses({ padding: 'sm' })} mb-5`}>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 m-0 text-sm">
+            <div><dt className="text-gray-500">대학</dt><dd className="m-0 font-medium">{listing.story_university}</dd></div>
+            <div><dt className="text-gray-500">전공</dt><dd className="m-0 font-medium">{listing.story_major}</dd></div>
+            <div><dt className="text-gray-500">과정</dt><dd className="m-0 font-medium">{listing.story_curriculum}</dd></div>
+            <div><dt className="text-gray-500">점수</dt><dd className="m-0 font-medium">{listing.story_score}</dd></div>
+            <div><dt className="text-gray-500">입학년도</dt><dd className="m-0 font-medium">{listing.story_year}년</dd></div>
+          </dl>
+          <p className="text-xs text-gray-500 m-0 mt-3">점수와 경력은 판매자가 직접 입력한 정보입니다.</p>
+        </section>
+      )}
 
       {listing.preview_urls?.length > 0 && (
         <section className="mb-5">
@@ -68,7 +91,7 @@ export default async function ListingPage({ params }) {
       )}
 
       <section className="mb-5">
-        <h2 className="text-base font-bold mb-2">자료 소개</h2>
+        <h2 className="text-base font-bold mb-2">{story ? '스토리 소개' : '자료 소개'}</h2>
         <p className="whitespace-pre-line text-gray-700 m-0">{listing.description}</p>
       </section>
 
@@ -89,6 +112,7 @@ export default async function ListingPage({ params }) {
       <ListingActions
         listing={{
           id: listing.id,
+          doc_type: listing.doc_type,
           title: listing.title,
           seller_name: listing.seller_name,
           seller_picture: listing.seller_picture,

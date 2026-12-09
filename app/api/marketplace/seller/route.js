@@ -20,7 +20,7 @@ export async function GET(request) {
 
     const [{ data: listings }, { data: orders }, { data: payouts }] = await Promise.all([
       db.from('marketplace_listings')
-        .select('id, slug, title, doc_type, subject, level, price_krw, page_count, preview_urls, status, reject_reason, created_at')
+        .select('id, slug, title, description, doc_type, subject, level, price_krw, page_count, preview_urls, status, reject_reason, created_at, story_university, story_major, story_curriculum, story_score, story_year, story_body')
         .eq('seller_teacher_id', auth.teacher.id)
         .order('created_at', { ascending: false }),
       db.from('marketplace_orders')

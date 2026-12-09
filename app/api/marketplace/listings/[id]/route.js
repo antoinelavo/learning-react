@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { requireSeller, jsonError } from '@/lib/marketplaceAuth';
 import { validateListingInput } from '@/lib/marketplaceListings';
+import { isStory } from '@/lib/marketplace';
 
 export async function PATCH(request, { params }) {
   try {
@@ -16,7 +17,7 @@ export async function PATCH(request, { params }) {
     const db = getSupabaseAdmin();
     const { data: listing } = await db
       .from('marketplace_listings')
-      .select('id, status, seller_teacher_id')
+      .select('id, status, seller_teacher_id, doc_type')
       .eq('id', id)
       .maybeSingle();
     if (!listing || listing.seller_teacher_id !== auth.teacher.id) return jsonError('not_found', 404);
@@ -32,6 +33,21 @@ export async function PATCH(request, { params }) {
       if (error) return jsonError('server_error', 500);
       return NextResponse.json({ ok: true });
     }
+
+    // A buyer already paid for the story as reviewed: its text is frozen once
+    // there is a sale (unpublish and start a new listing instead).
+    if (isStory(listing.doc_type)) {
+      const { data: sold } = await db
+        .from('marketplace_orders')
+        .select('id')
+        .eq('listing_id', id)
+        .in('status', ['paid', 'refunded'])
+        .limit(1);
+      if (sold?.length) return jsonError('story_has_sales');
+    }
+
+    // A story and a PDF listing store different fields: no switching types.
+    if (isStory(listing.doc_type) !== isStory(body.docType)) return jsonError('invalid_type');
 
     const { error, values } = await validateListingInput(body, auth.teacher, { requireFile: false });
     if (error) return jsonError(error);

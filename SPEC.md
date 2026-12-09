@@ -1,58 +1,52 @@
-# Spec: IB resources marketplace
+# Spec: 합격 스토리 listing type for the marketplace
 
 ## Goal
-Verified teachers sell IB documents (IA, EE, TOK, study guides, notes, question sets) to students. Buyers pay by card through PortOne (test keys), download the PDF, and can message the author for feedback or tutoring. Demand evidence: about 1,200 IA/EE lines in the IB chat export, led by math AA/AI and chemistry; 84 tutor requests; no sales data found online. Online courses come later.
+Verified teachers sell their own detailed admissions story (합격 스토리) as text to students and parents. It is a second listing type in the existing marketplace (`/marketplace`), next to the PDF resources. It is the launch type: it matches the admissions-information visitors and has no IB copyright risk. The earlier SPEC (IB resources marketplace) is in git history; its checkout, verification, refund and payout flows are reused unchanged.
 
 ## Included
-- **Browse:** `/marketplace` with filters (type, subject, SL/HL, price) and sort (newest, price). Public, logged-out users can view.
-- **Listing page:** `/marketplace/[slug]` shows title, description, subject, level, type, price, page count, 2 preview page images, author card (links to `/profile/[name]`), 인증 badge, a buy button, a "문의하기" button that opens the existing chat with the author (no prefill, no title), and a "신고하기" button.
-- **Seller verification:** a "판매자 인증" page where an approved teacher uploads a proof document (university student card, 입학증, 재학증명서, etc.) with a consent checkbox. Admin reviews it in a separate queue. Verified sellers show a public 인증 badge on listings and the profile.
-- **Seller tools** (tab in `/dashboard`): create/edit listings, upload PDF and 2 preview images, see status (draft, pending, approved, rejected, unpublished), sales and earnings.
-- **Buyer tools** (tab in `/dashboard`): "내 구매" list with download buttons.
-- **Checkout:** new `lib/portone.js` plus new routes for marketplace orders only (order creation, payment verification, webhook). Idempotent: an order flips `pending` to `paid` once, from both the success route and the webhook.
-- **Downloads:** buyer-only, short-lived signed R2 links. The first download sets `downloaded_at`.
-- **Refunds:** within 7 days of purchase and only if not yet downloaded. Admin triggers it, which calls PortOne cancel and marks the order `refunded`. The "no refund after download" notice shows before checkout.
-- **Payouts:** admin page lists sellers with earnings from paid, un-refunded orders older than 7 days, grouped by month. Admin pays by bank transfer (details from `teachers.bank_*`) and marks the batch paid.
-- **Admin:** queues for listing review, seller verification, reports, refunds and payouts.
-- **Emails (Resend):** buyer receipt with download link; seller "new sale"; seller listing approved/rejected; seller verification approved/rejected.
-- **Migration:** one new file in `supabase/migrations/` drops the empty `resources`, `purchases`, `payouts` and creates the new tables with RLS. Run by hand in the Supabase dashboard.
+- New `doc_type` value `story` (label "합격 스토리").
+- **Story fields (public, all required):** 대학 (free text), 전공 (free text), 과정 (dropdown: IB / SAT / IB+SAT), 점수 (free text, e.g. "IB 43"), 입학년도 (number), plus title, price and a 소개 teaser (up to 300 characters).
+- **Story body (locked until purchase):** plain text with line breaks, 500 to 10,000 characters, written in a form on the site.
+- **Seller form:** `ListingForm` gets a type switch. For `story` it shows the fields above and the body textarea, and hides subject, level, PDF upload and preview images.
+- **Browse:** `/marketplace` filters add 과정 and 대학 for stories. Story cards show 대학 · 전공, 과정, 점수, 입학년도 and the teaser.
+- **Listing page:** shows the same fields, the teaser, the notice "점수와 경력은 판매자가 직접 입력한 정보입니다.", the author card and 인증 badge, buy, 문의하기 and 신고하기. The full body is not on this page.
+- **Reading:** the buyer opens the full story from 내 구매. The first open sets `downloaded_at`.
+- **Admin review:** the listing queue shows the full story body to admin before approval.
+- **Report reasons:** add `false_info` ("허위 정보") to the existing reasons.
+- **Emails:** the buyer receipt for a story links to 내 구매 instead of a download link. The other three emails are unchanged.
+- **Migration:** one new file in `supabase/migrations/`, run by hand in the Supabase dashboard.
 
 ## Not included
-- Online courses and video hosting.
-- Ratings and reviews.
-- Free listings, discounts, bundles, coupons.
-- Header or footer links to the marketplace (reachable by URL only for now).
-- Watermarking, non-PDF files, a paid feedback or booking flow (feedback and tutoring happen through chat and the existing tutor listings).
-- Non-teacher sellers.
-- Edits to the privacy policy, terms or refund policy pages, or the footer.
-- Changes to Toss, NicePay, `lib/toss.js`, `lib/premiumActivation.js`, `lib/tierActivation.js`, the `payments` table or any prices.
-- Sitemap regeneration.
+- Founding-seller reward (0% commission, free Plus), a fee change, a school-email verification route, and a proof-file retention rule.
+- The optional public redacted-document display.
+- Watermarking, bundles, ratings, search, a 전형 field, and an auto-generated preview from the body.
+- Stories with images or file attachments. Edits to legal pages or the footer. Header or footer links to the marketplace. Sitemap changes. Payment code and prices.
 
 ## Rules
-- **Sellers:** only teachers with `teachers.status = 'approved'` can create listings. Beta gate: while `MARKETPLACE_SELLER_MODE` is unset (default `test_only`) only `is_test` teachers can sell; set it to `all` to open selling to real (non-test) teachers. Selling also requires an approved verification. Each listing needs admin approval before it is public. Any edit by the seller sends it back to pending.
-- **Seller declaration:** at listing creation the seller ticks "본인이 작성한 자료이며 IB 공식 자료가 아닙니다."
-- **Verification privacy:** proof files go to a private R2 prefix, never public. Only admin can read them (signed URL, via admin API route). Consent text states the purpose is seller identity and credential verification only. Any other use needs new consent. Never expose proof files or document names to buyers.
-- **Prices:** 3,000 to 100,000원, whole won, one price per listing. Enforced server side and by a DB check.
-- **Fee:** platform keeps 30%. Fee and seller earning are computed server side at order creation and stored on the order.
-- **Buyers:** any logged-in user who is not the listing's author. One purchase per buyer per listing. The server sets the order amount from the listing price, never from the client.
-- **Files:** PDF only, up to 50MB, uploaded straight to R2 with a signed link (Vercel rejects bodies over 4.5MB). Preview images are resized in the browser with `lib/resizeImage.js`, stored public. The PDF is stored private.
-- **Access:** all marketplace tables have RLS. Public reads only show approved listings through a view without private columns (`file_key`). Writes go through API routes with `getUserFromRequest`/`getAdminFromRequest` and the service-role client. Never import `supabaseAdmin` in client code.
-- **Chat:** the 문의하기 button uses `openChatWithTeacher` from `contexts/ChatContext.jsx`. Only students can start chats, so the button's behavior for other roles follows the existing rule (hidden for non-students).
-- **Reports:** logged-in users report a listing with a reason. Admin can dismiss or unpublish.
-- **Payments:** PortOne test keys via env vars `PORTONE_STORE_ID`, `PORTONE_CHANNEL_KEY`, `PORTONE_API_SECRET`. Always verify the payment with the PortOne API server side before marking paid. Existing payment code and prices are not touched.
-- **UI:** use the shared kit in `components/ui`, page shell `max-w-3xl mx-auto px-4 py-4`, real buttons for actions. Site text is Korean. Code, comments and names are English.
+- **Permissions:** same as resources. The seller must be an approved teacher with an approved verification, and the `MARKETPLACE_SELLER_MODE` gate applies. Admin approval is required before a story is public. Any edit by the seller sends it back to pending.
+- **Seller declaration (required checkbox):** "본인의 실제 경험을 직접 작성했으며, 사실과 다르지 않음을 확인합니다. 실명·학교명 등 타인을 특정할 수 있는 정보는 포함하지 않았습니다."
+- **Prices and fee:** ₩3,000 to ₩100,000 whole won, 30% platform fee, set server side at order creation (unchanged).
+- **Data and RLS:**
+  - The migration extends the `doc_type` check with `story`.
+  - It makes `subject`, `page_count`, `file_key` and `file_size_bytes` nullable, with a check that PDF types still require them and `story` requires the story fields and body.
+  - New columns: `story_university`, `story_major`, `story_curriculum`, `story_score`, `story_year`, `teaser`, `story_body`.
+  - `story_body` is private. `marketplace_listings_public` exposes the story fields and `teaser`, never `story_body` or `file_key`.
+  - Writes go through API routes with `getUserFromRequest` / `getAdminFromRequest`.
+- **Reading access:** a new route returns `story_body` only to the buyer of a `paid` order. It sets `downloaded_at` on first open. The seller can read their own body for editing and admin can read any body. Nobody else can.
+- **Refunds:** the existing 7-day rule, allowed only while `downloaded_at` is empty. The pre-checkout notice for stories reads "열람 후 환불 불가". The refund policy page is not edited.
+- **Buyers and orders:** unchanged. One purchase per buyer per listing, and the author cannot buy their own listing. Order and payment code in `lib/marketplaceOrders.js` and `lib/portone*.js` are not changed beyond handling a listing with no file.
+- **Privacy:** no real names in stories (declaration plus admin check). Scores are self-reported, and the listing page says so.
+- **UI:** shared kit in `components/ui`, page shell `max-w-3xl mx-auto px-4 py-4`, real buttons for actions. Site text is Korean. Code, comments and names are English.
 - **Test data:** keep the `is_test = false` filter on any public teacher query.
+- **Ask before changing:** this adds a migration (database area). It is a new file, not run by me.
 
 ## Done when
-- [x] The migration file creates listings, orders, payouts, verifications and reports tables, drops the three old empty tables, enables RLS on all, and has a public view of approved listings without `file_key`.
-- [ ] An approved teacher can upload proof, and admin can approve or reject it. The 인증 badge then shows on their listings and profile. A seller without approved verification cannot submit a listing.
-- [ ] A verified seller can create a listing with PDF and 2 preview images, and see it as pending. Admin can approve, reject or unpublish it, and the seller gets an email.
-- [ ] `/marketplace` lists only approved listings. Filters and sort work, and the page has an empty state. Mobile layout has no horizontal scroll.
-- [ ] `/marketplace/[slug]` shows all listed fields. A direct fetch of the public view never returns `file_key`.
-- [ ] A logged-in student can buy a listing through PortOne test checkout. The order becomes `paid` exactly once even if success and webhook both fire. A tampered amount is rejected.
-- [ ] The buyer sees the purchase in 내 구매, gets the receipt email, and can download only their own purchase. The first download sets `downloaded_at`. The seller gets a "new sale" email.
-- [ ] Admin can refund a paid order within 7 days that has no download. Refunds after download are refused. The no-refund-after-download notice shows before checkout.
-- [ ] Admin payout page shows seller earnings (paid, un-refunded, older than 7 days) per month, and marking it paid records the payout and excludes those orders from the next batch.
-- [ ] 문의하기 opens chat with the author. Reporting works and appears in the admin queue.
-- [x] No header or footer link points to the marketplace.
-- [x] `npm run build` passes.
+- [ ] The migration file adds the `story` type, the new columns and the checks, rebuilds the public view without `story_body` or `file_key`, and keeps RLS enabled on all marketplace tables.
+- [ ] A verified seller can create a story listing with all required fields, the body and the declaration. It shows as pending, and admin sees the full body in the review queue. Missing fields or a body under 500 characters are rejected server side.
+- [ ] `/marketplace` lists approved stories with the 과정 and 대학 filters and an empty state. Resource listings still work. There is no horizontal scroll on mobile.
+- [ ] `/marketplace/[slug]` for a story shows the fields, teaser and notice, and no body. A direct fetch of the public view never returns `story_body` or `file_key`.
+- [ ] A logged-in student can buy a story through PortOne test checkout. The order becomes `paid` exactly once. A tampered amount is rejected.
+- [ ] The buyer opens the full story from 내 구매. Another user, or the buyer of a different listing, gets 403. The first open sets `downloaded_at`.
+- [ ] Admin can refund a paid, unopened story order within 7 days. A refund after opening is refused. The "열람 후 환불 불가" notice shows before checkout.
+- [ ] Reporting a story with "허위 정보" appears in the admin queue.
+- [ ] `npm run build` passes.

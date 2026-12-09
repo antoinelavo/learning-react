@@ -20,6 +20,8 @@ Disallow: /unsubscribe
 Disallow: /community/me
 Disallow: /community/post/new$
 Disallow: /community/post/*/edit$
+Disallow: /marketplace/verify$
+Disallow: /marketplace/checkout/
 Allow: /find/
 Allow: /profile/
 Allow: /aboutus/
@@ -42,6 +44,8 @@ Disallow: /unsubscribe
 Disallow: /community/me
 Disallow: /community/post/new$
 Disallow: /community/post/*/edit$
+Disallow: /marketplace/verify$
+Disallow: /marketplace/checkout/
 Allow: /find/
 Allow: /profile/
 Allow: /aboutus/

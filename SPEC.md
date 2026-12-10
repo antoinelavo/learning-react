@@ -1,51 +1,41 @@
-# Spec: Chat email recovery for teachers
+# Spec: Ongoing chat reminders for teachers
 
 ## Goal
-Make sure teachers can receive chat emails: fix missing teacher emails and unlinked accounts, then send a one-time reminder to teachers who have unread chat messages.
+Let the admin keep reminding teachers who have unread chat messages, without emailing the same teacher twice about the same messages. A teacher who was reminded is marked as such, and is reminded again only when something new has arrived.
+Already done earlier: teacher emails backfilled, 7 teachers linked to their accounts, and a first batch of about 13 reminders sent before any log existed.
 
 ## Included
-- **Step 1, data fix (one-time, data only):**
-  - Fill blank `teachers.email` for linked teachers from their login email (`users.email`). Fill blank `teachers.email` for unlinked teachers from the first email found in `contact_information`.
-  - Link unlinked teachers to an existing account by setting `teachers.user_id`, only for exact matches (see Rules). About 13 candidates today, 4 of which are already linked elsewhere.
-  - Before any write, show the lists in chat: links (teacher name, matched account, role), email backfill counts, and everything skipped with the reason. Write only after the owner approves.
-- **Step 2, admin reminder tool:**
-  - `app/api/admin/chat-reminders/route.js`: admin-only `POST { mode: 'preview' | 'send' }`.
-  - `app/admin/chat-reminders/page.jsx`, linked from `/admin`: loads the preview list (teacher name, login email, unread count, latest unread time), then a "보내기" button sends. Shows per-teacher sent/failed after sending.
-  - `lib/email/chatReminderTemplate.js`: reminder email in the style of `chatMessageTemplate.js`.
-- **Send log (added after the first build):**
-  - `supabase/migrations/20261210_chat_reminder_log.sql`: table `chat_reminder_log` (user, status `claimed`/`sent`/`failed`, unread count, time) and RPC `claim_chat_reminder`. Server-only (RLS on, no policies). The owner runs it by hand in the Supabase dashboard.
-  - The preview shows, per teacher, when a reminder was last sent. A teacher reminded in the last 14 days is excluded and listed as "이미 발송됨" with the date.
-- **Email text (Korean):**
-  - Subject: `[IBMaster] 읽지 않은 채팅 메시지가 {n}개 있습니다`
-  - Body: `{teacherName} 선생님, 안녕하세요. 학생이 보낸 채팅 메시지 {n}개를 아직 읽지 않으셨습니다. 채팅 알림 메일이 제대로 전달되지 않았을 수 있어 안내드립니다.` Button: `메시지 확인하기` (links to `https://www.ibmaster.net/?chat=<most recent unread conversation id>`).
+- **Page `/admin/chat-reminders` (exists, extended):** one list of every approved teacher with unread messages from the last 14 days.
+  - Rows that will be emailed show an "이전 발송" column (date, or "없음") and a "재알림" badge if they were reminded before.
+  - Excluded rows show the reason: "이미 발송됨 (새 메시지 없음)", "발송 후 24시간 이내", "최근 24시간 내 메시지", "알림 끔", "이메일 없음", "테스트 계정", "승인 안 됨".
+  - A "최근 발송 기록" section lists the last 20 reminders (teacher, date, unread count, status).
+  - The send button emails only the rows that will be emailed; the server recomputes them.
+- **Send log:** `supabase/migrations/20261210_chat_reminder_log.sql` (never run yet, so edited in place): table `chat_reminder_log` and RPC `claim_chat_reminder`, with a 24-hour window instead of 14 days. The owner runs it by hand in the Supabase dashboard.
+- **Backfill of the teachers already emailed:** the owner provides the list and the approximate send time (KST). After the migration has run and the owner approves the matched names, I insert one `sent` row per teacher at that time through the Supabase connector.
+- **Email text:** the sentence about notification mails not arriving is replaced with `학생이 답변을 기다리고 있을 수 있으니 확인해 주세요.` Subject and the rest stay as they are.
 
 ## Not included
-- Finding out why emails failed (Resend logs) or changing `app/api/chat/notify-message`.
-- Linking teachers beyond exact contact-email matches. The 16 teachers with no email anywhere get nothing.
-- Scheduling, or reminders to students.
-- A way to clear or edit the log from the UI. The owner edits it in the Supabase dashboard if needed.
-- Changes to the chat opt-out toggle or to `/apply`, and any schema, migration or RLS change other than the send-log migration listed under Included.
+- Automatic or scheduled sending. The admin clicks the button (the repo has no cron jobs).
+- Per-teacher send buttons, or editing the recipient list in the UI.
+- Editing or clearing the log from the UI. The owner uses the Supabase dashboard if needed.
+- Showing the indication anywhere except `/admin/chat-reminders`.
+- Reminders to students, and changes to `notify-message`, the opt-out toggle or `/apply`.
 
 ## Rules
-- **Recipients:** teachers with `status = 'approved'`, a linked account, `is_test` not true, and `chat_email_notifications` not false, who have at least one message with `read_at` null created in the last 14 days, and who received no message (read or unread) in the last 24 hours. One email per teacher.
-- **Address:** send to `users.email` (the address chat emails already use). A teacher with no usable login email is shown in the preview as skipped.
-- **Server decides:** `send` recomputes the recipient list on the server and never trusts a list from the browser. Auth is `getAdminFromRequest`; the page uses `authFetch` and checks `role === 'admin'` like other admin pages.
-- **Sending:** use `sendTeacherEmail` from `lib/email/teacherEmail.js`, one at a time. A failed send does not stop the rest. Escape HTML in the teacher name in the template. After a send the button is disabled for that page session.
-- **Send log:** before each email the server reserves the teacher with `claim_chat_reminder` (atomic, so two simultaneous sends cannot both get it). If the reservation is refused or errors, that teacher is not emailed. The row is then set to `sent` or `failed`. `claimed` and `sent` rows block another reminder for 14 days; `failed` rows do not. If the log table cannot be read, preview and send both stop and send nothing (a missing table gets a message pointing at the migration). A `claimed` row that never became `sent` or `failed` (a send cut off mid-way) keeps blocking and shows as "발송 확인 필요"; the owner checks Resend and sets that row to `failed` in the dashboard to allow a retry.
-- **Step 1 matching:** `teachers.email` is filled only where blank; existing values are never changed. A link is made only when the contact email matches exactly one `users.email` (case-insensitive), that user has `role = 'teacher'`, and that user is not already linked to another teacher row. Setting `user_id` gives that account control of the profile, so non-matching or ambiguous rows are listed for the owner and left alone.
-- **How step 1 is applied:** I run the updates through the Supabase connector after the owner approves the lists, with no migration file. If the `protect_teacher_columns` trigger blocks an update, stop and tell the owner instead of working around it.
-- **Ask before changing areas touched:** live database rows (step 1, data only, as above) and one new migration for the send log, requested by the owner; it is written but not run by me. Not touched: payments, existing migrations, existing RLS, blog, legal pages.
+- **Who is emailed:** an approved, non-test teacher with a linked account, a usable login email and `chat_email_notifications` not false, who has at least one unread message from the last 14 days, received no message at all in the last 24 hours, and either was never reminded, or was last reminded at least 24 hours ago and has an unread message that arrived after that reminder.
+- **Last reminder:** the latest log row with status `sent` or `claimed`. `failed` rows are ignored. A `claimed` row (a send cut off before its result was saved) counts as a reminder, is shown as "기록 미완료", and stops mattering by itself once a newer unread message arrives.
+- **Email count:** the number in the email is the teacher's total unread messages from the last 14 days, as now.
+- **No double sends:** before each email the server reserves the teacher with `claim_chat_reminder` (atomic; refuses if a `claimed` or `sent` row exists in the last 24 hours). If the reservation is refused or errors, that teacher is not emailed. Then the row is set to `sent` or `failed`.
+- **Log unreadable:** preview and send stop and send nothing; a missing table gets a message pointing at the migration.
+- **Backfill rows:** `status = 'sent'`, `created_at` = the send time the owner gives, `unread_count` = the teacher's current unread count (informational only). Names are shown for approval first; anyone I cannot match is reported and nothing is written for them.
+- **Ask before changing areas touched:** the unrun migration (edited, not run by me) and one data insert into the new table (backfill, after approval). Not touched: payments, other migrations, RLS on existing tables, blog, legal pages.
 - Site text is Korean; code, comments and commit messages are English.
 
 ## Done when
-- [x] The lists were shown in chat and approved before any write; the number of rows changed matches the approved lists. (7 links, 137 + 24 emails filled = 130 + 31)
-- [x] No teacher with a blank `teachers.email` still has a login email or a contact email that could have filled it, and no non-blank value changed. (16 blanks left, all unlinked with no email)
-- [ ] No user is linked to more than one teacher row (a duplicate-check query returns 0 rows), and each linked teacher's `user_id` is the approved account. (The 7 approved links are correct and each account has one teacher row. The check still returns 2 accounts with 3 and 2 teacher rows that were already there: teacher ids 458-460 and 472-473.)
-- [x] A request to the API route without an admin token returns 401; a non-admin visiting `/admin/chat-reminders` is redirected.
-- [ ] The preview list matches a direct SQL query for the same recipient rule (14 teachers before the 24-hour exclusion). (Not run live: needs an admin session. SQL expects 13 recipients today; the rules are checked with a scratch test.)
-- [ ] Sending emails each previewed teacher once, shows per-teacher sent/failed, and skips opted-out, test and no-email teachers. (Not run live: needs an admin session and Resend. Skip rules are covered by the scratch test.)
-- [x] The email uses the Korean text above and escapes the teacher name.
-- [x] The migration creates `chat_reminder_log` and `claim_chat_reminder`; a second claim for the same teacher inside 14 days returns null, and `failed` rows do not block. (Checked on a throwaway local Postgres, not the live DB: 6 simultaneous claims gave exactly one id.)
-- [ ] After the owner runs the migration, the preview shows each teacher's last reminder date, and a teacher already reminded appears under "이미 발송됨" instead of in the send list.
-- [ ] Without the migration, preview and send return `reminder_log_unavailable` and send nothing. (Loader logic checked with a stubbed DB; the live route was not called, it needs an admin session.)
-- [x] `npm run build` passes.
+- [ ] The page lists every approved teacher with unread messages, each with "이전 발송" (date or 없음); repeat sends carry a "재알림" badge.
+- [ ] A scratch test of the rules passes for: never reminded; reminded with no newer unread message (excluded); reminded 24+ hours ago with a newer unread message (included); reminded under 24 hours ago (excluded); a `failed` row (ignored); a `claimed` row (counts as a reminder).
+- [ ] The revised migration passes on a throwaway local Postgres (not the live DB): a second claim within 24 hours returns null, a claim after 24 hours returns an id, a `failed` row does not block, and 6 simultaneous claims give exactly one id.
+- [ ] The email contains the new sentence and no longer contains the old one; the teacher name is still escaped.
+- [ ] The "최근 발송 기록" section shows the last 20 log rows.
+- [ ] After the owner runs the migration and approves the list: the already-emailed teachers are in the log, and none of them is in the send list unless they have an unread message that arrived after the send time.
+- [ ] `npm run build` passes.

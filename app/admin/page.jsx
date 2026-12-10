@@ -64,6 +64,12 @@ export default function AdminPage() {
           채팅 대화
         </Link>
         <Link
+          href="/admin/chat-reminders"
+          className={buttonClasses({ variant: 'tinted', size: 'sm' })}
+        >
+          채팅 알림 발송
+        </Link>
+        <Link
           href="/admin/teachers"
           className={buttonClasses({ variant: 'tinted', size: 'sm' })}
         >

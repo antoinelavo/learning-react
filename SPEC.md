@@ -11,7 +11,7 @@ Already done earlier: teacher emails backfilled, 7 teachers linked to their acco
   - A "최근 발송 기록" section lists the last 20 reminders (teacher, date, unread count, status).
   - The send button emails only the rows that will be emailed; the server recomputes them.
 - **Send log:** `supabase/migrations/20261210_chat_reminder_log.sql` (never run yet, so edited in place): table `chat_reminder_log` and RPC `claim_chat_reminder`, with a 24-hour window instead of 14 days. The owner runs it by hand in the Supabase dashboard.
-- **Backfill of the teachers already emailed:** the owner provides the list and the approximate send time (KST). After the migration has run and the owner approves the matched names, I insert one `sent` row per teacher at that time through the Supabase connector.
+- **Backfill of the teachers already emailed:** from the owner's Resend export (13 reminder emails, 2026-12-10 20:22 KST). After the migration has run, I insert one row per teacher through the Supabase connector: 11 delivered ones as `sent`, the 2 that Resend suppressed (이채원, Olivia) as `failed`, each at its Resend send time. The owner approved this list.
 - **Email text:** the sentence about notification mails not arriving is replaced with `학생이 답변을 기다리고 있을 수 있으니 확인해 주세요.` Subject and the rest stay as they are.
 
 ## Not included
@@ -27,15 +27,15 @@ Already done earlier: teacher emails backfilled, 7 teachers linked to their acco
 - **Email count:** the number in the email is the teacher's total unread messages from the last 14 days, as now.
 - **No double sends:** before each email the server reserves the teacher with `claim_chat_reminder` (atomic; refuses if a `claimed` or `sent` row exists in the last 24 hours). If the reservation is refused or errors, that teacher is not emailed. Then the row is set to `sent` or `failed`.
 - **Log unreadable:** preview and send stop and send nothing; a missing table gets a message pointing at the migration.
-- **Backfill rows:** `status = 'sent'`, `created_at` = the send time the owner gives, `unread_count` = the teacher's current unread count (informational only). Names are shown for approval first; anyone I cannot match is reported and nothing is written for them.
+- **Backfill rows:** `status` `sent` (delivered) or `failed` (suppressed by Resend), `created_at` = the Resend send time, `unread_count` = the number in the email subject. Teachers are matched by login email.
 - **Ask before changing areas touched:** the unrun migration (edited, not run by me) and one data insert into the new table (backfill, after approval). Not touched: payments, other migrations, RLS on existing tables, blog, legal pages.
 - Site text is Korean; code, comments and commit messages are English.
 
 ## Done when
-- [ ] The page lists every approved teacher with unread messages, each with "이전 발송" (date or 없음); repeat sends carry a "재알림" badge.
-- [ ] A scratch test of the rules passes for: never reminded; reminded with no newer unread message (excluded); reminded 24+ hours ago with a newer unread message (included); reminded under 24 hours ago (excluded); a `failed` row (ignored); a `claimed` row (counts as a reminder).
-- [ ] The revised migration passes on a throwaway local Postgres (not the live DB): a second claim within 24 hours returns null, a claim after 24 hours returns an id, a `failed` row does not block, and 6 simultaneous claims give exactly one id.
-- [ ] The email contains the new sentence and no longer contains the old one; the teacher name is still escaped.
-- [ ] The "최근 발송 기록" section shows the last 20 log rows.
+- [x] The page lists every approved teacher with unread messages, each with "이전 발송" (date or 없음); repeat sends carry a "재알림" badge. (Checked in a browser with mocked API data.)
+- [x] A scratch test of the rules passes for: never reminded; reminded with no newer unread message (excluded); reminded 24+ hours ago with a newer unread message (included); reminded under 24 hours ago (excluded); a `failed` row (ignored); a `claimed` row (counts as a reminder).
+- [x] The revised migration passes on a throwaway local Postgres (not the live DB): a second claim within 24 hours returns null, a claim after 24 hours returns an id, a `failed` row does not block, and 6 simultaneous claims give exactly one id.
+- [x] The email contains the new sentence and no longer contains the old one; the teacher name is still escaped.
+- [x] The "최근 발송 기록" section shows the last 20 log rows. (Query limit 20; checked in a browser with mocked data.)
 - [ ] After the owner runs the migration and approves the list: the already-emailed teachers are in the log, and none of them is in the send list unless they have an unread message that arrived after the send time.
-- [ ] `npm run build` passes.
+- [x] `npm run build` passes.

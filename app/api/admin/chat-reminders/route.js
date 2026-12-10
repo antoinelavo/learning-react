@@ -1,19 +1,21 @@
 // app/api/admin/chat-reminders/route.js
 //
 // Admin-only. Reminder email to teachers who have unread chat messages
-// (rules in lib/chatReminderRules.js).
-//   POST { mode: 'preview' } -> { ok, recipients, skipped }
-//   POST { mode: 'send' }    -> { ok, results, recipients, skipped }
+// (rules in lib/chatReminderRules.js). Meant to be used again and again: a
+// teacher is reminded again only when a newer unread message has arrived
+// since their last reminder and at least REMINDER_COOLDOWN_HOURS have passed.
+//   POST { mode: 'preview' } -> { ok, recipients, skipped, history }
+//   POST { mode: 'send' }    -> { ok, results, recipients, skipped, history }
 // `send` recomputes the recipient list on the server; the browser never
 // supplies one. Every send is recorded in chat_reminder_log
 // (supabase/migrations/20261210_chat_reminder_log.sql): a teacher is reserved
-// with claim_chat_reminder() just before the email goes out, so a teacher
-// reminded in the last REMINDER_BLOCK_DAYS is never emailed again, even if
-// two sends run at once. Without the log table nothing is previewed or sent.
+// with claim_chat_reminder() just before the email goes out, so the same
+// teacher is not emailed twice within the cooldown, even if two sends run at
+// once. Without the log table nothing is previewed or sent.
 import { NextResponse } from 'next/server';
 import { getAdminFromRequest, getSupabaseAdmin } from '@/lib/supabaseAdmin';
-import { getChatReminderRecipients, ReminderLogUnavailableError } from '@/lib/chatReminders';
-import { REMINDER_BLOCK_DAYS } from '@/lib/chatReminderRules';
+import { getChatReminderRecipients, getReminderHistory, ReminderLogUnavailableError } from '@/lib/chatReminders';
+import { REMINDER_COOLDOWN_HOURS } from '@/lib/chatReminderRules';
 import { sendTeacherEmail, SITE_URL } from '@/lib/email/teacherEmail';
 import { buildChatReminderEmailHtml, chatReminderSubject } from '@/lib/email/chatReminderTemplate';
 
@@ -24,12 +26,25 @@ const SEND_GAP_MS = 600;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The history list is informational. Returns null if it cannot be read, so a
+// failure here never hides the recipient list or the results of a send. A
+// missing log table is still reported on preview (nothing may be sent without it).
+async function loadHistory({ rethrowMissingLog }) {
+  try {
+    return await getReminderHistory();
+  } catch (err) {
+    if (rethrowMissingLog && err instanceof ReminderLogUnavailableError) throw err;
+    console.error('chat-reminders: history unavailable', err);
+    return null;
+  }
+}
+
 // Returns { status: 'sent' | 'failed' | 'already_reminded' | 'log_error' }.
 async function remindOne(db, recipient) {
   const { data: claimId, error: claimError } = await db.rpc('claim_chat_reminder', {
     p_user_id: recipient.userId,
     p_unread_count: recipient.unreadCount,
-    p_window_days: REMINDER_BLOCK_DAYS,
+    p_window_hours: REMINDER_COOLDOWN_HOURS,
   });
   if (claimError) {
     // Without a claim nothing is sent: better to miss one teacher than to risk a duplicate.
@@ -79,7 +94,8 @@ export async function POST(request) {
 
     const { recipients, skipped } = await getChatReminderRecipients();
     if (mode === 'preview') {
-      return NextResponse.json({ ok: true, recipients, skipped });
+      const history = await loadHistory({ rethrowMissingLog: true });
+      return NextResponse.json({ ok: true, recipients, skipped, history });
     }
 
     const db = getSupabaseAdmin();
@@ -96,7 +112,8 @@ export async function POST(request) {
 
     // `recipients` is returned too: it is the list actually used, which can
     // differ from an earlier preview.
-    return NextResponse.json({ ok: true, results, recipients, skipped });
+    const history = await loadHistory({ rethrowMissingLog: false });
+    return NextResponse.json({ ok: true, results, recipients, skipped, history });
   } catch (err) {
     if (err instanceof ReminderLogUnavailableError) {
       console.error('chat-reminders: reminder log unavailable', err.cause);

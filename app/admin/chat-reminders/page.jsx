@@ -7,8 +7,8 @@ import { authFetch } from '@/lib/authFetch';
 import { Badge, Button, Notice } from '@/components/ui';
 
 const SKIP_REASONS = {
-  already_reminded: '이미 발송됨',
-  claim_pending: '발송 확인 필요',
+  already_reminded: '이미 발송됨 (새 메시지 없음)',
+  reminder_cooldown: '발송 후 24시간 이내',
   recent_message: '최근 24시간 내 메시지',
   opted_out: '알림 끔',
   no_email: '이메일 없음',
@@ -21,6 +21,12 @@ const RESULT_BADGES = {
   failed: { color: 'red', label: '실패' },
   already_reminded: { color: 'gray', label: '이미 발송됨' },
   log_error: { color: 'red', label: '기록 오류 (발송 안 함)' },
+};
+
+const HISTORY_BADGES = {
+  sent: { color: 'green', label: '발송됨' },
+  failed: { color: 'red', label: '실패' },
+  claimed: { color: 'yellow', label: '기록 미완료' },
 };
 
 function formatTime(iso) {
@@ -49,6 +55,7 @@ export default function AdminChatRemindersPage() {
   const { role, loading } = useAuth();
   const router = useRouter();
   const [preview, setPreview] = useState(null);
+  const [history, setHistory] = useState([]); // null = could not be loaded
   const [results, setResults] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,7 +71,9 @@ export default function AdminChatRemindersPage() {
     setBusy(true);
     setError('');
     try {
-      setPreview(await callApi('preview'));
+      const json = await callApi('preview');
+      setPreview({ recipients: json.recipients, skipped: json.skipped });
+      setHistory(json.history);
     } catch (err) {
       setError(describeError(err, '미리보기를 불러오지 못했습니다.'));
     } finally {
@@ -86,6 +95,7 @@ export default function AdminChatRemindersPage() {
       const json = await callApi('send');
       // Show the list the server actually used, which can differ from the preview.
       setPreview({ recipients: json.recipients, skipped: json.skipped });
+      setHistory(json.history);
       setResults(json.results);
     } catch (err) {
       // The server may have sent some emails before failing, so do not
@@ -114,7 +124,8 @@ export default function AdminChatRemindersPage() {
 
       <Notice color="yellow" className="mb-4">
         최근 14일 안에 읽지 않은 채팅 메시지가 있고, 최근 24시간 안에 새 메시지를 받지 않은 승인된
-        선생님에게 이메일을 보냅니다. 발송 기록이 저장되므로 같은 선생님에게는 14일 안에 다시 보내지지 않습니다.
+        선생님에게 이메일을 보냅니다. 이미 알림을 받은 선생님은 그 이후 새 메시지가 도착하고 24시간이 지난
+        경우에만 다시 발송됩니다. 보낼 때마다 아래 발송 기록에 저장됩니다.
       </Notice>
 
       {error && <Notice color="red" compact className="mb-4">{error}</Notice>}
@@ -156,12 +167,18 @@ export default function AdminChatRemindersPage() {
                     const result = results?.find((r) => r.userId === recipient.userId);
                     return (
                       <tr key={recipient.userId} className="border-t border-gray-100">
-                        <td className="px-3 py-2">{recipient.name}</td>
+                        <td className="px-3 py-2">
+                          {recipient.name}
+                          {recipient.lastReminderAt && <Badge color="purple" className="ml-2">재알림</Badge>}
+                        </td>
                         <td className="px-3 py-2 text-gray-600">{recipient.email}</td>
                         <td className="px-3 py-2">{recipient.unreadCount}개</td>
                         <td className="px-3 py-2 text-gray-600">{formatTime(recipient.latestUnreadAt)}</td>
                         <td className="px-3 py-2 text-gray-600">
                           {recipient.lastReminderAt ? formatTime(recipient.lastReminderAt) : '없음'}
+                          {recipient.lastReminderStatus === 'claimed' && (
+                            <span className="text-yellow-700"> (기록 미완료)</span>
+                          )}
                         </td>
                         {results && (
                           <td className="px-3 py-2">
@@ -201,12 +218,11 @@ export default function AdminChatRemindersPage() {
                     <span>
                       {entry.name}
                       <span className="text-gray-500"> · 읽지 않음 {entry.unreadCount}개</span>
-                      {entry.reason === 'claim_pending' && entry.pendingClaimAt ? (
-                        <span className="text-gray-500"> · 기록 미완료 {formatTime(entry.pendingClaimAt)}</span>
-                      ) : (
-                        entry.lastReminderAt && (
-                          <span className="text-gray-500"> · 발송 {formatTime(entry.lastReminderAt)}</span>
-                        )
+                      {entry.lastReminderAt && (
+                        <span className="text-gray-500">
+                          {' '}· 발송 {formatTime(entry.lastReminderAt)}
+                          {entry.lastReminderStatus === 'claimed' && ' (기록 미완료)'}
+                        </span>
                       )}
                     </span>
                     <Badge color="gray">{SKIP_REASONS[entry.reason] || entry.reason}</Badge>
@@ -214,6 +230,40 @@ export default function AdminChatRemindersPage() {
                 ))}
               </ul>
             </>
+          )}
+
+          <h2 className="font-semibold mt-8 mb-3">최근 발송 기록</h2>
+          {history === null ? (
+            <p className="text-sm text-gray-500">발송 기록을 불러오지 못했습니다.</p>
+          ) : history.length === 0 ? (
+            <p className="text-sm text-gray-500">발송 기록이 없습니다.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-gray-200">
+              <table className="min-w-full text-sm">
+                <thead className="bg-gray-50 text-left text-gray-600">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">선생님</th>
+                    <th className="px-3 py-2 font-medium">발송 시각</th>
+                    <th className="px-3 py-2 font-medium">읽지 않음</th>
+                    <th className="px-3 py-2 font-medium">상태</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((row) => (
+                    <tr key={row.id} className="border-t border-gray-100">
+                      <td className="px-3 py-2">{row.name}</td>
+                      <td className="px-3 py-2 text-gray-600">{formatTime(row.createdAt)}</td>
+                      <td className="px-3 py-2">{row.unreadCount}개</td>
+                      <td className="px-3 py-2">
+                        <Badge color={HISTORY_BADGES[row.status]?.color || 'gray'}>
+                          {HISTORY_BADGES[row.status]?.label || row.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

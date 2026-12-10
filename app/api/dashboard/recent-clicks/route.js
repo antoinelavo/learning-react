@@ -55,10 +55,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching recent clicks:', error)
     return NextResponse.json(
-      { 
-        message: 'Internal server error',
-        error: error.message 
-      }, 
+      { message: 'Internal server error' },
       { status: 500 }
     )
   }

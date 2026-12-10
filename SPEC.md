@@ -33,11 +33,11 @@ Make sure teachers can receive chat emails: fix missing teacher emails and unlin
 - Site text is Korean; code, comments and commit messages are English.
 
 ## Done when
-- [ ] The lists were shown in chat and approved before any write; the number of rows changed matches the approved lists.
-- [ ] No teacher with a blank `teachers.email` still has a login email or a contact email that could have filled it, and no non-blank value changed.
-- [ ] No user is linked to more than one teacher row (a duplicate-check query returns 0 rows), and each linked teacher's `user_id` is the approved account.
-- [ ] A request to the API route without an admin token returns 401; a non-admin visiting `/admin/chat-reminders` is redirected.
-- [ ] The preview list matches a direct SQL query for the same recipient rule (14 teachers before the 24-hour exclusion).
-- [ ] Sending emails each previewed teacher once, shows per-teacher sent/failed, and skips opted-out, test and no-email teachers.
-- [ ] The email uses the Korean text above and escapes the teacher name.
-- [ ] `npm run build` passes.
+- [x] The lists were shown in chat and approved before any write; the number of rows changed matches the approved lists. (7 links, 137 + 24 emails filled = 130 + 31)
+- [x] No teacher with a blank `teachers.email` still has a login email or a contact email that could have filled it, and no non-blank value changed. (16 blanks left, all unlinked with no email)
+- [ ] No user is linked to more than one teacher row (a duplicate-check query returns 0 rows), and each linked teacher's `user_id` is the approved account. (The 7 approved links are correct and each account has one teacher row. The check still returns 2 accounts with 3 and 2 teacher rows that were already there: teacher ids 458-460 and 472-473.)
+- [x] A request to the API route without an admin token returns 401; a non-admin visiting `/admin/chat-reminders` is redirected.
+- [ ] The preview list matches a direct SQL query for the same recipient rule (14 teachers before the 24-hour exclusion). (Not run live: needs an admin session. SQL expects 13 recipients today; the rules are checked with a scratch test.)
+- [ ] Sending emails each previewed teacher once, shows per-teacher sent/failed, and skips opted-out, test and no-email teachers. (Not run live: needs an admin session and Resend. Skip rules are covered by the scratch test.)
+- [x] The email uses the Korean text above and escapes the teacher name.
+- [x] `npm run build` passes.

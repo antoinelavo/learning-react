@@ -19,7 +19,7 @@ Statuses:
 | SAT 시험 일정 한국 | SAT | done | sat-test-dates-korea |
 | 디지털 SAT 구조 | SAT | done | digital-sat-structure |
 | SAT 독학 | SAT | planned | |
-| AP 시험 과목 추천 | SAT | planned | |
+| AP 시험 과목 추천 | SAT | done | ap-subject-recommendation |
 | 12년 특례 조건 | 특례입학 | planned | |
 | 재외국민 특례 대학별 전형 | 특례입학 | planned | |
 | IB Math AA HL 공부법 | IB | suggested | |
@@ -49,6 +49,9 @@ Statuses:
 | SAT 적응형 모듈 2 난이도 | SAT | suggested | |
 | SAT 내장 계산기 Desmos 사용법 | SAT | suggested | |
 | Bluebook 모의고사 활용법 | SAT | suggested | |
+| AP 학점 인정 대학 credit policy | SAT | suggested | |
+| AP 한국 응시 한미교육위원단 등록 | SAT | suggested | |
+| AP Calculus AB BC 차이 | SAT | suggested | |
 | 3년 특례 | 특례입학 | done | 3-year-admission-program |
 | 3년 특례 부모 조건 | 특례입학 | done | 3-year-admission-program-parents |
 | 재외국민특별전형 | 특례입학 | done | overseas-citizen |

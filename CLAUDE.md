@@ -26,6 +26,7 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
   - SEO audit, weekly (Thu): `content/seo/audit-routine-prompt.md`; reports in `content/seo/audits/`. Needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `PAGESPEED_API_KEY`.
   - Security audit, monthly (10th): `content/security/audit-routine-prompt.md`; read-only, proposed SQL goes in a new migration file and is never run by the routine.
   - Marketplace report, weekly (Mon): `content/marketplace/routine-prompt.md`; read-only counts only, reports in `content/marketplace/reports/`.
+  - Daily minor fix (16:00 KST): `content/todo/routine-prompt.md`; one `planned` row from `content/todo/todo.md` per run, PR on a `todo/` branch, stops at 3 open `todo/` PRs. It adds up to 2 `suggested` rows; only the owner promotes them to `planned`. Skips rows that touch the "Ask before changing" areas.
 - `ANALYZE=true npm run build` opens the bundle analyzer.
 - `node scripts/generate-sitemap.js` rebuilds `public/sitemap.xml`. It reads the Supabase URL and anon key from the environment or `.env.local`, and exits non-zero (without writing) if the teacher fetch fails.
 
@@ -49,6 +50,7 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
 - **No cron jobs.** `vercel.json` is empty. The daily digest was removed; new requests are emailed instantly.
 - **Subscriber emails** (`notify-subscribers`): the browser calls it right after a student or hagwon request is posted, and it emails the matching newsletter list (`newsletter_subscriptions` / `hagwon_newsletter_subscriptions`). If `TEST_OVERRIDE_EMAIL` is set, every recipient is replaced with that address.
 - **Teacher account emails** go to `users.email` via `teachers.user_id` and are sent from admin-only routes in `app/api/teachers/` (`notify-approved`, `notify-plus`, `notify-premium`). The admin pages call them through `authFetch` (`lib/upgradeEmail.js` for upgrades) only after the change itself succeeded; an email failure never undoes it.
+- **Chat emails:** `sendMessage()` in `lib/chat/chatClient.js` fires `app/api/chat/notify-message` after inserting the row; that route must never block or fail a send (it returns `{ok:false}` instead of throwing). Emails link to `https://www.ibmaster.net/?chat=<conversation id>`, which `ChatContext` opens. The one-time unread reminder for teachers is admin-only: `app/api/admin/chat-reminders`, with pure rules in `lib/chatReminderRules.js` and data loading in `lib/chatReminders.js`.
 - **Roles:** user role is `users.role`; teacher approval state is `teachers.status` (helpers `getUserRole`/`getTeacherStatus` in `lib/supabase.js`).
 - **Onboarding:** OAuth sign-ups (Kakao/Google) get a `users` row with no `role` or `username` (`handle_new_user` trigger). `components/OnboardingGate.client.jsx`, mounted in `Providers`, shows a blocking modal on every page except the auth flow pages until both are set. It waits for `profileLoaded` from `AuthContext`, so a failed profile query doesn't trigger it.
 - Component filenames ending in `.client.jsx` / `.server.jsx` mark client vs. server components.

@@ -33,7 +33,7 @@ A scheduled Claude routine that takes one small item from a todo table each day,
 - No database or payment changes of any kind, so no migration files.
 
 ## Done when
-- [ ] `content/todo/todo.md` exists with the header, statuses and example rows.
-- [ ] `content/todo/routine-prompt.md` exists and covers every rule above.
-- [ ] `CLAUDE.md` lists the routine with its schedule and prompt file.
-- [ ] `npm run build` passes.
+- [x] `content/todo/todo.md` exists with the header, statuses and example rows.
+- [x] `content/todo/routine-prompt.md` exists and covers every rule above.
+- [x] `CLAUDE.md` lists the routine with its schedule and prompt file.
+- [x] `npm run build` passes.

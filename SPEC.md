@@ -1,39 +1,50 @@
-# Spec: Daily minor-fix routine
+# Spec: Admin dashboard redesign (shell + overview)
 
 ## Goal
-A scheduled Claude routine that takes one small item from a todo table each day, makes the change, and opens a PR for human review. Claude also adds suggestions to the table; the owner decides which ones become work.
+Give every admin page a modern, consistent shell (grouped sidebar, mobile drawer) and rebuild the `/admin` overview so the owner sees key numbers and what needs action at a glance. Light, neutral look that matches the rest of the site.
 
 ## Included
-- `content/todo/todo.md`: single table, the only source of work. Columns: `status | item | where | added by | PR | note`.
-  - Statuses: `planned` (owner approved, Claude may work on it), `suggested` (Claude's idea, waits for the owner), `done`, `skipped`.
-  - Starts with a short header explaining the statuses and 2-3 example `planned` rows the owner can replace.
-- `content/todo/routine-prompt.md`: the instructions the scheduled run follows, in the same shape as `content/seo/routine-prompt.md` (setup, pick, change, build, suggest, PR).
-- A line for this routine in the "Routines" list in `CLAUDE.md`.
-- Scheduled task: daily at 16:00 KST (07:00 UTC, cron `0 7 * * *`), created after this PR is merged, running the prompt file.
+- **Shell** in `app/admin/layout.jsx`, wrapping every page under `app/admin/`:
+  - Desktop: left sidebar below the site header, with 5 groups (Korean labels):
+    - 개요: 개요 (`/admin`), 통계 (`/admin/statistics`)
+    - 선생님: 선생님 검색 (`/admin/teachers`), 플러스 회원 (`/admin/tiers`)
+    - 결제: 결제 요청 (`/admin/payments`), 플러스 결제 요청 (`/admin/plus-payments`, red badge with the pending bank-transfer count, as today), 자료 마켓 (`/admin/marketplace`)
+    - 커뮤니티: 커뮤니티 초안 (`/admin/community/drafts`), 커뮤니티 신고 관리 (`/admin/community/reports`)
+    - 채팅: 채팅 대화 (`/admin/conversations`), 채팅 알림 발송 (`/admin/chat-reminders`)
+  - Active link is highlighted, including on nested routes (for example `/admin/conversations/[id]` highlights 채팅 대화).
+  - Mobile: slim top bar under the site header with a menu button that opens a slide-in drawer with the same grouped links. The drawer closes on link click, on backdrop click and on Escape.
+  - The site footer is not shown on `/admin` routes. The site header stays.
+- **Overview** (`app/admin/page.jsx`), top to bottom:
+  1. Stat cards: 선생님 (approved teachers), 학생 요청, 학원 요청, 뉴스레터 구독자 (student + hagwon lists combined). Same data sources as today's `DashboardCards`.
+  2. "처리 필요" panel: pending teacher approvals (`teachers.status = 'pending'`) and pending 플러스 bank-transfer payments, each with its count and a link to its page. Shows an "all clear" state when both are 0.
+  3. Teacher list (`TeacherList`, existing behavior).
+  4. Todo list (`TodoList`, existing behavior).
+- The old row of link buttons at the top of `/admin` is removed (the sidebar replaces it).
+- The detailed student/hagwon stats table (`DashboardCards` rows: weekly new, open/closed, views, averages) stays available on the overview below the stat cards, restyled to match.
 
 ## Not included
-- Auto-merging. The owner reviews and merges every PR.
-- Working on `suggested` rows, or picking its own work.
-- Anything larger than a minor fix (new features, new pages, schema changes).
-- Notifications beyond the PR itself.
+- Restyling the content of other admin pages (they only gain the shell).
+- Dark mode.
+- New admin features, new routes, or changes to what any admin action does.
+- Auth changes: pages keep their own client-side `role === 'admin'` check. The shell does not add protection. Real protection stays in RLS and `getAdminFromRequest`.
+- Database, payment, or API route changes. No migrations.
 
 ## Rules
-- Each run:
-  1. Count open routine PRs (branch prefix `todo/`). If 3 or more, stop, open nothing, report "3 open routine PRs".
-  2. Take the first `planned` row. Before starting, skip it if an open PR already targets it.
-  3. If the row touches an "Ask before changing" area in `CLAUDE.md` (payments, `supabase/migrations/`, schema or RLS, `content/blog/`, legal pages, footer business info), set it to `skipped` with a reason in `note`, and take the next `planned` row.
-  4. Make the minimal change, following `CLAUDE.md` (Korean site text, English code and comments, `components/ui` kit, `@/` imports, no secrets).
-  5. Run `npm run build` with placeholder env values; fix failures. If it can't pass, don't open a code PR: mark the row `skipped` with the reason.
-  6. Set the row to `done` and fill in the PR link.
-  7. Add up to 2 `suggested` rows from scanning the code (for example UI not matching `components/ui`, Korean typos, dead code, stale docs). Never add a duplicate of an existing row of any status.
-  8. Open one PR on branch `todo/<short-slug>` including the code change and the table edit. Title starts with `todo:`. Never merge it.
-- If there are no `planned` rows: only add suggestions and open a PR with just the table change. If there are no new suggestions either, open nothing.
-- One item per run.
-- Never push to `main`. Never edit files under `content/blog/`.
-- No database or payment changes of any kind, so no migration files.
+- Reuse `components/ui` (`Button`/`buttonClasses`, `Badge`, `Notice`, `cardClasses`, `Tabs`) and Tailwind. No new UI library.
+- Light and neutral: white cards, thin gray borders, the site's existing colors and font, no gradients or heavy shadows.
+- Site text in Korean. Code, comments and names in English.
+- Visible loading and empty states for every card and panel. Counts that fail to load show "-", never a wrong number.
+- Layout must work at 375px wide (no horizontal page scroll) and at desktop widths. Respect `prefers-reduced-motion` for the drawer animation.
+- Sidebar links are real links (`next/link`), keyboard reachable, with visible focus.
+- Touches no "Ask before changing" area. Reads (not writes) the `payments` table for the pending count, as the page does today.
 
 ## Done when
-- [x] `content/todo/todo.md` exists with the header, statuses and example rows.
-- [x] `content/todo/routine-prompt.md` exists and covers every rule above.
-- [x] `CLAUDE.md` lists the routine with its schedule and prompt file.
+- [x] `app/admin/layout.jsx` renders the 5-group sidebar and the mobile top bar with drawer; every route under `app/admin/` uses it.
+- [x] The active link is highlighted for the page and its nested routes.
+- [x] The 플러스 결제 요청 link shows the pending-count badge when the count is above 0.
+- [x] The site footer is hidden on `/admin` routes and still shown elsewhere.
+- [x] `/admin` shows, in order: stat cards, the 처리 필요 panel, the teacher list, the todo list, plus the detailed stats table below the cards.
+- [x] The 처리 필요 panel links to the teacher approval list and `/admin/plus-payments`, and shows an all-clear state at 0.
+- [x] At 375px the drawer opens, closes (link, backdrop, Escape), and there is no horizontal page scroll (checked with a screenshot).
+- [x] The old link-button row is gone from `app/admin/page.jsx`.
 - [x] `npm run build` passes.

@@ -1,43 +1,39 @@
-# Spec: Chat email recovery for teachers
+# Spec: Daily minor-fix routine
 
 ## Goal
-Make sure teachers can receive chat emails: fix missing teacher emails and unlinked accounts, then send a one-time reminder to teachers who have unread chat messages.
+A scheduled Claude routine that takes one small item from a todo table each day, makes the change, and opens a PR for human review. Claude also adds suggestions to the table; the owner decides which ones become work.
 
 ## Included
-- **Step 1, data fix (one-time, data only):**
-  - Fill blank `teachers.email` for linked teachers from their login email (`users.email`). Fill blank `teachers.email` for unlinked teachers from the first email found in `contact_information`.
-  - Link unlinked teachers to an existing account by setting `teachers.user_id`, only for exact matches (see Rules). About 13 candidates today, 4 of which are already linked elsewhere.
-  - Before any write, show the lists in chat: links (teacher name, matched account, role), email backfill counts, and everything skipped with the reason. Write only after the owner approves.
-- **Step 2, admin reminder tool:**
-  - `app/api/admin/chat-reminders/route.js`: admin-only `POST { mode: 'preview' | 'send' }`.
-  - `app/admin/chat-reminders/page.jsx`, linked from `/admin`: loads the preview list (teacher name, login email, unread count, latest unread time), then a "보내기" button sends. Shows per-teacher sent/failed after sending.
-  - `lib/email/chatReminderTemplate.js`: reminder email in the style of `chatMessageTemplate.js`.
-- **Email text (Korean):**
-  - Subject: `[IBMaster] 읽지 않은 채팅 메시지가 {n}개 있습니다`
-  - Body: `{teacherName} 선생님, 안녕하세요. 학생이 보낸 채팅 메시지 {n}개를 아직 읽지 않으셨습니다. 채팅 알림 메일이 제대로 전달되지 않았을 수 있어 안내드립니다.` Button: `메시지 확인하기` (links to `https://www.ibmaster.net/?chat=<most recent unread conversation id>`).
+- `content/todo/todo.md`: single table, the only source of work. Columns: `status | item | where | added by | PR | note`.
+  - Statuses: `planned` (owner approved, Claude may work on it), `suggested` (Claude's idea, waits for the owner), `done`, `skipped`.
+  - Starts with a short header explaining the statuses and 2-3 example `planned` rows the owner can replace.
+- `content/todo/routine-prompt.md`: the instructions the scheduled run follows, in the same shape as `content/seo/routine-prompt.md` (setup, pick, change, build, suggest, PR).
+- A line for this routine in the "Routines" list in `CLAUDE.md`.
+- Scheduled task: daily at 16:00 KST (07:00 UTC, cron `0 7 * * *`), created after this PR is merged, running the prompt file.
 
 ## Not included
-- Finding out why emails failed (Resend logs) or changing `app/api/chat/notify-message`.
-- Linking teachers beyond exact contact-email matches. The 16 teachers with no email anywhere get nothing.
-- A saved send log or deduplication table, scheduling, or reminders to students.
-- Changes to the chat opt-out toggle, to `/apply`, or to any schema, migration or RLS policy.
+- Auto-merging. The owner reviews and merges every PR.
+- Working on `suggested` rows, or picking its own work.
+- Anything larger than a minor fix (new features, new pages, schema changes).
+- Notifications beyond the PR itself.
 
 ## Rules
-- **Recipients:** teachers with `status = 'approved'`, a linked account, `is_test` not true, and `chat_email_notifications` not false, who have at least one message with `read_at` null created in the last 14 days, and who received no message (read or unread) in the last 24 hours. One email per teacher.
-- **Address:** send to `users.email` (the address chat emails already use). A teacher with no usable login email is shown in the preview as skipped.
-- **Server decides:** `send` recomputes the recipient list on the server and never trusts a list from the browser. Auth is `getAdminFromRequest`; the page uses `authFetch` and checks `role === 'admin'` like other admin pages.
-- **Sending:** use `sendTeacherEmail` from `lib/email/teacherEmail.js`, one at a time. A failed send does not stop the rest. Escape HTML in the teacher name in the template. After a successful send the button is disabled for that page session. A second run can email the same teachers again, so the owner runs it once.
-- **Step 1 matching:** `teachers.email` is filled only where blank; existing values are never changed. A link is made only when the contact email matches exactly one `users.email` (case-insensitive), that user has `role = 'teacher'`, and that user is not already linked to another teacher row. Setting `user_id` gives that account control of the profile, so non-matching or ambiguous rows are listed for the owner and left alone.
-- **How step 1 is applied:** I run the updates through the Supabase connector after the owner approves the lists, with no migration file. If the `protect_teacher_columns` trigger blocks an update, stop and tell the owner instead of working around it.
-- **Ask before changing areas touched:** live database rows (data only, as above). Not touched: payments, migrations, RLS, blog, legal pages.
-- Site text is Korean; code, comments and commit messages are English.
+- Each run:
+  1. Count open routine PRs (branch prefix `todo/`). If 3 or more, stop, open nothing, report "3 open routine PRs".
+  2. Take the first `planned` row. Before starting, skip it if an open PR already targets it.
+  3. If the row touches an "Ask before changing" area in `CLAUDE.md` (payments, `supabase/migrations/`, schema or RLS, `content/blog/`, legal pages, footer business info), set it to `skipped` with a reason in `note`, and take the next `planned` row.
+  4. Make the minimal change, following `CLAUDE.md` (Korean site text, English code and comments, `components/ui` kit, `@/` imports, no secrets).
+  5. Run `npm run build` with placeholder env values; fix failures. If it can't pass, don't open a code PR: mark the row `skipped` with the reason.
+  6. Set the row to `done` and fill in the PR link.
+  7. Add up to 2 `suggested` rows from scanning the code (for example UI not matching `components/ui`, Korean typos, dead code, stale docs). Never add a duplicate of an existing row of any status.
+  8. Open one PR on branch `todo/<short-slug>` including the code change and the table edit. Title starts with `todo:`. Never merge it.
+- If there are no `planned` rows: only add suggestions and open a PR with just the table change. If there are no new suggestions either, open nothing.
+- One item per run.
+- Never push to `main`. Never edit files under `content/blog/`.
+- No database or payment changes of any kind, so no migration files.
 
 ## Done when
-- [x] The lists were shown in chat and approved before any write; the number of rows changed matches the approved lists. (7 links, 137 + 24 emails filled = 130 + 31)
-- [x] No teacher with a blank `teachers.email` still has a login email or a contact email that could have filled it, and no non-blank value changed. (16 blanks left, all unlinked with no email)
-- [ ] No user is linked to more than one teacher row (a duplicate-check query returns 0 rows), and each linked teacher's `user_id` is the approved account. (The 7 approved links are correct and each account has one teacher row. The check still returns 2 accounts with 3 and 2 teacher rows that were already there: teacher ids 458-460 and 472-473.)
-- [x] A request to the API route without an admin token returns 401; a non-admin visiting `/admin/chat-reminders` is redirected.
-- [ ] The preview list matches a direct SQL query for the same recipient rule (14 teachers before the 24-hour exclusion). (Not run live: needs an admin session. SQL expects 13 recipients today; the rules are checked with a scratch test.)
-- [ ] Sending emails each previewed teacher once, shows per-teacher sent/failed, and skips opted-out, test and no-email teachers. (Not run live: needs an admin session and Resend. Skip rules are covered by the scratch test.)
-- [x] The email uses the Korean text above and escapes the teacher name.
-- [x] `npm run build` passes.
+- [ ] `content/todo/todo.md` exists with the header, statuses and example rows.
+- [ ] `content/todo/routine-prompt.md` exists and covers every rule above.
+- [ ] `CLAUDE.md` lists the routine with its schedule and prompt file.
+- [ ] `npm run build` passes.

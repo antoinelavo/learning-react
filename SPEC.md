@@ -39,12 +39,12 @@ Give every admin page a modern, consistent shell (grouped sidebar, mobile drawer
 - Touches no "Ask before changing" area. Reads (not writes) the `payments` table for the pending count, as the page does today.
 
 ## Done when
-- [ ] `app/admin/layout.jsx` renders the 5-group sidebar and the mobile top bar with drawer; every route under `app/admin/` uses it.
-- [ ] The active link is highlighted for the page and its nested routes.
-- [ ] The 플러스 결제 요청 link shows the pending-count badge when the count is above 0.
-- [ ] The site footer is hidden on `/admin` routes and still shown elsewhere.
-- [ ] `/admin` shows, in order: stat cards, the 처리 필요 panel, the teacher list, the todo list, plus the detailed stats table below the cards.
-- [ ] The 처리 필요 panel links to the teacher approval list and `/admin/plus-payments`, and shows an all-clear state at 0.
-- [ ] At 375px the drawer opens, closes (link, backdrop, Escape), and there is no horizontal page scroll (checked with a screenshot).
-- [ ] The old link-button row is gone from `app/admin/page.jsx`.
-- [ ] `npm run build` passes.
+- [x] `app/admin/layout.jsx` renders the 5-group sidebar and the mobile top bar with drawer; every route under `app/admin/` uses it.
+- [x] The active link is highlighted for the page and its nested routes.
+- [x] The 플러스 결제 요청 link shows the pending-count badge when the count is above 0.
+- [x] The site footer is hidden on `/admin` routes and still shown elsewhere.
+- [x] `/admin` shows, in order: stat cards, the 처리 필요 panel, the teacher list, the todo list, plus the detailed stats table below the cards.
+- [x] The 처리 필요 panel links to the teacher approval list and `/admin/plus-payments`, and shows an all-clear state at 0.
+- [x] At 375px the drawer opens, closes (link, backdrop, Escape), and there is no horizontal page scroll (checked with a screenshot).
+- [x] The old link-button row is gone from `app/admin/page.jsx`.
+- [x] `npm run build` passes.

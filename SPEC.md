@@ -52,9 +52,9 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. P
 - [ ] `/specs` renders a list of summary cards for approved, non-test teachers that match the inclusion rule, with no email, contact, rate or bank data, and none of the ids in `data/specs-excluded.js`.
 - [ ] University filter chips narrow the list and the choice is reflected in the GA event.
 - [ ] Each card links to the teacher's profile and has the interest button; logged-out clicks go to login and back, logged-in clicks create or remove a row, and no price is shown.
-- [ ] `supabase/migrations/20261221_spec_story_interest.sql` exists with the table, primary key and RLS policies described above (not run by the build).
-- [ ] The page states that it summarizes information already on teacher profiles.
-- [ ] The nav (desktop and mobile) links to `/specs`, and `public/sitemap.xml` includes `/specs`.
-- [ ] Metadata, canonical and `ItemList` JSON-LD are present for `/specs`.
-- [ ] `app/terms/page.js` contains the amended Article 7 (clauses 1, 4, 5) and the dated 부칙 line.
-- [ ] `npm run build` passes.
+- [x] `supabase/migrations/20261221_spec_story_interest.sql` exists with the table, primary key and RLS policies described above (not run by the build).
+- [x] The page states that it summarizes information already on teacher profiles.
+- [x] The nav (desktop and mobile) links to `/specs`, and `public/sitemap.xml` includes `/specs`.
+- [x] Metadata, canonical and `ItemList` JSON-LD are present for `/specs`.
+- [x] `app/terms/page.js` contains the amended Article 7 (clauses 1, 4, 5) and the dated 부칙 line.
+- [x] `npm run build` passes.

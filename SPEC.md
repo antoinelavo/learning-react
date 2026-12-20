@@ -1,60 +1,64 @@
-# Spec: 합격자 스펙 page (free summaries) and terms update
+# Spec: 합격자 스펙 v2 (anonymous admission records) and terms update
+
+Replaces the first version of `/specs` (teacher cards with name, photo and profile link) before it launches. PR #127 is reworked, not merged as is.
 
 ## Goal
-Phase 0 demand test for a future paid "detailed admissions story" marketplace. Publish a free page, `/specs` (합격자 스펙), that summarizes admissions details teachers already wrote on their public profiles, and record which teachers' detailed stories logged-in users want. Update the terms so the company may display and use that profile information and so the page is described as a summary of existing profile data.
+Phase 0 demand test for a future paid "detailed admissions story" marketplace. `/specs` shows anonymous admission records (university, major, year, result, IB/SAT scores) mined from teacher profiles, centered on the university and score, like Clastify's applicant list. Logged-in users can say they want more details; that interest is recorded and the teacher is nudged to complete their profile.
 
 ## Included
-- **Page `/specs`** (title "합격자 스펙"), server-rendered, ISR like `/find` (`revalidate = 3600`), listing summary cards:
-  - Source: approved, non-test teachers only (`status = 'approved'`, `is_test = false`), read with `TEACHER_PUBLIC_COLUMNS` (never `select('*')`).
-  - Inclusion rule: the teacher's `school`, `shortintroduction`, `longintroduction` or `experience` text mentions an IB score, an SAT score, a Korean university or a medical-type school (서울대, 연세대, 고려대, KAIST, POSTECH, 성균관, 한양대, 의대, 약대, 치대 and similar). Rule and keyword lists live in a pure helper `lib/specs.js` (no Supabase or Node imports).
-  - Manual opt-out: a list of teacher ids in `data/specs-excluded.js`; listed teachers never appear. Handled by the owner on request.
-  - Card shows: profile picture, name, school, short intro, a trimmed excerpt of the existing text that contains the admissions details (cut by length only, never rewritten or paraphrased), and a link to the teacher's profile (`teacherProfilePath`). No contact info, email, rate or bank fields.
-  - Filters: university group chips (for example SKY, KAIST/POSTECH, 성균관·한양대, 의약학 계열) matched by keywords in the school and text, using `Chip`/`Tabs` from the UI kit.
-  - Intro text on the page: this page is a summary of information already published on teacher profiles.
-- **Interest button** on each card, "자세한 합격 스토리 알림 받기", no price shown:
-  - Logged out: send the visitor to log in, then return to `/specs`.
-  - Logged in: insert a row in the new table; the button then shows an "신청 완료" state and can be undone.
-  - Use the anon browser client with the user's session (no new API route); access is enforced by RLS.
-- **New table** `spec_story_interest` via a new migration file, `supabase/migrations/20261221_spec_story_interest.sql` (the owner runs it by hand in the Supabase dashboard):
-  - Columns: `user_id uuid` (references `auth.users`), `teacher_id integer` (references `teachers(id)`), `created_at timestamptz default now()`; primary key (`user_id`, `teacher_id`).
-  - RLS on. Policies: a user can insert, select and delete only their own rows (`auth.uid() = user_id`); admins can select all (`is_admin()`). No public read.
-- **Google Analytics events** (GA is already loaded in `app/layout.js`): `spec_page_view` via the normal page view, `spec_interest_click` (with teacher id), `spec_filter_used`.
-- **Navigation:** a "합격자 스펙" item in the desktop nav (`components/DesktopNav.client.jsx`) and the mobile menu (`components/MobileMenuToggle.client.jsx`), and `/specs` added to `scripts/generate-sitemap.js` with `public/sitemap.xml` regenerated.
-- **SEO:** metadata (title, description, canonical `/specs`, openGraph) and an `ItemList` JSON-LD like `/find`.
-- **Terms update** in `app/terms/page.js` (draft Korean wording below), with no announcement.
+- **Mining (owner-reviewed, not automatic):**
+  - A one-off script reads approved, non-test teacher text (`school`, `shortintroduction`, `longintroduction`, `experience`) and writes a review sheet (CSV in the scratchpad, not committed): one proposed record per university or score found, with the source bio line beside it.
+  - The owner approves or fixes rows. Only approved rows are loaded into the new table, by SQL the owner reviews and runs by hand.
+  - Re-mining later repeats the same steps.
+- **New table `spec_records`** (migration, run by hand by the owner):
+  - Columns: `id uuid pk`, `teacher_id integer` (references `teachers(id)`, on delete cascade), `university text`, `major text null`, `admission_year text null` (for example `2024/2025`), `result text` (`accepted` | `rejected` | `enrolled`), `curriculum text null` (`IB` | `SAT` | `AP` | `A-level` | other), `ib_total int null` (24 to 45), `ib_subjects text null`, `sat_total int null` (400 to 1600), `sat_math int null`, `sat_rv int null`, `detail text null` (verbatim excerpt of the teacher's own bio sentence about this admission), `is_hidden boolean default false`, `created_at timestamptz default now()`.
+  - RLS on with no policies: base table is server-only (admin client). Public read goes through the view below.
+- **View `spec_records_public`:** all columns except `teacher_id` and `is_hidden`; only rows with `is_hidden = false` whose teacher is `approved` and `is_test = false`. Granted to `anon` and `authenticated`.
+- **Page `/specs`** ("합격자 스펙"), ISR (`revalidate = 3600`), reading `spec_records_public`:
+  - **Card (one admission per card):** the university name as the largest text, the result badge (합격 / 불합격 / 진학), the scores (IB total, SAT total) as the second most prominent element, then major, year and curriculum chips. The `detail` excerpt is expandable. A "basics" row holds the common fields; the detail slot holds the excerpt.
+  - **No** teacher name, photo, school-as-identity, profile link, teacher id or any other teacher identifier in the HTML, props, JSON-LD or GA events.
+  - **Search and filters:** university and major text search; university groups (SKY, KAIST/POSTECH, 성균관·한양대, 의약학 계열, overseas); SAT total range; IB total range; admission year; result; curriculum; IB subject. Filtering is client-side (the dataset is small). Empty fields never match a range filter.
+  - Intro text on the page: the records are organized from information teachers published on their profiles.
+  - Metadata, canonical `/specs`, openGraph, and `ItemList` JSON-LD listing only the records (no teacher URLs).
+- **One button** per card, "자세한 합격 스토리 알림 받기", no price:
+  - Logged out: go to login, then return to `/specs`.
+  - Logged in: insert a row in `spec_record_interest` (user + record), then show "신청 완료" and a line "자세한 이야기가 준비되면 이메일로 알려드릴게요"; can be undone. Anon browser client plus RLS (users insert, select and delete only their own rows; admins read all).
+  - **Teacher nudge:** after a new interest row, a server route emails the teacher (to `users.email` via `teachers.user_id`) that students are interested in their admission record and asks them to complete their profile (link to their dashboard). It never reveals who clicked. At most one such email per teacher per 7 days; it must never block or fail the click.
+- **New table `spec_record_interest`:** `user_id uuid` (references `auth.users`), `record_id uuid` (references `spec_records`), `created_at`; primary key (`user_id`, `record_id`).
+- **Opt-out:** `data/specs-excluded.js` (teacher ids) stays; excluded teachers' records never appear on the page (the loader filters them by teacher id on the server).
+- **GA events:** `spec_interest_click` (record id only), `spec_filter_used` (filter name).
+- **Navigation and sitemap:** keep the existing nav link and `/specs` entry.
+- **Terms update** (`app/terms/page.js`): reword clause 4 so it no longer says nothing new is collected, and describe the page as records organized from profile information. Clauses 1 and 5 and the dated 부칙 line stay. No announcement.
+- **Remove** the first version's teacher-card UI, the teacher link, the profile pictures and `spec_story_interest` (migration replaced before it is ever run).
 
 ## Not included
-- Any payment, checkout, price display, payout, seller upload, listing creation or marketplace code.
-- Teacher verification (school email, document upload).
-- New structured teacher fields (IB score, SAT, major, activities) or changes to the apply or dashboard forms.
-- One page per teacher for specs (only the list page), or filters by score.
-- A teacher opt-out toggle (opt-out is manual).
-- Emails or notifications to interested users or to featured teachers, and any announcement of the terms change (the owner chose to update without announcing it).
-- Changes to the privacy policy.
-- Reusing the old `resources`, `purchases` or `payouts` tables.
+- Payments, prices, checkout, payouts, seller upload, or a marketplace.
+- A teacher-facing form to enter or edit records (the nudge sends them to the existing profile editor). A later spec can add it.
+- Teacher verification or document upload.
+- Opening a chat with the teacher, or any way for a user to contact a teacher or learn who they are.
+- Email to the interested student, and any announcement of the terms change.
+- Privacy policy changes.
+- Automatic publishing of mined rows without the owner's review.
 
 ## Rules
-- Site text is Korean; code, comments and names are English. Use the UI kit (`Button`, `cardClasses`, `Chip`, `Badge`, `Notice`) and the shell `max-w-3xl mx-auto px-4 py-4`; real buttons for actions, no arrow glyphs; works at phone width.
-- Query only public columns; keep `is_test = false` and `status = 'approved'`; never expose email, contact information, bank fields or student ID number. Excerpts come from the teacher's existing text, truncated, not rewritten.
-- Exclude every id in `data/specs-excluded.js`.
-- No payments touched. **Ask-before-changing areas touched:**
-  - Database: one new migration file only, run by the owner by hand; the build must not run it.
-  - Legal page: `app/terms/page.js`, edited as the owner asked (no announcement; a dated line in 부칙 keeps the document consistent). Note for the owner: Article 3 says amendments are announced with their content and date, so a silent change may be hard to enforce if a teacher disputes it.
-- **Terms wording (draft):**
-  - Article 7, clause 1 replaced with: "1. 이용자가 사이트에 제출하거나 등록한 모든 정보(예: 선생님 프로필에 기재한 학교, 학과, 점수, 소개, 경력, 과목, 사진 등)는 회사가 사이트 및 회사가 운영하는 서비스에서 게시, 표시, 요약, 정리하여 이용할 수 있습니다."
-  - New Article 7, clause 4: "4. 회사는 선생님 프로필에 기재된 정보를 선생님 목록, 검색 결과, '합격자 스펙' 페이지 등 사이트 내 여러 화면에서 형식을 바꾸어 표시할 수 있습니다. '합격자 스펙' 페이지는 선생님 프로필에 이미 공개된 정보를 요약하여 보여주는 페이지이며, 프로필에 없는 정보를 새로 수집하거나 공개하지 않습니다."
-  - New Article 7, clause 5: "5. 선생님 회원이 요청하는 경우 회사는 해당 선생님의 정보를 '합격자 스펙' 페이지에서 지체 없이 제외합니다."
-  - 부칙 gets a second line: "개정된 본 약관은 YYYY년 M월 D일부터 시행합니다." where the date is the build date.
-- The page and the terms change ship together in one PR.
-- **Success bar (measured after 4 weeks):** at least 50 `spec_story_interest` rows from at least 25 distinct users (`select count(*), count(distinct user_id) from spec_story_interest`). If not met, keep the page for SEO only and do not build the paid marketplace.
+- Site text Korean; code and names English. UI kit and shell `max-w-3xl mx-auto px-4 py-4`; real buttons; phone width works.
+- **Teacher identity never leaves the server.** Not in HTML, JSON, JSON-LD, GA, URLs or the view.
+- Keep `status = 'approved'` and `is_test = false`; never expose email, contact info, bank fields or student ID.
+- `detail` is a verbatim, trimmed excerpt, not a rewrite. Scores are only loaded after the owner approves the row.
+- No payment code touched. **Ask-before-changing areas touched:**
+  - Database: two tables, one view and policies in one new migration, run by hand by the owner (the old `20261221_spec_story_interest.sql` is replaced). The build must not run it.
+  - Legal page: `app/terms/page.js`, as the owner asked. Note: Article 3 promises notice of amendments, so a silent change may be hard to enforce.
+- The page, the migration and the terms change ship together.
+- **Success bar (4 weeks after launch):** at least 50 rows in `spec_record_interest` from at least 25 distinct users (`select count(*), count(distinct user_id) from spec_record_interest`). If not met, keep the page for SEO only and do not build the paid marketplace.
 
 ## Done when
-- [ ] `/specs` renders a list of summary cards for approved, non-test teachers that match the inclusion rule, with no email, contact, rate or bank data, and none of the ids in `data/specs-excluded.js`.
-- [ ] University filter chips narrow the list and the choice is reflected in the GA event.
-- [ ] Each card links to the teacher's profile and has the interest button; logged-out clicks go to login and back, logged-in clicks create or remove a row, and no price is shown.
-- [x] `supabase/migrations/20261221_spec_story_interest.sql` exists with the table, primary key and RLS policies described above (not run by the build).
-- [x] The page states that it summarizes information already on teacher profiles.
-- [x] The nav (desktop and mobile) links to `/specs`, and `public/sitemap.xml` includes `/specs`.
-- [x] Metadata, canonical and `ItemList` JSON-LD are present for `/specs`.
-- [x] `app/terms/page.js` contains the amended Article 7 (clauses 1, 4, 5) and the dated 부칙 line.
-- [x] `npm run build` passes.
+- [ ] `supabase/migrations/` has the new migration with `spec_records`, `spec_record_interest`, the `spec_records_public` view and the RLS policies, and the old `20261221_spec_story_interest.sql` is gone (not run by the build).
+- [ ] A review sheet of mined records exists, each row with its source bio line, and the owner has approved rows before any load SQL is produced.
+- [ ] `/specs` shows one card per record with the university and scores as the most prominent text, result and chips, and an expandable detail excerpt.
+- [ ] No teacher name, photo, link, id or school-as-identity appears anywhere on the page, in its props, JSON-LD or GA events (checked by searching the rendered HTML).
+- [ ] The filters work: text search, university group, SAT range, IB range, year, result, curriculum, IB subject; empty values never match a range.
+- [ ] The single button works logged out (login, return) and logged in (record, confirmation, undo); no price is shown.
+- [ ] After a new interest row the teacher nudge email route runs at most once per teacher per 7 days, never names the student, and never blocks the click.
+- [ ] The page states that records are organized from teacher-published profile information.
+- [ ] `app/terms/page.js` has the reworded clause 4, clauses 1 and 5, and the dated 부칙 line.
+- [ ] `npm run build` passes.

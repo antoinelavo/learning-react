@@ -44,12 +44,12 @@ Merge the admin's personal todo list and the daily routine's `todo.md` into one 
 - Works at 375px with no horizontal scroll.
 
 ## Done when
-- [ ] The migration file exists, is idempotent, adds all columns and constraints above, and backfills `status` from `done`.
-- [ ] The four tabs show the right rows with counts, and every action above sends the right update (verified in a browser with mocked Supabase responses, checking the request payloads).
-- [ ] The add box creates a `todo` row with the optional "where".
-- [ ] "맨 위로" sets `priority_at`, and the Claude 대기 tab lists that row first.
-- [ ] A failed save shows an error and leaves the row unchanged.
-- [ ] `content/todo/routine-prompt.md` covers every routine rule above and no longer mentions `todo.md`; `content/todo/todo.md` is deleted.
-- [ ] `CLAUDE.md` describes the database-backed list.
-- [ ] No horizontal scroll at 375px (screenshot).
-- [ ] `npm run build` passes.
+- [x] The migration file exists, is idempotent, adds all columns and constraints above, and backfills `status` from `done`.
+- [x] The four tabs show the right rows with counts, and every action above sends the right update (verified in a browser with mocked Supabase responses, checking the request payloads).
+- [x] The add box creates a `todo` row with the optional "where".
+- [x] "맨 위로" sets `priority_at`, and the Claude 대기 tab lists that row first.
+- [x] A failed save shows an error and leaves the row unchanged.
+- [x] `content/todo/routine-prompt.md` covers every routine rule above and no longer mentions `todo.md`; `content/todo/todo.md` is deleted.
+- [x] `CLAUDE.md` describes the database-backed list.
+- [x] No horizontal scroll at 375px (screenshot).
+- [x] `npm run build` passes.

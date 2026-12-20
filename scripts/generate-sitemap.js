@@ -91,6 +91,7 @@ async function main() {
   // Static pages
   entries.push(urlEntry(`${SITE_URL}/`, TODAY, 'weekly', '0.85'));
   entries.push(urlEntry(`${SITE_URL}/find`, TODAY, 'daily', '1.0'));
+  entries.push(urlEntry(`${SITE_URL}/specs`, TODAY, 'weekly', '0.8'));
   entries.push(urlEntry(`${SITE_URL}/apply`, TODAY, 'weekly', '0.8'));
   entries.push(urlEntry(`${SITE_URL}/aboutus`, TODAY, 'monthly', '0.5'));
   entries.push(urlEntry(`${SITE_URL}/hagwons`, TODAY, 'monthly', '0.9'));

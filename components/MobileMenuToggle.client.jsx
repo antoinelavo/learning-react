@@ -89,6 +89,15 @@ export default function MobileMenuToggle() {
             커뮤니티
           </a>
 
+          {/* 합격자 스펙 — everyone */}
+          <a
+            href="/specs"
+            className="block w-full py-4 px-6 text-base text-left text-black hover:text-blue-500 hover:bg-blue-50 border-b border-gray-100"
+            onClick={handleClose}
+          >
+            합격자 스펙
+          </a>
+
           {/* 선생님 찾기 — not for teachers */}
           {!isTeacher && (
             <a

@@ -7,7 +7,7 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. `
 
 ## Included
 - **Mining (owner-reviewed, not automatic):**
-  - A one-off script reads approved, non-test teacher text (`school`, `shortintroduction`, `longintroduction`, `experience`) and writes a review sheet (CSV in the scratchpad, not committed): one proposed record per university or score found, with the source bio line beside it.
+  - `scripts/mine-spec-records.mjs` (read-only, re-runnable) reads approved, non-test teacher text (`school`, `shortintroduction`, `longintroduction`, `experience`) and writes a review sheet (CSV in the scratchpad, not committed): one proposed record per university or score found, with the source bio line beside it.
   - The owner approves or fixes rows. Only approved rows are loaded into the new table, by SQL the owner reviews and runs by hand.
   - Re-mining later repeats the same steps.
 - **New table `spec_records`** (migration, run by hand by the owner):
@@ -25,7 +25,7 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. `
   - Logged in: insert a row in `spec_record_interest` (user + record), then show "신청 완료" and a line "자세한 이야기가 준비되면 이메일로 알려드릴게요"; can be undone. Anon browser client plus RLS (users insert, select and delete only their own rows; admins read all).
   - **Teacher nudge:** after a new interest row, a server route emails the teacher (to `users.email` via `teachers.user_id`) that students are interested in their admission record and asks them to complete their profile (link to their dashboard). It never reveals who clicked. At most one such email per teacher per 7 days; it must never block or fail the click.
 - **New table `spec_record_interest`:** `user_id uuid` (references `auth.users`), `record_id uuid` (references `spec_records`), `created_at`; primary key (`user_id`, `record_id`).
-- **Opt-out:** `data/specs-excluded.js` (teacher ids) stays; excluded teachers' records never appear on the page (the loader filters them by teacher id on the server).
+- **Opt-out:** `update spec_records set is_hidden = true where teacher_id = <id>` (run by the owner on request); the public view then drops those records. `data/specs-excluded.js` is removed because the page no longer sees teacher ids.
 - **GA events:** `spec_interest_click` (record id only), `spec_filter_used` (filter name).
 - **Navigation and sitemap:** keep the existing nav link and `/specs` entry.
 - **Terms update** (`app/terms/page.js`): reword clause 4 so it no longer says nothing new is collected, and describe the page as records organized from profile information. Clauses 1 and 5 and the dated 부칙 line stay. No announcement.

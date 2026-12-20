@@ -1,5 +1,6 @@
 import Header from '@/components/Header.server';
 import Footer from '@/components/Footer.server';
+import HideOnAdmin from '@/components/HideOnAdmin.client';
 import Providers from '@/components/Providers.client';
 import '@/styles/globals.css';
 import Script from 'next/script'
@@ -80,7 +81,9 @@ export default function RootLayout({ children }) {
         <Providers>
           <Header />
           {children}
-          <Footer />
+          <HideOnAdmin>
+            <Footer />
+          </HideOnAdmin>
         </Providers>
       </body>
     </html>

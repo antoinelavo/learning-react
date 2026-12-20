@@ -178,13 +178,20 @@ export async function getStaticProps({ params }) {
     return { notFound: true };
   }
 
+  // Public 인증 badge: verified marketplace sellers (view, no private data).
+  const { data: verifiedRow } = await supabase
+    .from('verified_sellers_public')
+    .select('teacher_id')
+    .eq('teacher_id', teacher.id)
+    .maybeSingle();
+
   return {
-    props: { teacher },
+    props: { teacher, verified: Boolean(verifiedRow) },
     revalidate: 60,
   };
 }
 
-export default function ProfilePage({ teacher }) {
+export default function ProfilePage({ teacher, verified = false }) {
   const router = useRouter();
   const { user, role, loading: authLoading } = useAuth();
   const { openChatWithTeacher } = useChat();
@@ -251,6 +258,9 @@ export default function ProfilePage({ teacher }) {
             </div>
             <div className="flex flex-col items-start md:items-center min-w-0 flex-1">
               <h1 className="text-lg md:text-2xl font-bold m-0 mb-1 truncate max-w-full">{teacher.name}</h1>
+              {verified && (
+                <Badge color="green" className="mb-1" title="학력·재학 증빙 서류가 확인된 선생님입니다">인증</Badge>
+              )}
               <h2 className="text-sm md:text-lg text-blue-500 md:text-center m-0 mb-1 text-balance">{teacher.school}</h2>
               <div className="flex flex-wrap gap-1.5 md:gap-2 mt-2 md:mt-3">
                 {teacher.gender && (

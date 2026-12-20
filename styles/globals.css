@@ -59,3 +59,92 @@ p {
     padding-left: 1.25rem;
   }
 }
+
+/* ------------------------------------------------------------------
+   Landing page (app/page.js) polish. CSS only: no JS, transform and
+   opacity animations only, all motion gated on reduced-motion.
+   ------------------------------------------------------------------ */
+
+/* FAQ chevron (replaces the default marker). */
+.lp-faq summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq summary::after {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.lp-faq[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll reveal. Browsers without scroll-driven animations show the final state. */
+  @supports (animation-timeline: view()) {
+    .lp-reveal {
+      animation: lp-reveal linear backwards;
+      animation-timeline: view();
+      /* Capped at 160px so tall cards are fully visible after a short scroll. */
+      animation-range: entry 0% entry 160px;
+    }
+  }
+  @keyframes lp-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Hover lift for cards and tiles (pointer devices only). */
+  .lp-lift {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  @media (hover: hover) {
+    .lp-lift:hover {
+      transform: translateY(-4px);
+      /* Go through Tailwind's shadow variables so ring-* and shadow-* utilities survive. */
+      --tw-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.18);
+      --tw-shadow-colored: 0 12px 28px -8px var(--tw-shadow-color, rgba(15, 23, 42, 0.18));
+      box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    }
+  }
+
+  /* Buttons: small press effect. */
+  .lp-press {
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .lp-press:active {
+    transform: scale(0.97);
+  }
+
+  /* Smooth FAQ open where interpolate-size / ::details-content are supported. */
+  @supports (interpolate-size: allow-keywords) {
+    .lp-faq {
+      interpolate-size: allow-keywords;
+    }
+    .lp-faq::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+    }
+    .lp-faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+}

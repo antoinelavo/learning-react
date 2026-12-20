@@ -26,7 +26,7 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
   - SEO audit, weekly (Thu): `content/seo/audit-routine-prompt.md`; reports in `content/seo/audits/`. Needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `PAGESPEED_API_KEY`.
   - Security audit, monthly (10th): `content/security/audit-routine-prompt.md`; read-only, proposed SQL goes in a new migration file and is never run by the routine.
   - Marketplace report, weekly (Mon): `content/marketplace/routine-prompt.md`; read-only counts only, reports in `content/marketplace/reports/`.
-  - Daily minor fix (16:00 KST): `content/todo/routine-prompt.md`; one `planned` row from `content/todo/todo.md` per run, PR on a `todo/` branch, stops at 3 open `todo/` PRs. It adds up to 2 `suggested` rows; only the owner promotes them to `planned`. Skips rows that touch the "Ask before changing" areas.
+  - Daily minor fix (16:00 KST): `content/todo/routine-prompt.md`; one `planned` row per run from the `admin_todos` table (edited on `/admin`, the 할 일 list; statuses `todo`/`planned`/`suggested`/`done`/`skipped`), read and updated with the Supabase connector. PR on a `todo/` branch, stops at 3 open `todo/` PRs. It adds up to 2 `suggested` rows; only the owner promotes them to `planned`. Skips rows that touch the "Ask before changing" areas. Its columns come from `supabase/migrations/20261220_admin_todos_routine.sql`.
 - `ANALYZE=true npm run build` opens the bundle analyzer.
 - `node scripts/generate-sitemap.js` rebuilds `public/sitemap.xml`. It reads the Supabase URL and anon key from the environment or `.env.local`, and exits non-zero (without writing) if the teacher fetch fails.
 

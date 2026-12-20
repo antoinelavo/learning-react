@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { authFetch } from '@/lib/authFetch';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge, Button, Chip, Input, Notice, Select, cardClasses } from '@/components/ui';
 import {
@@ -149,12 +148,6 @@ export default function SpecsList({ records }) {
     });
     if (!has) {
       track('spec_interest_click', { record_id: recordId });
-      // Nudges the teacher by email; a failure must never affect the click.
-      authFetch('/api/specs/notify-interest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recordId }),
-      }).catch(() => {});
     }
   }
 

@@ -3,7 +3,7 @@
 Replaces the first version of `/specs` (teacher cards with name, photo and profile link) before it launches. PR #127 is reworked, not merged as is.
 
 ## Goal
-Phase 0 demand test for a future paid "detailed admissions story" marketplace. `/specs` shows anonymous admission records (university, major, year, result, IB/SAT scores) mined from teacher profiles, centered on the university and score, like Clastify's applicant list. Logged-in users can say they want more details; that interest is recorded and the teacher is nudged to complete their profile.
+Phase 0 demand test for a future paid "detailed admissions story" marketplace. `/specs` shows anonymous admission records (university, major, year, result, IB/SAT scores) mined from teacher profiles, centered on the university and score, like Clastify's applicant list. Logged-in users can say they want more details; that interest is recorded (no teacher email for now).
 
 ## Included
 - **Mining (owner-reviewed, not automatic):**
@@ -23,7 +23,7 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. `
 - **One button** per card, "자세한 합격 스토리 알림 받기", no price:
   - Logged out: go to login, then return to `/specs`.
   - Logged in: insert a row in `spec_record_interest` (user + record), then show "신청 완료" and a line "자세한 이야기가 준비되면 이메일로 알려드릴게요"; can be undone. Anon browser client plus RLS (users insert, select and delete only their own rows; admins read all).
-  - **Teacher nudge:** after a new interest row, a server route emails the teacher (to `users.email` via `teachers.user_id`) that students are interested in their admission record and asks them to complete their profile (link to their dashboard). It never reveals who clicked. At most one such email per teacher per 7 days; it must never block or fail the click.
+  - No email is sent to teachers for now; this is a plain interest check. A teacher nudge can be added later.
 - **New table `spec_record_interest`:** `user_id uuid` (references `auth.users`), `record_id uuid` (references `spec_records`), `created_at`; primary key (`user_id`, `record_id`).
 - **Opt-out:** `update spec_records set is_hidden = true where teacher_id = <id>` (run by the owner on request); the public view then drops those records. `data/specs-excluded.js` is removed because the page no longer sees teacher ids.
 - **GA events:** `spec_interest_click` (record id only), `spec_filter_used` (filter name).
@@ -33,7 +33,7 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. `
 
 ## Not included
 - Payments, prices, checkout, payouts, seller upload, or a marketplace.
-- A teacher-facing form to enter or edit records (the nudge sends them to the existing profile editor). A later spec can add it.
+- A teacher-facing form to enter or edit records. A later spec can add it.
 - Teacher verification or document upload.
 - Opening a chat with the teacher, or any way for a user to contact a teacher or learn who they are.
 - Email to the interested student, and any announcement of the terms change.
@@ -58,7 +58,6 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. `
 - [x] No teacher name, photo, link, id or school-as-identity appears anywhere on the page, in its props, JSON-LD or GA events (checked by searching the rendered HTML).
 - [x] The filters work: text search, university group, SAT range, IB range, year, result, curriculum, IB subject; empty values never match a range.
 - [ ] The single button works logged out (login, return) and logged in (record, confirmation, undo); no price is shown.
-- [ ] After a new interest row the teacher nudge email route runs at most once per teacher per 7 days, never names the student, and never blocks the click.
 - [x] The page states that records are organized from teacher-published profile information.
 - [x] `app/terms/page.js` has the reworded clause 4, clauses 1 and 5, and the dated 부칙 line.
 - [x] `npm run build` passes.

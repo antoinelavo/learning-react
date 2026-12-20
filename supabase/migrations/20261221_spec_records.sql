@@ -23,7 +23,6 @@ create table if not exists public.spec_records (
   sat_rv integer check (sat_rv between 200 and 800),
   detail text,
   is_hidden boolean not null default false,
-  nudged_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -33,8 +32,8 @@ create index if not exists spec_records_teacher_idx on public.spec_records (teac
 alter table public.spec_records enable row level security;
 revoke all on public.spec_records from anon, authenticated;
 
--- Public read goes through this view. It never exposes teacher_id, is_hidden
--- or nudged_at, and only lists records of approved, non-test teachers.
+-- Public read goes through this view. It never exposes teacher_id or is_hidden,
+-- and only lists records of approved, non-test teachers.
 create or replace view public.spec_records_public as
   select r.id, r.university, r.major, r.admission_year, r.result, r.curriculum,
          r.ib_total, r.ib_subjects, r.sat_total, r.sat_math, r.sat_rv, r.detail
@@ -74,27 +73,3 @@ create policy "spec_record_interest_select_admin" on public.spec_record_interest
 revoke all on public.spec_record_interest from anon;
 grant select, insert, delete on public.spec_record_interest to authenticated;
 
--- Atomically claims a teacher's weekly nudge slot (the throttle lives on the
--- teacher's first record). Returns true if the caller may send the email.
-create or replace function public.claim_spec_nudge(p_teacher_id integer)
-returns boolean
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_id uuid;
-begin
-  select id into v_id from public.spec_records
-    where teacher_id = p_teacher_id order by id limit 1;
-  if v_id is null then
-    return false;
-  end if;
-  update public.spec_records set nudged_at = now()
-    where id = v_id and (nudged_at is null or nudged_at < now() - interval '7 days');
-  return found;
-end;
-$$;
-
-revoke all on function public.claim_spec_nudge(integer) from public, anon, authenticated;
-grant execute on function public.claim_spec_nudge(integer) to service_role;

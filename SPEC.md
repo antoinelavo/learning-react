@@ -52,13 +52,13 @@ Phase 0 demand test for a future paid "detailed admissions story" marketplace. `
 - **Success bar (4 weeks after launch):** at least 50 rows in `spec_record_interest` from at least 25 distinct users (`select count(*), count(distinct user_id) from spec_record_interest`). If not met, keep the page for SEO only and do not build the paid marketplace.
 
 ## Done when
-- [ ] `supabase/migrations/` has the new migration with `spec_records`, `spec_record_interest`, the `spec_records_public` view and the RLS policies, and the old `20261221_spec_story_interest.sql` is gone (not run by the build).
+- [x] `supabase/migrations/` has the new migration with `spec_records`, `spec_record_interest`, the `spec_records_public` view and the RLS policies, and the old `20261221_spec_story_interest.sql` is gone (not run by the build).
 - [ ] A review sheet of mined records exists, each row with its source bio line, and the owner has approved rows before any load SQL is produced.
-- [ ] `/specs` shows one card per record with the university and scores as the most prominent text, result and chips, and an expandable detail excerpt.
-- [ ] No teacher name, photo, link, id or school-as-identity appears anywhere on the page, in its props, JSON-LD or GA events (checked by searching the rendered HTML).
-- [ ] The filters work: text search, university group, SAT range, IB range, year, result, curriculum, IB subject; empty values never match a range.
+- [x] `/specs` shows one card per record with the university and scores as the most prominent text, result and chips, and an expandable detail excerpt.
+- [x] No teacher name, photo, link, id or school-as-identity appears anywhere on the page, in its props, JSON-LD or GA events (checked by searching the rendered HTML).
+- [x] The filters work: text search, university group, SAT range, IB range, year, result, curriculum, IB subject; empty values never match a range.
 - [ ] The single button works logged out (login, return) and logged in (record, confirmation, undo); no price is shown.
 - [ ] After a new interest row the teacher nudge email route runs at most once per teacher per 7 days, never names the student, and never blocks the click.
-- [ ] The page states that records are organized from teacher-published profile information.
-- [ ] `app/terms/page.js` has the reworded clause 4, clauses 1 and 5, and the dated 부칙 line.
-- [ ] `npm run build` passes.
+- [x] The page states that records are organized from teacher-published profile information.
+- [x] `app/terms/page.js` has the reworded clause 4, clauses 1 and 5, and the dated 부칙 line.
+- [x] `npm run build` passes.

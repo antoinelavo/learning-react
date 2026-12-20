@@ -32,8 +32,8 @@ if (!url || !key) { console.error('Missing Supabase env'); process.exit(1); }
 const UNIS = [
   ['KAIST', /KAIST|카이스트|한국과학기술원/i],
   ['POSTECH', /POSTECH|포스텍|포항공대/i],
-  ['서울대학교', /서울대|SNU/],
-  ['연세대학교', /연세대?(?!.*과학기술)|Yonsei/i],
+  ['서울대학교', /서울대(?!병원)|\bSNU\b/],
+  ['연세대학교', /연세대|Yonsei/i],
   ['고려대학교', /고려대|Korea University/i],
   ['성균관대학교', /성균관/],
   ['한양대학교', /한양대/],
@@ -76,7 +76,7 @@ const UNIS = [
   ['케이스웨스턴리저브대학교', /Case Western|케이스\s*웨스턴/i],
   ['조지아공과대학교', /Georgia (Tech|Institute)|조지아\s*공대/i],
   ['시앙스포(파리정치대학)', /시앙스포|Sciences Po|파리 정치대학/i],
-  ['뮌헨공과대학교', /뮌헨공대|TUM\b/i],
+  ['뮌헨공과대학교', /뮌헨공대|\bTUM\b/],
   ['로잔연방공과대학교(EPFL)', /EPFL|로잔연방/i],
   ['시드니대학교', /시드니\s*대|University of Sydney/i],
   ['모나시대학교', /Monash/i],
@@ -118,7 +118,7 @@ function ibFrom(line) {
 }
 function satFrom(line) {
   const m = /\bSAT\b[^\d\n]{0,15}(1[2-6]\d{2})(?!\d)/i.exec(line);
-  return m ? +m[1] : null;
+  return m && +m[1] <= 1600 ? +m[1] : null;
 }
 function yearFrom(line) {
   let m = /\b[MN](2\d)\b/.exec(line);
@@ -207,7 +207,7 @@ for (const t of data) {
         teacher_id: t.id, university: u.name, major: '', result: 'accepted',
         admission_year: '', curriculum: ib ? 'IB' : sat ? 'SAT' : '',
         ib_total: ib?.v ?? '', sat_total: sat ?? '', detail: d.text, source: 'bio-line',
-        flags: ['accepted-from-text', d.flag, ib?.predicted ? 'ib-predicted-only' : ''].filter(Boolean).join(' '),
+        flags: ['accepted-from-text', 'scores-from-same-teacher', d.flag, ib?.predicted ? 'ib-predicted-only' : ''].filter(Boolean).join(' '),
       });
     }
   }

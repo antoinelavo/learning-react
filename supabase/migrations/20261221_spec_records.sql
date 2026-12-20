@@ -73,3 +73,28 @@ create policy "spec_record_interest_select_admin" on public.spec_record_interest
 
 revoke all on public.spec_record_interest from anon;
 grant select, insert, delete on public.spec_record_interest to authenticated;
+
+-- Atomically claims a teacher's weekly nudge slot (the throttle lives on the
+-- teacher's first record). Returns true if the caller may send the email.
+create or replace function public.claim_spec_nudge(p_teacher_id integer)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_id uuid;
+begin
+  select id into v_id from public.spec_records
+    where teacher_id = p_teacher_id order by id limit 1;
+  if v_id is null then
+    return false;
+  end if;
+  update public.spec_records set nudged_at = now()
+    where id = v_id and (nudged_at is null or nudged_at < now() - interval '7 days');
+  return found;
+end;
+$$;
+
+revoke all on function public.claim_spec_nudge(integer) from public, anon, authenticated;
+grant execute on function public.claim_spec_nudge(integer) to service_role;

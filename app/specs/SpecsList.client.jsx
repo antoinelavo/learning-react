@@ -104,15 +104,14 @@ export default function SpecsList({ records }) {
       .eq('user_id', user.id)
       .then(({ data, error: err }) => {
         if (cancelled) return;
-        if (!err) {
-          setInterested(new Set((data || []).map(r => r.record_id)));
-          setInterestLoaded(true);
-        }
+        if (!err) setInterested(new Set((data || []).map(r => r.record_id)));
+        // On error the buttons stay usable; a duplicate insert is treated as success.
+        setInterestLoaded(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user?.id]);
 
   const visible = useMemo(() => filterRecords(records, filters), [records, filters]);
   const years = useMemo(() => yearOptions(records), [records]);

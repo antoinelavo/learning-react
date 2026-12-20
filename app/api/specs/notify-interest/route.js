@@ -9,8 +9,6 @@ import { getSupabaseAdmin, getUserFromRequest } from '@/lib/supabaseAdmin';
 import { getTeacherRecipient, sendTeacherEmail, SITE_URL } from '@/lib/email/teacherEmail';
 import { buildSpecNudgeEmailHtml, SPEC_NUDGE_SUBJECT } from '@/lib/email/specNudgeTemplate';
 
-const NUDGE_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
-
 export async function POST(request) {
   try {
     const user = await getUserFromRequest(request);
@@ -45,23 +43,32 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, error: 'record_not_found' });
     }
 
-    // Throttle: one nudge per teacher per 7 days, across all their records.
-    const { data: teacherRecords } = await db
-      .from('spec_records')
-      .select('id, nudged_at')
-      .eq('teacher_id', record.teacher_id);
-    const ids = (teacherRecords || []).map(r => r.id);
-    const recent = (teacherRecords || []).some(
-      r => r.nudged_at && Date.now() - new Date(r.nudged_at).getTime() < NUDGE_INTERVAL_MS
-    );
-    if (recent) {
-      return NextResponse.json({ ok: true, sent: false, reason: 'throttled' });
-    }
-
-    const recipient = await getTeacherRecipient(record.teacher_id, 'id, name, user_id');
+    const recipient = await getTeacherRecipient(record.teacher_id, 'id, name, user_id, status, is_test');
     if (recipient.error) {
       return NextResponse.json({ ok: false, error: recipient.error });
     }
+    if (recipient.teacher.status !== 'approved' || recipient.teacher.is_test) {
+      return NextResponse.json({ ok: false, error: 'teacher_not_public' });
+    }
+
+    // Throttle: claim the teacher's 7-day slot atomically before sending, so
+    // concurrent clicks cannot all send. The claim is undone if the send fails.
+    const { data: claimed, error: claimError } = await db.rpc('claim_spec_nudge', {
+      p_teacher_id: record.teacher_id,
+    });
+    if (claimError) {
+      console.error('specs notify-interest: claim failed', claimError);
+      return NextResponse.json({ ok: false, error: 'claim_failed' });
+    }
+    if (!claimed) {
+      return NextResponse.json({ ok: true, sent: false, reason: 'throttled' });
+    }
+
+    const { data: teacherRecords } = await db
+      .from('spec_records')
+      .select('id')
+      .eq('teacher_id', record.teacher_id);
+    const ids = (teacherRecords || []).map(r => r.id);
 
     const { data: interestRows } = await db
       .from('spec_record_interest')
@@ -80,8 +87,8 @@ export async function POST(request) {
       }),
     });
 
-    if (result.ok) {
-      await db.from('spec_records').update({ nudged_at: new Date().toISOString() }).eq('id', record.id);
+    if (!result.ok) {
+      await db.from('spec_records').update({ nudged_at: null }).eq('teacher_id', record.teacher_id);
     }
     return NextResponse.json({ ...result, sent: result.ok });
   } catch (err) {

@@ -20,7 +20,7 @@ Statuses:
 | 디지털 SAT 구조 | SAT | done | digital-sat-structure |
 | SAT 독학 | SAT | planned | |
 | AP 시험 과목 추천 | SAT | planned | |
-| 12년 특례 조건 | 특례입학 | planned | |
+| 12년 특례 조건 | 특례입학 | done | 12-year-admission-program |
 | 재외국민 특례 대학별 전형 | 특례입학 | planned | |
 | IB Math AA HL 공부법 | IB | suggested | |
 | IB Math AI HL 난이도 | IB | suggested | |
@@ -49,6 +49,9 @@ Statuses:
 | SAT 적응형 모듈 2 난이도 | SAT | suggested | |
 | SAT 내장 계산기 Desmos 사용법 | SAT | suggested | |
 | Bluebook 모의고사 활용법 | SAT | suggested | |
+| 12년 특례 학기 계산 | 특례입학 | suggested | |
+| 12년 특례 3년 특례 차이 | 특례입학 | suggested | |
+| 재외국민 특례 자기소개서 | 특례입학 | suggested | |
 | 3년 특례 | 특례입학 | done | 3-year-admission-program |
 | 3년 특례 부모 조건 | 특례입학 | done | 3-year-admission-program-parents |
 | 재외국민특별전형 | 특례입학 | done | overseas-citizen |

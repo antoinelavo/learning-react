@@ -171,6 +171,30 @@ export const IB_SUBJECTS = [
     },
   },
   {
+    key: 'history',
+    name: 'History (역사)',
+    group: 3,
+    edition: '2027년 시험까지',
+    lastVerified: '2026-12-22',
+    sources: [
+      { label: 'History SL subject brief', url: `${IB}/history-sl-2020-eng.pdf` },
+      { label: 'History HL subject brief', url: `${IB}/history-hl-2020-eng.pdf` },
+    ],
+    levels: {
+      SL: [
+        { key: 'p1', label: 'Paper 1', weight: 30 },
+        { key: 'p2', label: 'Paper 2', weight: 45 },
+        { key: 'ia', label: 'Historical investigation (IA)', weight: 25 },
+      ],
+      HL: [
+        { key: 'p1', label: 'Paper 1', weight: 20 },
+        { key: 'p2', label: 'Paper 2', weight: 25 },
+        { key: 'p3', label: 'Paper 3', weight: 35 },
+        { key: 'ia', label: 'Historical investigation (IA)', weight: 20 },
+      ],
+    },
+  },
+  {
     key: 'history-2028',
     name: 'History (역사)',
     group: 3,

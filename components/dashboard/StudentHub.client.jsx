@@ -159,11 +159,6 @@ export default function StudentHub({ user, onLogout, onDelete }) {
       </Card>
 
       <Card padding="sm">
-        <SectionTitle>커뮤니티</SectionTitle>
-        <Button href="/community/me" variant="secondary" size="sm">내 활동 보기</Button>
-      </Card>
-
-      <Card padding="sm">
         <SectionTitle>계정 설정</SectionTitle>
         {user?.email && <p className="text-sm font-medium m-0 mb-1">계정 아이디: {user.email}</p>}
         <div className="mt-3">

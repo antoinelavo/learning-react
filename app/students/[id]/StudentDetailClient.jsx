@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import BackButton from '@/components/community/BackButton.client';
 import { revealStudentJob, getRevealedStudentJobIds, revealsRemaining, getStudentJobContact } from '@/lib/reveal';
 import { STUDENT_JOB_PUBLIC_COLUMNS } from '@/lib/requestColumns';
 import { Button, cardClasses, Notice, Badge } from '@/components/ui';
@@ -174,9 +175,7 @@ export default function StudentDetailClient({ studentId }) {
   return (
     <main className="max-w-3xl mx-auto px-4 py-8 mb-[15dvh]">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Link href="/students" className="text-xs text-blue-600 hover:underline">
-          ← 학생 게시판으로 돌아가기
-        </Link>
+        <BackButton href="/students" label="학생 게시판으로 돌아가기" className="" />
         {teacherProfile && teacherProfile.tier !== 'premium' && (
           <Badge color="blue">
             이번 달 연락처 열람 {revealsRemaining(teacherProfile)}/2회 남음

@@ -5,10 +5,9 @@
 // GET  ?teacherId=  -> { methods, buyerPhone }
 // POST { teacherId, product, method, subjects?, months? } -> order details
 import { randomUUID } from 'crypto';
-import { NextResponse, after } from 'next/server';
+import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, getUserFromRequest } from '@/lib/supabaseAdmin';
 import { enabledMethods, fixedBuyerPhone, PG_METHODS } from '@/lib/paymentSettings';
-import { sendDepositRequestEmail } from '@/lib/email/depositRequestEmail';
 import {
   PLUS_PRICE,
   PREMIUM_MAX_MONTHS,
@@ -162,20 +161,6 @@ export async function POST(request) {
     if (error) {
       console.error('orders: insert failed', error);
       return fail('server_error', 500);
-    }
-    // Only for a new request (a repeated click returned above), and after the
-    // response so the buyer doesn't wait for the mail.
-    if (method === 'manual_bank') {
-      after(() =>
-        sendDepositRequestEmail({
-          buyerName: teacher.name,
-          product,
-          subjects,
-          months,
-          amount,
-          isTest: teacher.is_test,
-        })
-      );
     }
     return respond(orderId);
   } catch (err) {

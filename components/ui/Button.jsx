@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import cx from './cx';
+import Spinner from './Spinner';
 
 const VARIANTS = {
   primary: 'bg-blue-600 text-white border border-blue-600 hover:bg-blue-700 hover:border-blue-700',
@@ -29,7 +30,7 @@ export function buttonClasses({ variant = 'primary', size = 'md', fullWidth = fa
 
 // Renders a <Link> when `href` is given, otherwise a <button>. `type` is passed
 // through untouched, so a Button inside a <form> submits by default like a
-// native <button>.
+// native <button>. `loading` (buttons only) shows a spinner and disables it.
 export default function Button({
   variant = 'primary',
   size = 'md',
@@ -37,6 +38,8 @@ export default function Button({
   href,
   external = false,
   type,
+  loading = false,
+  disabled,
   className,
   children,
   ...props
@@ -59,7 +62,14 @@ export default function Button({
   }
 
   return (
-    <button type={type} className={classes} {...props}>
+    <button
+      type={type}
+      className={classes}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading && <Spinner />}
       {children}
     </button>
   );

@@ -620,7 +620,7 @@ export default function HagwonRequestsPageClient() {
                   </Button>
                   <Button
                     onClick={handleSaveStatus}
-                    disabled={saving}
+                    loading={saving}
                     className="flex-1"
                   >
                     {saving ? '저장 중...' : '저장하기'}

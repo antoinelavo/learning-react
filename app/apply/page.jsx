@@ -564,7 +564,7 @@ export default function ApplyPage() {
         {/* submit */}
         <Button
           type="submit"
-          disabled={isSubmitting}
+          loading={isSubmitting}
           fullWidth
         >
           {isSubmitting ? '제출 중...' : '제출하기'}

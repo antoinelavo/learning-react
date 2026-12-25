@@ -116,7 +116,7 @@ export default function SignupPage() {
 
         <Button
           type="submit"
-          disabled={loading}
+          loading={loading}
           fullWidth className="mt-6"
         >
           {loading ? '처리 중…' : '계정 인증 이메일 보내기'}

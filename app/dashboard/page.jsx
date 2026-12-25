@@ -611,7 +611,7 @@ export default function DashboardPage() {
                   <Input name="contact_information" type="text" defaultValue={teacher.contact_information} required className="mt-2" />
                 </div>
 
-                <Button type="submit" className="mx-auto" disabled={saving}>{saving ? '저장 중...' : '저장하기'}</Button>
+                <Button type="submit" className="mx-auto" loading={saving}>{saving ? '저장 중...' : '저장하기'}</Button>
               </Card>
                         <div className="mt-8 flex gap-4 w-full">
             <Button onClick={handleLogout} variant="secondary" className="w-1/2">로그아웃</Button>

@@ -25,6 +25,7 @@ const ERRORS = {
 export default function CheckoutButtons({ teacherId, product, subjects, months, disabled = false, pendingNote }) {
   const buyer = useBuyerContact();
   const [methods, setMethods] = useState(null); // null while loading
+  const [fixedPhone, setFixedPhone] = useState(null); // set: don't ask the buyer
   const [busy, setBusy] = useState(false);
   const [deposit, setDeposit] = useState(null); // { amount }
 
@@ -33,7 +34,11 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
     let cancelled = false;
     authFetch(`/api/orders?teacherId=${teacherId}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((data) => !cancelled && setMethods(data.methods))
+      .then((data) => {
+        if (cancelled) return;
+        setFixedPhone(data.buyerPhone);
+        setMethods(data.methods);
+      })
       .catch((err) => {
         console.error('payment methods not loaded:', err);
         if (!cancelled) setMethods([]);
@@ -49,8 +54,8 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
     if (busy) return;
     logPaymentEvent('pay_clicked', { product, method });
 
-    // Inicis needs the buyer's mobile number (and email).
-    const contact = method === 'manual_bank' ? null : buyer.validate();
+    // Inicis needs a mobile number and an email.
+    const contact = method === 'manual_bank' ? null : buyer.validate(fixedPhone);
     if (method !== 'manual_bank' && !contact) return;
 
     setBusy(true);
@@ -98,7 +103,12 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
   return (
     <div className="mt-6">
       {methods.some((m) => m !== 'manual_bank') && (
-        <BuyerContactFields contact={buyer} disabled={busy} className="mb-4 max-w-sm mx-auto" />
+        <BuyerContactFields
+          contact={buyer}
+          hidePhone={Boolean(fixedPhone)}
+          disabled={busy}
+          className="mb-4 max-w-sm mx-auto"
+        />
       )}
 
       <div className="flex flex-col sm:flex-row justify-center gap-2">

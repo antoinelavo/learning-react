@@ -40,9 +40,11 @@ export function useBuyerContact() {
 
   // Call right before paying. Returns { phoneNumber, email } to send to
   // PortOne, or null (and shows the errors) when something is missing.
-  const validate = () => {
+  // With `fixedPhone` the buyer isn't asked for a number.
+  const validate = (fixedPhone) => {
     setTouched(true);
     if (needEmail && !isEmail(emailValue)) return null;
+    if (fixedPhone) return { phoneNumber: fixedPhone, email: emailValue };
     if (!phoneNumber) return null;
     savePhone(phoneNumber);
     setPhone(phoneNumber);
@@ -52,24 +54,27 @@ export function useBuyerContact() {
   return { phone, setPhone, email, setEmail, needEmail, phoneError, emailError, validate };
 }
 
-export default function BuyerContactFields({ contact, disabled = false, className = '' }) {
+export default function BuyerContactFields({ contact, hidePhone = false, disabled = false, className = '' }) {
   const id = useId();
+  if (hidePhone && !contact.needEmail) return null;
   return (
     <div className={`space-y-3 text-left ${className}`}>
-      <Input
-        id={`${id}-phone`}
-        label="휴대폰 번호"
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        placeholder="010-1234-5678"
-        maxLength={16}
-        value={contact.phone}
-        onChange={(e) => contact.setPhone(e.target.value)}
-        error={contact.phoneError}
-        hint="결제창(결제대행사)에 전달되는 정보입니다."
-        disabled={disabled}
-      />
+      {!hidePhone && (
+        <Input
+          id={`${id}-phone`}
+          label="휴대폰 번호"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="010-1234-5678"
+          maxLength={16}
+          value={contact.phone}
+          onChange={(e) => contact.setPhone(e.target.value)}
+          error={contact.phoneError}
+          hint="결제창(결제대행사)에 전달되는 정보입니다."
+          disabled={disabled}
+        />
+      )}
       {contact.needEmail && (
         <Input
           id={`${id}-email`}

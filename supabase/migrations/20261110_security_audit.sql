@@ -40,13 +40,14 @@ drop policy if exists "Enable insert for all users" on public.blog_posts;
 
 -- Defense in depth: anon/authenticated hold every table privilege (including
 -- TRUNCATE and DELETE) on these tables. RLS blocks them today; revoke anyway.
+-- payouts, purchases and resources are not listed: they don't exist in the live
+-- database, and revoke on a missing table aborts the whole script. The drop
+-- policy statements above only print a notice for them.
 revoke truncate, trigger, references, delete on
-  public.expedite_payments, public.payouts, public.purchases,
-  public.resources, public.blog_posts
+  public.expedite_payments, public.blog_posts
   from anon, authenticated;
 revoke insert, update on
-  public.expedite_payments, public.payouts, public.purchases,
-  public.resources, public.blog_posts
+  public.expedite_payments, public.blog_posts
   from anon;
 
 -- Functions: fixed search_path (advisor: function_search_path_mutable).

@@ -2,12 +2,12 @@
 // buying, what it costs and which payment methods are open; the browser only
 // says what it wants.
 //
-// GET  ?teacherId=  -> { methods }
+// GET  ?teacherId=  -> { methods, buyerPhone }
 // POST { teacherId, product, method, subjects?, months? } -> order details
 import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, getUserFromRequest } from '@/lib/supabaseAdmin';
-import { enabledMethods, PG_METHODS } from '@/lib/paymentSettings';
+import { enabledMethods, fixedBuyerPhone, PG_METHODS } from '@/lib/paymentSettings';
 import {
   PLUS_PRICE,
   PREMIUM_MAX_MONTHS,
@@ -67,7 +67,10 @@ export async function GET(request) {
     const teacherId = Number(new URL(request.url).searchParams.get('teacherId'));
     const own = await findOwnTeacher(request, teacherId);
     if (own.response) return own.response;
-    return NextResponse.json({ methods: enabledMethods({ isTestTeacher: own.teacher.is_test }) });
+    return NextResponse.json({
+      methods: enabledMethods({ isTestTeacher: own.teacher.is_test }),
+      buyerPhone: fixedBuyerPhone(),
+    });
   } catch (err) {
     console.error('orders GET:', err);
     return fail('server_error', 500);

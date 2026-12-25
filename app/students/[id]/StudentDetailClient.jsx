@@ -146,12 +146,9 @@ export default function StudentDetailClient({ studentId }) {
         <Notice color="red" className="mb-4">
           {error}
         </Notice>
-        <button
-          onClick={() => router.push('/students')}
-          className="text-sm text-blue-600 hover:underline"
-        >
+        <Button href="/students" variant="secondary" size="sm">
           학생 게시판으로 돌아가기
-        </button>
+        </Button>
       </main>
     );
   }
@@ -161,9 +158,9 @@ export default function StudentDetailClient({ studentId }) {
       <main className="max-w-3xl mx-auto px-4 py-10">
         <p className="text-center text-sm text-gray-600">해당 학생 요청을 찾을 수 없습니다.</p>
         <div className="mt-4 text-center">
-          <Link href="/students" className="text-sm text-blue-600 hover:underline">
+          <Button href="/students" variant="secondary" size="sm">
             학생 게시판으로 돌아가기
-          </Link>
+          </Button>
         </div>
       </main>
     );

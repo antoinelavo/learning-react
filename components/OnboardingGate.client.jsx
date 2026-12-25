@@ -118,7 +118,7 @@ function OnboardingModal({ user, needsRole, needsUsername, onDone }) {
 
         {error && <Notice color="red" compact>{error}</Notice>}
 
-        <Button type="submit" fullWidth disabled={!canSubmit || saving}>
+        <Button type="submit" fullWidth disabled={!canSubmit} loading={saving}>
           {saving ? '저장 중...' : '시작하기'}
         </Button>
       </form>

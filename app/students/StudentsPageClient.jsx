@@ -530,7 +530,7 @@ export default function StudentsPageClient() {
                                 e.stopPropagation();
                                 handleReveal(student.id);
                               }}
-                              disabled={revealingId === student.id}
+                              loading={revealingId === student.id}
                               fullWidth
                             >
                               {revealingId === student.id ? '확인 중...' : '연락처 확인하기'}
@@ -752,7 +752,7 @@ export default function StudentsPageClient() {
                   </Button>
                   <Button
                     onClick={handleSaveStatus}
-                    disabled={saving}
+                    loading={saving}
                     className="flex-1"
                   >
                     {saving ? '저장 중...' : '저장하기'}

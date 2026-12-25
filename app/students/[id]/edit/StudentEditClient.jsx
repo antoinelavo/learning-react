@@ -233,7 +233,7 @@ export default function StudentEditClient({ studentId }) {
             <div className="pt-1">
               <Button
                 type="submit"
-                disabled={verifying}
+                loading={verifying}
                
               >
                 {verifying ? '확인 중...' : '다음'}
@@ -390,7 +390,7 @@ export default function StudentEditClient({ studentId }) {
               </Button>
               <Button
                 type="submit"
-                disabled={saving}
+                loading={saving}
                
               >
                 {saving ? '저장 중...' : '변경 내용 저장'}

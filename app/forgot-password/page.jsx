@@ -64,7 +64,7 @@ export default function ForgotPasswordPage() {
 
         <Button
           type="submit"
-          disabled={loading}
+          loading={loading}
           fullWidth
         >
           {loading ? '전송 중...' : '재설정 링크 보내기'}

@@ -106,7 +106,7 @@ export default function VerifyPage() {
         </Notice>
 
         {error && <Notice color="red" compact>{error}</Notice>}
-        <Button type="submit" disabled={busy || !consent}>{busy ? '제출 중…' : '제출하기'}</Button>
+        <Button type="submit" disabled={!consent} loading={busy}>{busy ? '제출 중…' : '제출하기'}</Button>
       </form>
     </main>
   );

@@ -273,7 +273,7 @@ export default function StudentDetailClient({ studentId }) {
               </p>
               <Button
                 onClick={handleReveal}
-                disabled={revealing}
+                loading={revealing}
                 fullWidth
               >
                 {revealing ? '확인 중...' : '연락처 확인하기'}

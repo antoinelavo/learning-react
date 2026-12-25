@@ -26,7 +26,7 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
   const buyer = useBuyerContact();
   const [methods, setMethods] = useState(null); // null while loading
   const [fixedPhone, setFixedPhone] = useState(null); // set: don't ask the buyer
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null); // the method being started
   const [deposit, setDeposit] = useState(null); // { amount }
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
     const contact = method === 'manual_bank' ? null : buyer.validate(fixedPhone);
     if (method !== 'manual_bank' && !contact) return;
 
-    setBusy(true);
+    setBusy(method);
     try {
       const res = await authFetch('/api/orders', {
         method: 'POST',
@@ -69,13 +69,13 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
       if (!res.ok) {
         logPaymentEvent('checkout_failed', { product, method, reason: order.error || `http_${res.status}` });
         alert(ERRORS[order.error] || '결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.');
-        setBusy(false);
+        setBusy(null);
         return;
       }
 
       if (method === 'manual_bank') {
         setDeposit({ amount: order.amount });
-        setBusy(false);
+        setBusy(null);
         return;
       }
 
@@ -85,13 +85,13 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
       if (!result.ok) {
         logPaymentEvent('checkout_failed', { orderId: order.orderId, reason: result.reason });
         alert(`결제 실패: ${result.message}`);
-        setBusy(false);
+        setBusy(null);
       }
     } catch (error) {
       console.error('checkout failed:', error);
       logPaymentEvent('checkout_failed', { product, method, reason: String(error?.message || error) });
       alert('결제 처리 중 오류가 발생했습니다. 다시 시도해주세요.');
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -106,7 +106,7 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
         <BuyerContactFields
           contact={buyer}
           hidePhone={Boolean(fixedPhone)}
-          disabled={busy}
+          disabled={Boolean(busy)}
           className="mb-4 max-w-sm mx-auto"
         />
       )}
@@ -116,7 +116,8 @@ export default function CheckoutButtons({ teacherId, product, subjects, months, 
           <Button
             key={method}
             onClick={() => pay(method)}
-            disabled={disabled || busy || (method === 'manual_bank' && Boolean(deposit))}
+            disabled={disabled || Boolean(busy) || (method === 'manual_bank' && Boolean(deposit))}
+            loading={busy === method}
             size="lg"
             className="sm:flex-1"
           >

@@ -5,20 +5,17 @@
 // review policy disallows selling an indefinite/"lifetime" service), but
 // nothing in teachers.tier actually expires — a free renewal forever has
 // the same real-world effect as never expiring, so there's no separate
-// expiry/renewal mechanism to build. Same PortOne flow as
-// PremiumListingOffer.js (order-logged-before-checkout, lib/portoneClient.js),
-// just without the subject/duration selection that feature needs.
+// expiry/renewal mechanism to build. Checkout is components/CheckoutButtons.jsx,
+// shared with PremiumListingOffer.js.
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Info } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 import { revealsRemaining } from '@/lib/reveal';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
-import { Button, cardClasses } from '@/components/ui';
-import { payWithPortOne } from '@/lib/portoneClient';
-import BuyerContactFields, { useBuyerContact } from '@/components/BuyerContactFields';
+import { cardClasses } from '@/components/ui';
+import CheckoutButtons from '@/components/CheckoutButtons';
+import { PLUS_PRICE } from '@/lib/prices';
 
-const PLUS_TIER_AMOUNT = 9000;
 const FREE_TIER_LIMIT = 2;
 const PLUS_TERM_MONTHS = 12;
 const RENEWAL_NOTE = `${PLUS_TERM_MONTHS}개월 동안 이용할 수 있으며, 이후에는 무료로 연장할 수 있습니다.`;
@@ -46,13 +43,6 @@ function InfoTooltip({ text }) {
       )}
     </span>
   );
-}
-
-// Generate a random order ID to hand to PortOne's payment window.
-function randomId() {
-  return [...crypto.getRandomValues(new Uint32Array(2))]
-    .map((word) => word.toString(16).padStart(8, '0'))
-    .join('');
 }
 
 // Fades a feature-list item up into place a beat after the card mounts,
@@ -110,11 +100,6 @@ function UsageBar({ used, limit }) {
 
 export default function TierUpgradeOffer({ teacher, onUpgraded }) {
   const router = useRouter();
-  const buyer = useBuyerContact();
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [showAccountNumber, setShowAccountNumber] = useState(false);
-  const [bankTransferRequested, setBankTransferRequested] = useState(false);
-
   // /api/portone/complete confirms payment server-side and redirects back to this page
   // (?tab=pricing&tier=success|failed), not a JS callback — surface the
   // result here, same as PremiumListingOffer's ?payment=success|failed.
@@ -127,10 +112,7 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
       alert('결제가 완료되었습니다! 플러스 회원으로 전환되었습니다.');
       onUpgraded?.();
     } else if (tier === 'failed') {
-      // TEMP DEBUG — surfaces which step the server-side route failed at.
-      // Remove once diagnosed.
-      const reason = params.get('reason') || 'unknown';
-      alert(`결제에 실패했습니다. 다시 시도해주세요.\n[debug] reason: ${reason}`);
+      alert('결제가 완료되지 않았습니다. 금액이 빠져나갔다면 문의해주세요.');
     }
 
     // Strip tier/reason but keep ?tab=pricing so a refresh stays on this tab.
@@ -140,117 +122,6 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
     router.replace(url.pathname + url.search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleUpgrade = async () => {
-    if (!teacher?.id) {
-      alert('로그인이 필요합니다.');
-      router.push('/login');
-      return;
-    }
-
-    if (paymentProcessing) return;
-
-    // Inicis needs the buyer's mobile number (and email); check before
-    // creating the pending payment row.
-    const contact = buyer.validate();
-    if (!contact) return;
-
-    setPaymentProcessing(true);
-
-    try {
-      const orderId = randomId();
-
-      const { error: logError } = await supabase.from('payments').insert([
-        {
-          teacher_id: teacher.id,
-          amount: PLUS_TIER_AMOUNT,
-          currency: 'KRW',
-          provider: 'portone',
-          order_id: orderId,
-          status: 'pending',
-        },
-      ]);
-
-      if (logError) {
-        // Without this row the return route can't look up who paid — don't
-        // send the buyer into the payment window for nothing.
-        console.error('TierUpgradeOffer: payments insert failed', logError);
-        alert('결제 준비 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
-        setPaymentProcessing(false);
-        return;
-      }
-
-      // Opens PortOne's payment window. When the buyer pays, the browser
-      // goes to /api/portone/complete, which confirms the payment on the
-      // server, activates the tier, and lands back on this tab. The call
-      // only returns here if the window failed or the buyer didn't pay.
-      const result = await payWithPortOne({
-        orderId,
-        orderName: 'IB Master 플러스 회원 전환',
-        amount: PLUS_TIER_AMOUNT,
-        customerName: teacher.name,
-        customerPhone: contact.phoneNumber,
-        customerEmail: contact.email,
-      });
-      if (!result.ok) {
-        alert(`결제 실패: ${result.message}`);
-        setPaymentProcessing(false);
-      }
-    } catch (error) {
-      console.error('TierUpgradeOffer: unhandled error', error);
-      alert(`결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.${error?.message ? ` (${String(error.message).slice(0, 200)})` : ''}`);
-      setPaymentProcessing(false);
-    }
-  };
-
-  // Same manual, admin-confirmed flow as PremiumListingOffer's bank
-  // transfer option — logs a pending payment row and reveals the account
-  // number; an admin flips the teacher's tier by hand once the transfer
-  // clears (via /admin/tiers), same as that feature's payment_request flow.
-  const handleBankTransfer = async () => {
-    if (!teacher?.id) {
-      alert('로그인이 필요합니다.');
-      router.push('/login');
-      return;
-    }
-
-    if (bankTransferRequested) return;
-
-    setShowAccountNumber(true);
-    setBankTransferRequested(true);
-
-    // One pending request per teacher — a reload + second click just
-    // re-shows the account info instead of logging a duplicate row for
-    // /admin/plus-payments.
-    const { data: existing, error: lookupError } = await supabase
-      .from('payments')
-      .select('id')
-      .eq('teacher_id', teacher.id)
-      .eq('provider', 'bank_transfer')
-      .eq('status', 'pending')
-      .limit(1);
-
-    if (lookupError) {
-      alert('요청 기록 중 오류가 발생했습니다.');
-      return;
-    }
-
-    if (existing && existing.length > 0) return;
-
-    const { error } = await supabase.from('payments').insert([
-      {
-        teacher_id: teacher.id,
-        amount: PLUS_TIER_AMOUNT,
-        currency: 'KRW',
-        provider: 'bank_transfer',
-        status: 'pending',
-      },
-    ]);
-
-    if (error) {
-      alert('요청 기록 중 오류가 발생했습니다.');
-    }
-  };
 
   if (teacher?.tier === 'premium') {
     return (
@@ -311,45 +182,18 @@ export default function TierUpgradeOffer({ teacher, onUpgraded }) {
       </div>
 
       <div className="flex items-baseline gap-2 mb-6">
-        <span className="text-4xl font-bold text-gray-900">₩9,000</span>
+        <span className="text-4xl font-bold text-gray-900">₩{PLUS_PRICE.toLocaleString()}</span>
         <span className="inline-flex items-center gap-1 text-sm text-gray-500">
           1회 결제
           <InfoTooltip text={RENEWAL_NOTE} />
         </span>
       </div>
 
-      <BuyerContactFields contact={buyer} disabled={paymentProcessing} className="mb-4" />
-
-      <div className="flex flex-col sm:flex-row gap-2">
-        <Button
-          onClick={handleUpgrade}
-          disabled={paymentProcessing}
-          size="lg" className="flex-1"
-        >
-          {paymentProcessing
-            ? '결제 진행 중...'
-            : '결제하기 (카드 - 현재 테스트 중입니다. 실결제로 이어지지 않습니다)'}
-        </Button>
-
-        <Button
-          onClick={handleBankTransfer}
-          disabled={bankTransferRequested}
-          size="lg" className="flex-1"
-        >
-          {showAccountNumber ? '입금 후 1일 내 플러스 회원으로 전환됩니다.' : '결제하기 (계좌이체)'}
-        </Button>
-      </div>
-
-      {showAccountNumber && (
-        <div className="mt-4 p-4 bg-gray-50 rounded-lg border text-center">
-          <div className="text-sm text-gray-600 mb-1">입금 계좌</div>
-          <div className="text-lg font-mono font-semibold text-gray-900">
-            {process.env.NEXT_PUBLIC_BANK_ACCOUNT || '계좌 정보를 불러올 수 없습니다'}
-          </div>
-          <div className="text-sm text-gray-500 mt-1">예금주: {process.env.NEXT_PUBLIC_BANK_HOLDER || ''}</div>
-          <div className="text-sm text-gray-500 mt-1">입금 금액: ₩{PLUS_TIER_AMOUNT.toLocaleString()}</div>
-        </div>
-      )}
+      <CheckoutButtons
+        teacherId={teacher?.id}
+        product="plus"
+        pendingNote="입금 확인 후 1일 내 플러스 회원으로 전환됩니다."
+      />
     </ScrollFadeIn>
   );
 }

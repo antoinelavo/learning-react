@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import TeacherCard from '@/components/TeacherCard';
 import ScrollFadeIn from '@/components/ScrollFadeIn';
-import { Select, Button, cardClasses, Notice } from '@/components/ui';
-import { payWithPortOne } from '@/lib/portoneClient';
-import BuyerContactFields, { useBuyerContact } from '@/components/BuyerContactFields';
+import { Select, cardClasses, Notice } from '@/components/ui';
+import CheckoutButtons from '@/components/CheckoutButtons';
+import { MAX_SINGLE_PAYMENT, PREMIUM_MAX_MONTHS, premiumPrice } from '@/lib/prices';
 
 const tiers = [
   {
@@ -51,11 +51,6 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-// The payment review policy caps how large a single card/bank
-// charge can be — above this, the buyer needs to split it into multiple
-// smaller purchases instead.
-const MAX_SINGLE_PAYMENT = 60000;
-
 // Fades a tier card up into place a beat after the card mounts, with a
 // per-item delay — same staggered technique used in TierUpgradeOffer.js's
 // feature list, applied here to the tier-pricing grid instead.
@@ -96,13 +91,6 @@ function CountUp({ target, duration = 1200 }) {
   }, [target, duration]);
 
   return <span>{count.toLocaleString()}</span>;
-}
-
-// Generate a random order ID to hand to PortOne's payment window.
-function randomId() {
-  return [...crypto.getRandomValues(new Uint32Array(2))]
-    .map((word) => word.toString(16).padStart(8, "0"))
-    .join("")
 }
 
 // Check premium spot availability
@@ -209,13 +197,8 @@ export default function PremiumListingOffer({teacher}) {
   const router = useRouter();
   const [teacherCounts, setTeacherCounts] = useState({});
   const [selectedSubjects, setSelectedSubjects] = useState([]);
-  const buyer = useBuyerContact();
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [subjectAvailability, setSubjectAvailability] = useState({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
-  const [showAccountNumber, setShowAccountNumber] = useState(false);
-  const [bankTransferRequested, setBankTransferRequested] = useState(false);
-
 
 
   const subjects = teacher?.subjects || [];
@@ -262,11 +245,19 @@ const checkAvailability = async (subjectsToCheck) => {
     if (payment === 'success') {
       alert('결제가 완료되었습니다! 프리미엄 기능이 활성화되었습니다.');
     } else if (payment === 'failed') {
-      alert('결제에 실패했습니다. 다시 시도해주세요.');
+      const reason = params.get('reason');
+      alert(
+        reason === 'spots_unavailable'
+          ? '프리미엄 자리가 마감되어 결제가 자동 취소되었습니다.'
+          : '결제가 완료되지 않았습니다. 금액이 빠져나갔다면 문의해주세요.'
+      );
     }
 
-    // Strip the query params so a refresh doesn't re-trigger the alert.
-    router.replace(window.location.pathname);
+    // Strip the result but keep ?tab=pricing so a refresh stays on this tab.
+    const url = new URL(window.location.href);
+    url.searchParams.delete('payment');
+    url.searchParams.delete('reason');
+    router.replace(url.pathname + url.search);
   }, []);
 
   const handleToggleSubject = (subject) => {
@@ -285,145 +276,7 @@ const checkAvailability = async (subjectsToCheck) => {
 
   const [duration, setDuration] = useState(1); // in months
 
-  const calculateTotal = () => {
-    const count = selectedSubjects.length;
-    if (count === 0) return 0;
-
-    let base;
-    if (count === 1) base = 5000;
-    else if (count === 2) base = 10000;
-    else if (count === 3) base = 12000;
-    else base = count * 4000;
-
-    return base * duration;
-  };
-
-  const handlePayment = async () => {
-    // Validation
-    if (selectedSubjects.length === 0) {
-      alert('과목을 선택해주세요.');
-      return;
-    }
-
-    if (calculateTotal() > MAX_SINGLE_PAYMENT) {
-      alert(`1회 결제 금액은 ₩${MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 여러 번에 나누어 결제해주세요.`);
-      return;
-    }
-
-    if (!teacher?.id || !teacher?.name) {
-      alert('로그인이 필요합니다.');
-      router.push('/login');
-      return;
-    }
-
-    if (paymentProcessing) {
-      return;
-    }
-
-    // Inicis needs the buyer's mobile number (and email); check before
-    // creating the pending payment_request row.
-    const contact = buyer.validate();
-    if (!contact) return;
-
-    setPaymentProcessing(true);
-
-    try {
-      // Generate unique order ID
-      const orderId = randomId();
-      const totalAmount = calculateTotal();
-
-      const { error: logError } = await supabase.from('payment_request').insert([
-        {
-          teacher_id: teacher.id,
-          name: teacher.name,
-          subjects: selectedSubjects,
-          duration_months: duration,
-          amount: totalAmount,
-          requested_at: new Date().toISOString(),
-          order_id: orderId,
-        },
-      ]);
-
-      if (logError) {
-        // Without this row the return route can't look up who paid — don't
-        // send the buyer into the payment window for nothing.
-        alert('결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.');
-        setPaymentProcessing(false);
-        return;
-      }
-
-      // Opens PortOne's payment window. When the buyer pays, the browser
-      // goes to /api/portone/complete, which confirms the payment on the
-      // server, activates premium, and lands on
-      // /dashboard?payment=success|failed. The call only returns here if the
-      // window failed or the buyer didn't pay.
-      const result = await payWithPortOne({
-        orderId,
-        orderName: `프리미엄 프로필 ${selectedSubjects.join(', ')} (${duration}개월)`,
-        amount: totalAmount,
-        customerName: teacher.name,
-        customerPhone: contact.phoneNumber,
-        customerEmail: contact.email,
-      });
-      if (!result.ok) {
-        alert(`결제 실패: ${result.message}`);
-        setPaymentProcessing(false);
-      }
-    } catch (error) {
-      console.error('PremiumListingOffer: unhandled error', error);
-      alert(`결제 처리 중 오류가 발생했습니다. 다시 시도해주세요.${error?.message ? ` (${String(error.message).slice(0, 200)})` : ''}`);
-      setPaymentProcessing(false);
-    }
-  };
-
-  const handleBankTransfer = async () => {
-    // Validation
-    if (selectedSubjects.length === 0) {
-        alert('과목을 선택해주세요.');
-        return;
-    }
-
-    if (calculateTotal() > MAX_SINGLE_PAYMENT) {
-        alert(`1회 결제 금액은 ₩${MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 여러 번에 나누어 결제해주세요.`);
-        return;
-    }
-
-    if (!teacher?.id || !teacher?.name) {
-        alert('로그인이 필요합니다.');
-        router.push('/login');
-        return;
-    }
-
-    if (bankTransferRequested) {
-        return; // Already requested
-    }
-
-    try {
-        // Show account number permanently
-        setShowAccountNumber(true);
-        setBankTransferRequested(true);
-
-        const totalAmount = calculateTotal();
-
-        const { error: logError } = await supabase.from('payment_request').insert([
-            {
-                teacher_id: teacher.id,
-                name: teacher.name,
-                subjects: selectedSubjects,
-                duration_months: duration,
-                amount: totalAmount,
-                requested_at: new Date().toISOString(),
-            },
-        ]);
-
-        if (logError) {
-            alert('요청 기록 중 오류가 발생했습니다.');
-        }
-
-    } catch (error) {
-        alert('요청 처리 중 오류가 발생했습니다.');
-    }
-};
+  const calculateTotal = () => premiumPrice(selectedSubjects.length, duration);
 
   return (
     <ScrollFadeIn className={cardClasses({ className: 'p-6 sm:p-8' })}>
@@ -512,15 +365,14 @@ const checkAvailability = async (subjectsToCheck) => {
               <div key={subject} className="relative">
                 <button
                   onClick={() => handleToggleSubject(subject)}
-                  disabled={paymentProcessing || isFull}
+                  disabled={isFull}
                   className={classNames(
                     'px-4 py-3 rounded-xl border transition w-full text-left',
                     isSelected && !isFull
                       ? 'bg-blue-600 text-white border-blue-600'
                       : isFull
                       ? 'bg-gray-300 text-gray-400 border-gray-300 cursor-not-allowed'
-                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50',
-                    paymentProcessing ? 'opacity-50 cursor-not-allowed' : ''
+                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                   )}
                 >
                   <div className={classNames('font-medium', isSelected && !isFull ? 'text-white' : 'text-gray-800')}>
@@ -560,10 +412,9 @@ const checkAvailability = async (subjectsToCheck) => {
           <Select
             value={duration}
             onChange={(e) => setDuration(Number(e.target.value))}
-            disabled={paymentProcessing}
-            className="font-medium disabled:opacity-50 disabled:cursor-not-allowed w-auto"
+            className="font-medium w-auto"
           >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
+            {Array.from({ length: PREMIUM_MAX_MONTHS }, (_, i) => i + 1).map((month) => (
               <option key={month} value={month}>
                 {month}개월
               </option>
@@ -580,40 +431,14 @@ const checkAvailability = async (subjectsToCheck) => {
             1회 결제 금액은 ₩{MAX_SINGLE_PAYMENT.toLocaleString()}을 초과할 수 없습니다. 과목이나 기간을 나누어 여러 번 결제해주세요.
           </Notice>
         ) : (
-        <>
-        <BuyerContactFields contact={buyer} disabled={paymentProcessing} className="mt-6 max-w-sm mx-auto" />
-        <div className="mx-auto text-center flex flex-col sm:flex-row justify-center gap-2">
-          <Button
-            onClick={handlePayment}
-            disabled={paymentProcessing || selectedSubjects.length === 0}
-            size="lg" className="mt-6"
-          >
-            {paymentProcessing
-              ? '결제 진행 중...'
-              : '결제하기 (카드 - 현재 테스트 중입니다. 실결제로 이어지지 않습니다)'}
-          </Button>
-
-          <div className="text-center">
-            <Button
-              onClick={handleBankTransfer}
-              disabled={bankTransferRequested || selectedSubjects.length === 0}
-              size="lg" fullWidth className="mt-6"
-            >
-              {showAccountNumber ? '입금 후 1일 내 프리미엄 프로필이 적용됩니다.' : '결제하기 (계좌이체)'}
-            </Button>
-          </div>
-        </div>
-        </>
-        )}
-        {/* Account number text that appears/disappears */}
-        {showAccountNumber && (
-          <div className="mt-4 p-4 bg-gray-50 rounded-lg border text-center">
-            <div className="text-sm text-gray-600 mb-1">입금 계좌</div>
-            <div className="text-lg font-mono font-semibold text-gray-900">
-              {process.env.NEXT_PUBLIC_BANK_ACCOUNT || '계좌 정보를 불러올 수 없습니다'}
-            </div>
-            <div className="text-sm text-gray-500 mt-1">예금주: {process.env.NEXT_PUBLIC_BANK_HOLDER || ''}</div>
-          </div>
+          <CheckoutButtons
+            teacherId={teacher?.id}
+            product="premium"
+            subjects={selectedSubjects}
+            months={duration}
+            disabled={selectedSubjects.length === 0}
+            pendingNote="입금 확인 후 1일 내 프리미엄 프로필이 적용됩니다."
+          />
         )}
       </div>
     </ScrollFadeIn>

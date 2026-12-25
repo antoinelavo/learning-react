@@ -1,7 +1,7 @@
 // app/api/teachers/notify-plus/route.js
 //
 // Sends the "플러스 upgrade complete" email. Called by the admin pages
-// (/admin/plus-payments, /admin/tiers) right after a teacher is switched to
+// (/admin/sales, /admin/tiers) right after a teacher is switched to
 // 플러스. Never blocks the upgrade: failures return {ok:false} and the
 // admin page shows a notice.
 import { NextResponse } from 'next/server';

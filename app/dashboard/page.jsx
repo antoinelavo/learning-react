@@ -16,6 +16,7 @@ import StudentHub from '@/components/dashboard/StudentHub.client';
 // import SellerPanel from '@/components/marketplace/SellerPanel.client';
 import { revealsRemaining } from '@/lib/reveal';
 import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice } from '@/components/ui';
+import { logPaymentEvent } from '@/lib/paymentEvents';
 
 
 const DEFAULT_PICTURE = 'https://ibmaster.antoinelavo.com/teachers/default.jpg';
@@ -41,6 +42,12 @@ export default function DashboardPage() {
   const [scrollToUpgrade, setScrollToUpgrade] = useState(false);
   const tierUpgradeRef = useRef(null);
   const hasResetScrollRef = useRef(false);
+
+  // Step one of the payment funnel (/admin/sales): the pricing tab was opened.
+  const approved = teacher?.status === 'approved';
+  useEffect(() => {
+    if (activeTab === 'pricing' && approved) logPaymentEvent('pricing_viewed');
+  }, [activeTab, approved]);
 
   const formRef = useRef();
 

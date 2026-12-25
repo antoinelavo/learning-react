@@ -69,17 +69,17 @@ Take real money safely for 플러스 and premium (card and instant bank transfer
 ## Done when
 
 ### Money
-- [ ] An amount sent by the browser is ignored; each order's amount matches the price list.
-- [ ] A test-channel payment by a real teacher unlocks nothing.
-- [ ] If turning the product on fails, nothing is half-saved and a retry turns it on.
-- [ ] The same payment reported twice turns the product on once.
-- [ ] A refund returns the money and removes only that order's access.
+- [x] An amount sent by the browser is ignored; each order's amount matches the price list.
+- [x] A test-channel payment by a real teacher unlocks nothing.
+- [x] If turning the product on fails, nothing is half-saved and a retry turns it on.
+- [x] The same payment reported twice turns the product on once.
+- [x] A refund returns the money and removes only that order's access.
 
 ### Data
-- [ ] Each purchase step appears in the history, and history rows cannot be edited or deleted.
-- [ ] Copied old records match the old counts and sums.
+- [x] Each purchase step appears in the history, and history rows cannot be edited or deleted.
+- [x] Copied old records match the old counts and sums.
 
 ### Site
-- [ ] `/admin/sales` shows the numbers and orders, returns nothing to non-admins and fits 375px.
-- [ ] Marketplace buying is refused by default.
-- [ ] `npm run build` passes.
+- [x] `/admin/sales` shows the numbers and orders, returns nothing to non-admins and fits 375px.
+- [x] Marketplace buying is refused by default.
+- [x] `npm run build` passes.

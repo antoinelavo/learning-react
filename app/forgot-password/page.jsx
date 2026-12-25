@@ -38,9 +38,9 @@ export default function ForgotPasswordPage() {
           비밀번호 재설정 링크를 <strong>{email}</strong>로 보냈습니다.
           이메일을 확인하고 링크를 클릭해주세요.
         </p>
-        <a href="/login" className="text-blue-600 hover:underline text-sm">
+        <Button href="/login" variant="secondary" fullWidth className="max-w-sm">
           로그인 페이지로 돌아가기
-        </a>
+        </Button>
       </div>
     );
   }
@@ -75,9 +75,9 @@ export default function ForgotPasswordPage() {
         )}
       </form>
 
-      <a href="/login" className="text-blue-600 hover:underline text-sm">
+      <Button href="/login" variant="secondary" fullWidth className="max-w-sm">
         로그인 페이지로 돌아가기
-      </a>
+      </Button>
     </div>
   );
 }

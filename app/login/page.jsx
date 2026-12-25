@@ -24,47 +24,50 @@ export default function LoginPage() {
 
   // Listen for OAuth callbacks or session changes
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (session?.user) {
-          const userId = session.user.id;
-            
-        await supabase
-          .from('users')
-          .upsert({ id: userId }, { onConflict: ['id'] });
+    const redirectSignedInUser = async (userId) => {
+      await supabase
+        .from('users')
+        .upsert({ id: userId }, { onConflict: ['id'] });
 
-          // fetch role/status
-          const { data: userData, error } = await supabase
-            .from('users')
-            .select('role, status')
-            .eq('id', userId)
-            .maybeSingle();
+      // fetch role/status
+      const { data: userData, error } = await supabase
+        .from('users')
+        .select('role, status')
+        .eq('id', userId)
+        .maybeSingle();
 
-          if (error) {
-            setSubmitting(false);
-            alert('Error retrieving user data: ' + error.message);
-            return;
-          }
-          if (userData?.status === 'deleted') {
-            setSubmitting(false);
-            alert('삭제된 계정입니다. 이 계정으로 로그인하실 수 없습니다.');
-            await supabase.auth.signOut();
-            return;
-          }
-
-          const { role } = userData;
-
-          const returnPath = takeReturnPath();
-          if (returnPath) {
-            router.replace(returnPath);
-          } else if (role === 'teacher') {
-            router.replace('/apply');
-          } else {
-            router.replace('/find');
-          }
-        }
+      if (error) {
+        setSubmitting(false);
+        alert('Error retrieving user data: ' + error.message);
+        return;
       }
-    );
+      if (userData?.status === 'deleted') {
+        setSubmitting(false);
+        alert('삭제된 계정입니다. 이 계정으로 로그인하실 수 없습니다.');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      const { role } = userData;
+
+      const returnPath = takeReturnPath();
+      if (returnPath) {
+        router.replace(returnPath);
+      } else if (role === 'teacher') {
+        router.replace('/apply');
+      } else {
+        router.replace('/find');
+      }
+    };
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      // supabase-js can run this callback while holding its auth lock, so a
+      // Supabase call awaited here never returns and every later request hangs.
+      // setTimeout runs the queries after the callback has returned.
+      if (session?.user) {
+        setTimeout(() => redirectSignedInUser(session.user.id), 0);
+      }
+    });
     return () => {
       listener.subscription.unsubscribe();
     };

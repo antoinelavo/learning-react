@@ -9,7 +9,6 @@ IBMaster (ibmaster.net): a Korean site for finding IB/SAT tutors and hagwons, wi
 - Next.js 15, React 19, plain JavaScript (no TypeScript). Tailwind CSS 3.
 - Both routers are in use. Most pages and all real API routes are in `app/`. The blog post page (`pages/blog/[slug].js`) and teacher profile page (`pages/profile/[name].js`) are still in `pages/`.
 - `next.config.js` sets `pageExtensions: ['js', 'jsx']`, so only `.js`/`.jsx` files become routes (a `.ts` or `.mdx` page file is ignored). Every `.js` file under `pages/` is a route, so put shared components in `components/`.
-- Both `postcss.config.js` and `postcss.config.mjs` exist with identical content; edit both or remove one.
 - **Admin pages** (`app/admin/`) check `role === 'admin'` on the client only (via `useAuth`). Real protection comes from RLS (`is_admin()` policies) and from `getAdminFromRequest` in admin API routes, which the admin pages call through `authFetch` (`lib/authFetch.js`, sends the session as a Bearer token).
 - Supabase for auth and database. The shared client is in `lib/supabase.js`. File storage is Cloudflare R2 via `@aws-sdk/client-s3` (`app/api/upload-profile-picture`), not Supabase storage. Vercel rejects function request bodies over 4.5MB with a 413 before the route runs, so shrink images in the browser first with `lib/resizeImage.js` (as `/apply` and `/dashboard` do).
 - PortOne V2 (KG Inicis) for card and instant bank transfer payments (`lib/portone.js`, `lib/portoneClient.js`, `lib/portoneActivation.js`, routes in `app/api/portone/`). Toss and NicePay were removed.

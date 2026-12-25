@@ -1,6 +1,10 @@
 -- Security audit 2026-11-10. NOT run automatically: review, then run by hand
 -- in the Supabase SQL editor.
 --
+-- payouts, purchases and resources were removed from this script: they don't
+-- exist in the live database, and on Supabase even `drop policy if exists`
+-- fails on a missing table.
+--
 -- Background: these tables exist in the live database but in no migration on
 -- main (they come from the open PRs for the IB resources marketplace, PortOne
 -- payments and expedited approval). Their policies grant the `public` role
@@ -19,18 +23,6 @@ drop policy if exists "allow_update_all" on public.expedite_payments;
 create policy "expedite_payments_admin_select" on public.expedite_payments
   for select to authenticated using (is_admin());
 
--- payouts: anyone could insert and update payout rows.
-drop policy if exists "server_insert" on public.payouts;
-drop policy if exists "server_update" on public.payouts;
-
--- purchases: anyone could insert and update purchases (payment_key, status).
-drop policy if exists "server_insert" on public.purchases;
-drop policy if exists "server_update" on public.purchases;
-
--- resources: anyone could insert and update listings (price, file_key, status).
-drop policy if exists "server_insert" on public.resources;
-drop policy if exists "server_update" on public.resources;
-
 -- blog_posts: anyone could insert posts and update any column of any row.
 -- Nothing on main uses this table (the blog is MDX files). Drop the write
 -- policies; reads stay public.
@@ -41,12 +33,10 @@ drop policy if exists "Enable insert for all users" on public.blog_posts;
 -- Defense in depth: anon/authenticated hold every table privilege (including
 -- TRUNCATE and DELETE) on these tables. RLS blocks them today; revoke anyway.
 revoke truncate, trigger, references, delete on
-  public.expedite_payments, public.payouts, public.purchases,
-  public.resources, public.blog_posts
+  public.expedite_payments, public.blog_posts
   from anon, authenticated;
 revoke insert, update on
-  public.expedite_payments, public.payouts, public.purchases,
-  public.resources, public.blog_posts
+  public.expedite_payments, public.blog_posts
   from anon;
 
 -- Functions: fixed search_path (advisor: function_search_path_mutable).

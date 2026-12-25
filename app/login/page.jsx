@@ -5,13 +5,21 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { takeReturnPath } from '@/lib/postLoginRedirect';
-import { Input, Button, Spinner } from '@/components/ui';
+import { Input, Button, Notice, Spinner } from '@/components/ui';
+
+const LOGIN_ERROR_MESSAGES = {
+  invalid_credentials: '이메일 또는 비밀번호가 올바르지 않습니다.',
+  email_not_confirmed: '이메일 인증이 완료되지 않았습니다. 받은 편지함의 인증 메일을 확인해 주세요.',
+  over_request_rate_limit: '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+};
+const LOGIN_ERROR_FALLBACK = '로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState('');
   const [oauthProvider, setOauthProvider] = useState(null);
 
   // Coming back from the provider's page can restore this one from the
@@ -77,18 +85,19 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setLoginError('');
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     if (error) {
       setSubmitting(false);
-      alert('Login failed: ' + error.message);
+      setLoginError(LOGIN_ERROR_MESSAGES[error.code] || LOGIN_ERROR_FALLBACK);
       return;
     }
     if (!data.user) {
       setSubmitting(false);
-      alert('No user session found.');
+      setLoginError(LOGIN_ERROR_FALLBACK);
       return;
     }
     // onAuthStateChange will catch and redirect
@@ -163,6 +172,12 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+
+        {loginError && (
+          <Notice color="red" compact role="alert">
+            {loginError}
+          </Notice>
+        )}
 
         <Button
           type="submit"

@@ -1,55 +1,85 @@
-# Spec: One todo list for the admin and the daily routine
+# Spec: Live payments with sales and drop-off data
 
 ## Goal
-Merge the admin's personal todo list and the daily routine's `todo.md` into one list stored in Supabase. The owner edits it on `/admin`; the daily routine picks one queued item, fixes it, and opens a PR.
+Take real money safely for 플러스 and premium (card and instant bank transfer), and record every purchase and payment step so sales and drop-off can be analysed.
 
 ## Included
-- **Migration** `supabase/migrations/20261220_admin_todos_routine.sql` (run by hand in the Supabase dashboard, before merging the code). Extends `admin_todos`:
-  - `status text not null default 'todo'`, check in (`todo`, `planned`, `suggested`, `done`, `skipped`).
-  - `where_hint text` (page or file, max 300 chars), `added_by text not null default 'owner'` (check in `owner`, `claude`), `pr_url text`, `note text`, `priority_at timestamptz`.
-  - Backfill: `done = true` rows become `done`, the rest `todo`. The old `done` column stays but is no longer used (`status` is the source of truth); `done_at` is still set when a row becomes `done`.
-  - Idempotent (`if not exists`, drop-then-create for constraints). The existing admin-only RLS policy is unchanged.
-- **Admin list** (rewrite of `app/admin/components/TodoList.jsx`, same look as today):
-  - Add box: title plus optional "where". Adds to 내 할 일.
-  - Tabs with counts: 내 할 일 · Claude 대기 · 제안 · 완료.
-  - Row actions per tab:
-    - 내 할 일: checkbox (marks `done`), edit, delete, "Claude에게 맡기기" (→ `planned`).
-    - Claude 대기: "맨 위로" (sets `priority_at = now()`), "되돌리기" (→ `todo`), edit, delete.
-    - 제안: "승인" (→ `planned`), "삭제".
-    - 완료: shows done and skipped rows with a chip, the PR link, and the skip reason (`note`); "되돌리기" moves a row back to Claude 대기 when it has a PR link or was skipped, otherwise to 내 할 일; delete.
-  - Section title on `/admin` stays "할 일".
-- **Routine** (`content/todo/routine-prompt.md`, rewritten): reads and updates `admin_todos` through the Supabase connector instead of `content/todo/todo.md`.
-- Remove `content/todo/todo.md`. Update the routine line in `CLAUDE.md`.
+
+### Safe payments
+- The server creates every order and sets the price from one price list (`lib/prices.js`). The browser only says what is being bought.
+- Methods: card (`CARD`), instant transfer (`TRANSFER`), manual bank deposit. One setting, `PAYMENT_METHODS`, chooses which show (default `card,manual_bank`).
+- A database function marks an order paid and turns the product on in one step.
+- `PAYMENT_MODE` (`test` default, `live`). In `test`, card and transfer show only to test teachers. In `live`, a test-channel payment unlocks nothing for real teachers.
+- The real phone number field returns (`USE_PLACEHOLDER_PHONE = false`) and the "test" button wording is removed.
+
+### One record
+- `orders`: one row per purchase attempt, any product, any method.
+- `payment_events`: add-only history (pricing viewed, pay clicked, order created, window closed or failed with reason, paid, turned on, refunded).
+- Marketplace orders are copied into `orders` by a database trigger. Marketplace code keeps its own table.
+- Old records in `payments`, `payment_request` and `successful_payments` are copied into `orders`. The old tables stay as backup and are no longer written.
+
+### Admin page `/admin/sales`
+- Sales by month, product, method and subject, and repeat buyers.
+- Drop-off by step, with failure reasons.
+- Order list: confirm manual deposits (sends the existing upgrade email) and refund.
+- The refund button returns the money through PortOne, removes access, and shows whether the request fits the terms.
+- Replaces `/admin/payments` and `/admin/plus-payments`. Open deposit requests for both products show under 처리 필요 on `/admin`.
+
+### Other
+- Refunds made on PortOne's website are detected and remove access.
+- Marketplace buying is refused unless `MARKETPLACE_CHECKOUT=on` (default off).
+- Delete the unused NicePay code.
+- Update `CLAUDE.md`.
 
 ## Not included
-- Auto-merge, or Claude working on `todo`/`suggested` rows.
-- Drag-to-reorder, due dates, assignees, comments.
-- New API routes or env vars. The page keeps using the anon client and RLS.
-- Changing the schedule (daily 16:00 KST) or the scheduled task's prompt.
+- Virtual accounts.
+- Marketplace launch, including its failing purchase and email problems.
+- New receipt emails for card or transfer purchases (none are sent today).
+- Changes to prices or legal pages.
+- Tracking outside the payment steps.
 
 ## Rules
-- **Ask-before-changing:** this adds a migration. It is written but never run by Claude; the owner runs it by hand first. Deploying the new UI before the migration makes the list fail to load.
-- Routine, each run:
-  1. Stop if 3 or more open PRs start with `todo/`.
-  2. Pick the `planned` row with the latest `priority_at` (null last), then the oldest `created_at`. Skip it if an open PR already targets it.
-  3. If it touches an "Ask before changing" area from `CLAUDE.md` (payments, migrations/schema/RLS, blog posts, legal pages, footer business info), set `status = 'skipped'` and `note` to the reason, and take the next `planned` row.
-  4. Make the minimal change, run `npm run build` with placeholder env; if it can't pass, undo and mark the row `skipped` with the reason.
-  5. Open one PR on `todo/<slug>`, then set the row to `done`, `done_at = now()` and `pr_url` to the PR link.
-  6. Insert up to 2 `suggested` rows (`added_by = 'claude'`) from scanning the code, never duplicating any existing title of any status, and none if 5 or more `suggested` rows already exist.
-  7. With no `planned` rows, only insert suggestions. No PR is opened.
-- The routine only reads and writes the `admin_todos` table, with plain SELECT, INSERT and UPDATE statements. It never runs DDL, never deletes rows, and never touches another table.
-- Ordering inside tabs: 내 할 일 newest first; Claude 대기 in pick order; 제안 and 완료 newest first.
-- Site text in Korean, code and comments in English. Use `components/ui` (`Tabs`, `Input`, `Button`, `Badge`, `Notice`) and keep the existing animations, with reduced-motion respected.
-- Every load or save failure shows a message; a failed save leaves the row where it was.
-- Works at 375px with no horizontal scroll.
+
+### Prices and refunds
+- 플러스 ₩9,000. Premium per month: 1 subject ₩5,000, 2 ₩10,000, 3 ₩12,000, 4 or more ₩4,000 each. 1 to 12 months, at most ₩60,000 per payment, 5 spots per subject, only the teacher's own subjects. Same as today.
+- Terms check: 플러스 is within 7 days and fewer than 3 contacts viewed since payment. Premium is within 7 days. The admin can still refund outside this after a warning.
+- A full refund removes only what that order gave (플러스 stays if another paid order covers it). A partial refund is recorded and access stays.
+- If the premium spot is gone after payment, refund automatically (as today).
+
+### Data
+- No IP address, phone number or card details are stored.
+- Teachers can read their own orders. Only admins can read history and all orders.
+- Test accounts are left out of the numbers.
+- Unpaid orders count as drop-off after 1 day (card, transfer) or 7 days (manual deposit).
+- Months are counted in Korea time.
+
+### Site text and approvals
+- Button wording: 카드 결제, 실시간 계좌이체, 무통장 입금.
+- Marketplace refusal message: 자료 마켓 결제는 준비 중입니다.
+- This changes payment code and the database ("Ask before changing"). Approving this spec approves both.
+- Claude writes the two migration files and never runs them.
+
+## Go-live order (owner)
+1. Run migration 1 in Supabase (new tables, functions, copy of old records).
+2. Merge and deploy.
+3. Run migration 2 (copies anything recorded in between, stops browser writes to the old tables).
+4. In Vercel set the live `PORTONE_CHANNEL_KEY`, `PAYMENT_MODE=live` and `PAYMENT_METHODS`; register the live webhook (`/api/portone/webhook`) in PortOne; redeploy. Add `transfer` only after KG Inicis confirms it, then remove `manual_bank`.
+5. Make one real ₩9,000 purchase and refund it.
 
 ## Done when
-- [x] The migration file exists, is idempotent, adds all columns and constraints above, and backfills `status` from `done`.
-- [x] The four tabs show the right rows with counts, and every action above sends the right update (verified in a browser with mocked Supabase responses, checking the request payloads).
-- [x] The add box creates a `todo` row with the optional "where".
-- [x] "맨 위로" sets `priority_at`, and the Claude 대기 tab lists that row first.
-- [x] A failed save shows an error and leaves the row unchanged.
-- [x] `content/todo/routine-prompt.md` covers every routine rule above and no longer mentions `todo.md`; `content/todo/todo.md` is deleted.
-- [x] `CLAUDE.md` describes the database-backed list.
-- [x] No horizontal scroll at 375px (screenshot).
-- [x] `npm run build` passes.
+
+### Money
+- [ ] An amount sent by the browser is ignored; each order's amount matches the price list.
+- [ ] A test-channel payment by a real teacher unlocks nothing.
+- [ ] If turning the product on fails, nothing is half-saved and a retry turns it on.
+- [ ] The same payment reported twice turns the product on once.
+- [ ] A refund returns the money and removes only that order's access.
+
+### Data
+- [ ] Each purchase step appears in the history, and history rows cannot be edited or deleted.
+- [ ] Copied old records match the old counts and sums.
+
+### Site
+- [ ] `/admin/sales` shows the numbers and orders, returns nothing to non-admins and fits 375px.
+- [ ] Marketplace buying is refused by default.
+- [ ] `npm run build` passes.

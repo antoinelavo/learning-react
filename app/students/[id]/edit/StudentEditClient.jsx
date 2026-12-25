@@ -179,9 +179,9 @@ export default function StudentEditClient({ studentId }) {
           {error}
         </Notice>
         <div className="mt-4 text-center">
-          <Link href="/students" className="text-sm text-blue-600 hover:underline">
+          <Button href="/students" variant="secondary" size="sm">
             학생 게시판으로 돌아가기
-          </Link>
+          </Button>
         </div>
       </main>
     );

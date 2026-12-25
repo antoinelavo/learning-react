@@ -45,7 +45,7 @@ order by priority_at desc nulls last, created_at asc;
 
 - Take the first row. If there are no rows, go to step 7 (suggestions only).
 - Skip the row (leave it `planned`, move to the next one) if an open `todo/` PR already targets it: a PR whose body contains the row's `id`.
-- Skip the row (mark it `skipped`, see below) if it touches an "Ask before changing" area from `CLAUDE.md`: payments (`app/api/portone/`, `app/api/nicepay/`, `lib/portone*.js`, `lib/nicepay.js`, tier, premium and marketplace-order activation, prices), `supabase/migrations/`, schema or RLS policies, `content/blog/`, legal pages (terms, privacy, refund policy), or the footer's business info.
+- Skip the row (mark it `skipped`, see below) if it touches an "Ask before changing" area from `CLAUDE.md`: payments (`app/api/portone/`, `app/api/orders/`, `app/api/admin/sales/`, `lib/portone*.js`, `lib/paymentSettings.js`, `lib/refundRules.js`, order activation and refunds, prices), `supabase/migrations/`, schema or RLS policies, `content/blog/`, legal pages (terms, privacy, refund policy), or the footer's business info.
 - To mark a row `skipped`:
 
 ```sql

@@ -20,6 +20,14 @@ const nextConfig = {
     minimumCacheTTL: 2678400,
   },
   pageExtensions: ['js', 'jsx'],
+  // The two old payment pages were replaced by /admin/sales.
+  async redirects() {
+    return ['/admin/payments', '/admin/plus-payments'].map((source) => ({
+      source,
+      destination: '/admin/sales',
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {

@@ -9,7 +9,7 @@ import RequestStatsTable from './components/RequestStatsTable';
 import TodoList from './components/TodoList';
 import TeacherList from './components/TeacherList';
 import useDashboardStats from './components/useDashboardStats';
-import usePendingPlusCount from './components/usePendingPlusCount';
+import usePendingDepositCount from './components/usePendingDepositCount';
 
 function Section({ id, title, children }) {
   return (
@@ -33,7 +33,7 @@ export default function AdminPage() {
   }, [loading, role]);
 
   const stats = useDashboardStats(authorized);
-  const pendingPlus = usePendingPlusCount(authorized);
+  const pendingDeposits = usePendingDepositCount(authorized);
 
   if (loading) return <div className="text-center mt-20">Loading...</div>;
   if (!authorized) return null;
@@ -42,7 +42,7 @@ export default function AdminPage() {
     <div className="max-w-screen-lg mx-auto pt-6 px-4 mb-[20dvh] space-y-8">
       <h1 className="text-xl font-bold text-gray-900">개요</h1>
       <StatCards stats={stats} />
-      <NeedsActionPanel pendingTeachers={stats?.pendingTeachers ?? null} pendingPlus={pendingPlus} />
+      <NeedsActionPanel pendingTeachers={stats?.pendingTeachers ?? null} pendingDeposits={pendingDeposits} />
       <Section id="teacher-approvals" title="선생님 승인">
         <TeacherList />
       </Section>

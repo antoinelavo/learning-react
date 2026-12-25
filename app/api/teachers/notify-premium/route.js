@@ -1,10 +1,10 @@
 // app/api/teachers/notify-premium/route.js
 //
-// Sends the "premium profile active" email. Called by /admin/payments right
-// after a bank-transfer payment_request is confirmed. Subjects and dates come
-// from the teacher_premium row that confirmation created (matched by
-// payment_request_id), never from the request body. Never blocks the
-// upgrade: failures return {ok:false} and the admin page shows a notice.
+// Sends the "premium profile active" email. Called by /admin/sales right after
+// a deposit is confirmed. Subjects and dates come from the teacher_premium row
+// that confirmation created (matched by the order), never from the request
+// body. Never blocks the upgrade: failures return {ok:false} and the admin
+// page shows a notice.
 import { NextResponse } from 'next/server';
 import { getAdminFromRequest, getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { getTeacherRecipient, sendTeacherEmail, SITE_URL } from '@/lib/email/teacherEmail';
@@ -18,21 +18,21 @@ export async function POST(request) {
       return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
     }
 
-    const { paymentRequestId } = await request.json();
-    if (!paymentRequestId) {
-      return NextResponse.json({ ok: false, error: 'missing_payment_request_id' }, { status: 400 });
+    const { orderRef } = await request.json();
+    if (!orderRef) {
+      return NextResponse.json({ ok: false, error: 'missing_order' }, { status: 400 });
     }
 
     const { data: premium, error: premiumError } = await getSupabaseAdmin()
       .from('teacher_premium')
       .select('teacher_id, subject, start_date, end_date')
-      .eq('payment_request_id', paymentRequestId)
+      .eq('order_ref', orderRef)
       .order('start_date', { ascending: false })
       .limit(1)
       .maybeSingle();
 
     if (premiumError || !premium) {
-      console.error('notify-premium: premium row not found', paymentRequestId, premiumError);
+      console.error('notify-premium: premium row not found', orderRef, premiumError);
       return NextResponse.json({ ok: false, error: 'premium_not_found' });
     }
 

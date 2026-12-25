@@ -1,5 +1,5 @@
-// Sidebar structure for the admin area. `badge: 'pendingPlus'` marks the link
-// that shows the pending 플러스 bank-transfer count.
+// Sidebar structure for the admin area. `badge: 'pendingDeposits'` marks the
+// link that shows how many deposit requests are waiting.
 export const ADMIN_NAV_GROUPS = [
   {
     label: '개요',
@@ -18,8 +18,7 @@ export const ADMIN_NAV_GROUPS = [
   {
     label: '결제',
     items: [
-      { href: '/admin/payments', label: '결제 요청' },
-      { href: '/admin/plus-payments', label: '플러스 결제 요청', badge: 'pendingPlus' },
+      { href: '/admin/sales', label: '결제·매출', badge: 'pendingDeposits' },
       { href: '/admin/marketplace', label: '자료 마켓' },
     ],
   },

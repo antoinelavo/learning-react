@@ -52,7 +52,7 @@ Read every file in `app/api/` and `pages/api/`.
 - Each route must check who is calling, or be safe to call by anyone:
   - Admin routes: `getAdminFromRequest(request)`.
   - Cron: there are none today. A new one must check `Authorization: Bearer $CRON_SECRET`.
-  - Toss/NicePay: the amount is checked against the stored order and the payment is confirmed with the provider (or the webhook signature is verified) before activation. The `pending` → `paid` guard in `lib/premiumActivation.js` / `lib/tierActivation.js` stays.
+  - Payments: `app/api/orders` sets the amount on the server, and the payment is re-fetched from PortOne before activation. Only the `fulfil_order` / `record_refund` database functions (service role only) grant or remove 플러스 and premium, and `payment_events` stays add-only.
   - Email-sending routes (`notify-subscribers`, `chat/notify-message`): content comes from the database, not the request body, and the caller can't choose recipients.
   - Public read routes (e.g. `app/api/dashboard/*`) return only aggregate, non-personal data.
 - Flag any route that returns raw Supabase error messages containing data, or that logs personal data.
@@ -90,7 +90,7 @@ Fetch from `https://www.ibmaster.net` politely (one request at a time, short pau
 - `package-lock.json` via `npm audit fix` (section 4).
 - **SQL:** write a new migration file `supabase/migrations/YYYYMMDD_security_audit.sql` with the proposed policy, grant or function changes, each with a comment explaining what it fixes. Never run it. Before adding a policy that restricts access, find every `.from('<table>')` and `.rpc(...)` call for that table in the code and confirm the site still works; list that check in the report. If a fix would need code changes too, make both in the same PR.
 
-**Not allowed (report only):** Toss/NicePay routes' payment logic, `lib/toss.js`, prices, the activation guards, legal pages, the footer's business info, blog posts, visible site text, layout or styles. Never weaken an existing policy, grant or check.
+**Not allowed (report only):** payment logic (`app/api/portone/`, `app/api/orders/`, `lib/portone*.js`), prices, the activation guards, legal pages, the footer's business info, blog posts, visible site text, layout or styles. Never weaken an existing policy, grant or check.
 
 ## 7. Build
 

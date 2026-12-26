@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import BackButton from '@/components/community/BackButton.client';
 import { Input, Textarea, Button, choiceClasses, cardClasses, Notice } from '@/components/ui';
 import { STUDENT_JOB_PUBLIC_COLUMNS, hashPassword } from '@/lib/requestColumns';
 
@@ -189,11 +190,7 @@ export default function StudentEditClient({ studentId }) {
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-8 mb-[15dvh]">
-      <div className="mb-4">
-        <Link href={`/students/${studentId}`} className="text-xs text-blue-600 hover:underline">
-          ← 학생 요청 상세 페이지로 돌아가기
-        </Link>
-      </div>
+      <BackButton href={`/students/${studentId}`} label="학생 요청 상세 페이지로 돌아가기" />
 
       <section className={cardClasses({ className: 'p-4 sm:p-6' })}>
         <h1 className="text-lg sm:text-xl font-semibold mb-3">학생 요청 수정</h1>

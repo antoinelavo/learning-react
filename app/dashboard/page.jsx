@@ -557,8 +557,8 @@ export default function DashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block font-medium">학번 (선택)</label>
-                  <Input name="student_id_number" type="text" defaultValue={teacher.student_id_number} className="mt-2" />
+                  <label className="block font-medium">학번 (입학년도) *</label>
+                  <Input name="student_id_number" type="text" defaultValue={teacher.student_id_number} placeholder="예: 21, 23" required className="mt-2" />
                 </div>
 
                 <div>

@@ -246,7 +246,8 @@ export default function ApplyPage() {
   <div className={cardClasses({ className: 'flex flex-col mt-6 p-[1em] max-w-4xl mx-auto mb-[3em]' })}>
 
     <div className="max-w-4xl mx-auto p-0 mb-[3em]">
-      <h1 className="text-3xl font-bold mb-6 text-center">IB Master 선생님 지원하기</h1>
+      <h1 className="text-3xl font-bold mb-2 text-center">IB Master 선생님 지원하기</h1>
+      <p className="text-sm text-gray-500 mb-6 text-center">* 표시는 필수 항목입니다.</p>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
         {/* 이름 */}
         <div>
@@ -399,6 +400,9 @@ export default function ApplyPage() {
             {...register('student_id_number', {required: true})}
             placeholder="예: 21, 23"
           />
+          {errors.student_id_number && (
+            <p className="text-red-500 text-sm mt-1">학번을 입력해주세요.</p>
+          )}
         </div>
 
         {/* age */}

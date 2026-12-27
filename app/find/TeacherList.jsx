@@ -7,6 +7,12 @@ import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 import { Button, Input, buttonClasses, chipClasses, SkeletonGroup, Skeleton } from '@/components/ui';
 import { TEACHER_PUBLIC_COLUMNS } from '@/lib/teacherColumns';
+import {
+  SORT_OPTIONS,
+  hasRate,
+  isRecentlyUpdated,
+  sortTeachers,
+} from '@/lib/teacherFilters';
 
 function shuffle(array) {
   const a = array.slice();
@@ -24,10 +30,6 @@ const RATE_MAX = 15;
 
 function formatRate(value) {
   return value >= RATE_MAX ? `${RATE_MAX}만원+` : `${value}만원`;
-}
-
-function hasRate(teacher) {
-  return typeof teacher.rate === 'number' && teacher.rate > 0;
 }
 
 function CheckIcon() {
@@ -202,6 +204,8 @@ export default function TeacherList() {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [search, setSearch] = useState('');
   const [rateRange, setRateRange] = useState([RATE_MIN, RATE_MAX]);
+  const [recentOnly, setRecentOnly] = useState(false);
+  const [sort, setSort] = useState('recommended');
   const [showChipFade, setShowChipFade] = useState(false);
   const containerRef = useRef(null);
 
@@ -218,7 +222,7 @@ export default function TeacherList() {
       window.removeEventListener('resize', update);
     };
     // Chip labels change width as filters are set, so re-check then too.
-  }, [loading, filters, rateRange, search]);
+  }, [loading, filters, rateRange, search, recentOnly, sort]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -243,6 +247,7 @@ export default function TeacherList() {
 
   function clearFilters() {
     setFilters({ subjects: [], lessonTypes: [], genders: [], ib: [] });
+    setRecentOnly(false);
     setSearch('');
     setRateRange([RATE_MIN, RATE_MAX]);
   }
@@ -254,6 +259,7 @@ export default function TeacherList() {
     filters.lessonTypes.length > 0 ||
     filters.genders.length > 0 ||
     filters.ib.length > 0 ||
+    recentOnly ||
     search.trim() !== '' ||
     rateActive;
 
@@ -310,6 +316,7 @@ export default function TeacherList() {
       if (filters.ib.length > 0) {
         if (!filters.ib.includes(teacher.IB)) return false;
       }
+      if (recentOnly && !isRecentlyUpdated(teacher)) return false;
       if (query) {
         const haystack = [
           teacher.name,
@@ -323,6 +330,8 @@ export default function TeacherList() {
       return true;
     });
 
+    filtered = sortTeachers(filtered, sort);
+
     if (rateActive) {
       // Teachers in range first; teachers who never entered a rate stay
       // visible after them. Other rates are hidden.
@@ -333,7 +342,7 @@ export default function TeacherList() {
     }
 
     setFilteredTeachers(filtered);
-  }, [filters, allTeachers, search, rateRange, rateActive]);
+  }, [filters, allTeachers, search, rateRange, rateActive, recentOnly, sort]);
 
   const filterConfigs = [
     { key: 'subjects', label: '과목', options: subjectOptions.map(subj => ({ label: subj, value: subj })) },
@@ -407,6 +416,34 @@ export default function TeacherList() {
               onOpenChange={open => setOpenDropdown(open ? 'rate' : null)}
               onClear={() => setRateRange([RATE_MIN, RATE_MAX])}
               renderBody={() => <RateSlider value={rateRange} onChange={setRateRange} />}
+            />
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={recentOnly}
+            onClick={() => setRecentOnly(prev => !prev)}
+            className={chipClasses({ selected: recentOnly, soft: true, compact: true, className: 'shrink-0' })}
+          >
+            최근 6개월 업데이트
+          </button>
+
+          <div className="shrink-0">
+            <FilterDropdown
+              label="정렬"
+              chipLabel={SORT_OPTIONS.find(o => o.value === sort).label}
+              active={sort !== 'recommended'}
+              isOpen={openDropdown === 'sort'}
+              onOpenChange={open => setOpenDropdown(open ? 'sort' : null)}
+              onClear={() => setSort('recommended')}
+              renderBody={() => (
+                <FilterOptions
+                  options={SORT_OPTIONS}
+                  selected={[sort]}
+                  onToggle={value => { setSort(value); setOpenDropdown(null); }}
+                  scrollClass="max-h-80"
+                />
+              )}
             />
           </div>
 

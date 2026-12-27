@@ -166,7 +166,7 @@ export default function ApplyPage() {
       IB: formData.ib_status === 'O',
       preferred_lesson_time: formData.preferred_lesson_time || null,
       school: formData.school || null,
-      student_id_number: formData.student_id_number || null,
+      student_id_number: formData.student_id_number.trim(),
       age: formData.age ? Number(formData.age) : null,
       gender: formData.gender || null,
       shortintroduction: formData.shortintroduction || null,
@@ -397,7 +397,7 @@ export default function ApplyPage() {
           <Input
             type="text"
             id="student_id_number"
-            {...register('student_id_number', {required: true})}
+            {...register('student_id_number', { validate: (value) => value.trim() !== '' })}
             placeholder="예: 21, 23"
           />
           {errors.student_id_number && (

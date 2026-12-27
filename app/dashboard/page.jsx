@@ -326,7 +326,7 @@ export default function DashboardPage() {
         extra_subject: form['extra-subject'].value,
         preferred_lesson_time: form.preferred_lesson_time.value,
         school: form.school.value,
-        student_id_number: form.student_id_number.value,
+        student_id_number: form.student_id_number.value.trim(),
         age: Number(form.age.value) || null,
         gender: form.gender.value,
         shortintroduction: form.shortintroduction.value,
@@ -576,7 +576,7 @@ export default function DashboardPage() {
 
                 <div>
                   <label className="block font-medium">학번 (입학년도) *</label>
-                  <Input name="student_id_number" type="text" defaultValue={teacher.student_id_number} placeholder="예: 21, 23" required className="mt-2" />
+                  <Input name="student_id_number" type="text" defaultValue={teacher.student_id_number} placeholder="예: 21, 23" required pattern=".*\S.*" title="학번을 입력해주세요." className="mt-2" />
                 </div>
 
                 <div>

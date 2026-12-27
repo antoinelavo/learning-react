@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import RequestBoardHeader from '@/components/RequestBoardHeader';
+import RequestListSkeleton from '@/components/RequestListSkeleton';
 import NewsletterPopup from '@/components/NewsletterPopup';
 import { revealStudentJob, getRevealedStudentJobIds, revealsRemaining, getStudentJobContact } from '@/lib/reveal';
 import { STUDENT_JOB_PUBLIC_COLUMNS, hashPassword } from '@/lib/requestColumns';
@@ -361,7 +362,7 @@ export default function StudentsPageClient() {
       <section>
         <div className="flex items-baseline justify-between mb-3">
           <h2 className="text-lg font-semibold">최근 학생 요청</h2>
-          <span className="text-xs text-gray-500">최근 1개월 · 총 {students.length}건</span>
+          <span className="text-xs text-gray-500">최근 1개월 · 총 {loading ? '-' : students.length}건</span>
         </div>
 
         {error && (
@@ -371,7 +372,7 @@ export default function StudentsPageClient() {
         )}
 
         {loading ? (
-          <p className="text-sm text-gray-600">학생 요청을 불러오는 중입니다…</p>
+          <RequestListSkeleton />
         ) : students.length === 0 ? (
           <p className="text-sm text-gray-600">
             아직 등록된 학생 요청이 없습니다.

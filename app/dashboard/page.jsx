@@ -15,7 +15,7 @@ import StudentHub from '@/components/dashboard/StudentHub.client';
 // import MyPurchases from '@/components/marketplace/MyPurchases.client';
 // import SellerPanel from '@/components/marketplace/SellerPanel.client';
 import { revealsRemaining } from '@/lib/reveal';
-import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice } from '@/components/ui';
+import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice, SkeletonGroup, Skeleton, cardClasses } from '@/components/ui';
 import { logPaymentEvent } from '@/lib/paymentEvents';
 
 
@@ -63,6 +63,7 @@ export default function DashboardPage() {
   const [picturePreview, setPicturePreview] = useState(null);
   const pictureInputRef = useRef(null);
   const [saving, setSaving] = useState(false);
+  const [profileFailed, setProfileFailed] = useState(false);
 
   useEffect(() => {
     if (!picturePreview) return;
@@ -96,6 +97,7 @@ export default function DashboardPage() {
           .single();
 
         if (teacherError || !profile) {
+          setProfileFailed(true);
           alert('선생님 정보를 불러오지 못했습니다.');
           return;
         }
@@ -361,6 +363,22 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-[1025px] mx-auto pt-4 pb-12 px-4 min-h-screen">
+
+      {(authLoading || (role === 'teacher' && !teacher && !profileFailed)) && (
+        <SkeletonGroup className="max-w-3xl mx-auto space-y-4">
+          <Skeleton className="h-12 rounded-xl" />
+          <div className={cardClasses({ padding: 'lg' })}>
+            <Skeleton className="h-7 w-40 mb-4" />
+            <Skeleton className="h-4 w-56 max-w-full mb-4" />
+            <Skeleton className="h-11 w-32 rounded-xl" />
+          </div>
+          <div className={cardClasses({ padding: 'lg' })}>
+            <Skeleton className="h-5 w-32 mb-4" />
+            <Skeleton className="h-11 w-full rounded-xl mb-3 bg-gray-100" />
+            <Skeleton className="h-11 w-full rounded-xl bg-gray-100" />
+          </div>
+        </SkeletonGroup>
+      )}
 
       {/* Student Section */}
       {role === 'student' && user && (

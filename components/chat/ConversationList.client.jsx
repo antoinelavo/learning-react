@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getConversationsWithParticipants } from '@/lib/chat/chatClient';
+import { SkeletonGroup, Skeleton } from '@/components/ui';
 
 function relativeTime(iso) {
   if (!iso) return '';
@@ -36,7 +37,19 @@ export default function ConversationList({ userId, refreshKey, onSelect }) {
   }, [userId, refreshKey]);
 
   if (loading) {
-    return <p className="text-sm text-gray-400 text-center py-8">불러오는 중...</p>;
+    return (
+      <SkeletonGroup className="divide-y divide-gray-100">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3 p-3">
+            <Skeleton className="w-11 h-11 rounded-full flex-shrink-0" />
+            <div className="min-w-0 flex-1">
+              <Skeleton className="h-4 w-24 mb-2" />
+              <Skeleton className="h-3 w-2/3 bg-gray-100" />
+            </div>
+          </div>
+        ))}
+      </SkeletonGroup>
+    );
   }
 
   if (conversations.length === 0) {

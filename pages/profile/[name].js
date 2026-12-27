@@ -359,7 +359,7 @@ export default function ProfilePage({ teacher, verified = false }) {
             </div>
 
             <div className="mt-4 md:mt-10 flex flex-col sm:flex-row gap-2">
-              <ContactButton teacherName={teacher.name} contactInfo={teacher.contact_information} />
+              <ContactButton key={teacher.id} teacherId={teacher.id} teacherName={teacher.name} />
               {canMessage && (
                 <Button
                   onClick={handleMessage}

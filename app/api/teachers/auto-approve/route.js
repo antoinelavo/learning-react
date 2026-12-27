@@ -14,7 +14,7 @@ import { evaluateAutoApproval } from '@/lib/teacherAutoApprove';
 import { sendApprovalEmail } from '@/lib/email/sendApprovalEmail';
 
 const TEACHER_COLUMNS =
-  'id, name, school, shortintroduction, longintroduction, contact_information, profile_picture, subjects, status, is_test, user_id';
+  'id, name, school, student_id_number, shortintroduction, longintroduction, contact_information, profile_picture, subjects, status, is_test, user_id';
 // Only the columns the duplicate rules read.
 const COMPARE_COLUMNS = 'id, name, school, contact_information, longintroduction, status, is_test';
 

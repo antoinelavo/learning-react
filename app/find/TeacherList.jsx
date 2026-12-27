@@ -9,10 +9,8 @@ import { Button, Input, buttonClasses, chipClasses, SkeletonGroup, Skeleton } fr
 import { TEACHER_PUBLIC_COLUMNS } from '@/lib/teacherColumns';
 import {
   SORT_OPTIONS,
-  UNIVERSITY_OPTIONS,
   hasRate,
   isRecentlyUpdated,
-  matchesUniversity,
   sortTeachers,
 } from '@/lib/teacherFilters';
 
@@ -201,7 +199,7 @@ export default function TeacherList() {
   const [allTeachers, setAllTeachers] = useState([]);
   const [filteredTeachers, setFilteredTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ subjects: [], lessonTypes: [], genders: [], ib: [], universities: [] });
+  const [filters, setFilters] = useState({ subjects: [], lessonTypes: [], genders: [], ib: [] });
   const [subjectOptions, setSubjectOptions] = useState([]);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [search, setSearch] = useState('');
@@ -248,7 +246,7 @@ export default function TeacherList() {
   }
 
   function clearFilters() {
-    setFilters({ subjects: [], lessonTypes: [], genders: [], ib: [], universities: [] });
+    setFilters({ subjects: [], lessonTypes: [], genders: [], ib: [] });
     setRecentOnly(false);
     setSearch('');
     setRateRange([RATE_MIN, RATE_MAX]);
@@ -261,7 +259,6 @@ export default function TeacherList() {
     filters.lessonTypes.length > 0 ||
     filters.genders.length > 0 ||
     filters.ib.length > 0 ||
-    filters.universities.length > 0 ||
     recentOnly ||
     search.trim() !== '' ||
     rateActive;
@@ -319,9 +316,6 @@ export default function TeacherList() {
       if (filters.ib.length > 0) {
         if (!filters.ib.includes(teacher.IB)) return false;
       }
-      if (filters.universities.length > 0) {
-        if (!matchesUniversity(teacher, filters.universities)) return false;
-      }
       if (recentOnly && !isRecentlyUpdated(teacher)) return false;
       if (query) {
         const haystack = [
@@ -355,7 +349,6 @@ export default function TeacherList() {
     { key: 'lessonTypes', label: '수업 방식', options: ['비대면', '대면'].map(v => ({ label: v, value: v })) },
     { key: 'genders', label: '성별', options: ['남', '여'].map(v => ({ label: v, value: v })) },
     { key: 'ib', label: 'IB 이수', options: [{ label: '이수', value: true }, { label: '미이수', value: false }] },
-    { key: 'universities', label: '출신 대학', options: UNIVERSITY_OPTIONS },
   ];
 
   return (

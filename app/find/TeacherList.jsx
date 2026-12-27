@@ -5,7 +5,7 @@ import TeacherCard from '@/components/TeacherCard';
 import { supabase } from '@/lib/supabase';
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
-import { Button, Input, buttonClasses, chipClasses } from '@/components/ui';
+import { Button, Input, buttonClasses, chipClasses, SkeletonGroup, Skeleton } from '@/components/ui';
 import { TEACHER_PUBLIC_COLUMNS } from '@/lib/teacherColumns';
 
 function shuffle(array) {
@@ -164,6 +164,32 @@ function TeacherGroup({ teachers, startIndex = 0 }) {
         <TeacherCard key={t.id} {...t} badge={t.isPremium ? '추천' : null} priority={startIndex + i === 0} />
       ))}
     </div>
+  );
+}
+
+// Same row layout as TeacherCard, shown while teachers load.
+function TeacherListSkeleton({ count = 6 }) {
+  return (
+    <SkeletonGroup>
+      <Skeleton className="h-3 w-44 mb-3 mx-1" />
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden divide-y divide-gray-200">
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="flex items-center gap-4 md:gap-8 px-4 py-4 sm:px-5 md:px-6 md:py-5">
+            <Skeleton className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl" />
+            <div className="flex-1 min-w-0">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-4 w-40 max-w-full mt-2" />
+              <Skeleton className="sm:hidden h-3 w-full mt-3 bg-gray-100" />
+              <Skeleton className="sm:hidden h-3 w-2/3 mt-2 bg-gray-100" />
+            </div>
+            <div className="hidden sm:block flex-1 min-w-0">
+              <Skeleton className="h-3 w-full bg-gray-100" />
+              <Skeleton className="h-3 w-3/4 mt-2 bg-gray-100" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </SkeletonGroup>
   );
 }
 
@@ -397,7 +423,7 @@ export default function TeacherList() {
 
       {/* Results */}
       {loading ? (
-        <p className="text-center text-sm text-gray-400 mt-10">불러오는 중…</p>
+        <TeacherListSkeleton />
       ) : !filteredTeachers.length ? (
         <p className="text-center text-sm text-gray-400 mt-10">조건에 맞는 선생님이 없습니다.</p>
       ) : (

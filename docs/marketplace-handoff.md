@@ -2,7 +2,7 @@
 
 Handoff for a new session that will build (1) a document marketplace and (2) the "applicant profile" (합격 스토리) marketplace for IB Master (ibmaster.net). Everything here comes from a long strategy conversation: codebase reading, live Supabase queries (read-only aggregates), Google Search Console and Analytics exports, revenue numbers from the owner, and web research. Treat the numbers as a 2026-12-07 snapshot and re-query before relying on them.
 
-**Do not start building until the blocker below clears.**
+**Updated 2026-12-20: the plan is now phased.** Phase 0 (free summary pages built from existing teacher profile data, section 3b) needs no payments and can start now. The paid marketplace (sections 4–6) starts only after the card-payment blocker below clears **and** Phase 0 shows demand.
 
 ## 0. Blocker and rules
 
@@ -65,6 +65,30 @@ Handoff for a new session that will build (1) a document marketplace and (2) the
 4. **Limited-time Plus sale for teachers at the cap:** run it by hand first (personal message plus bank transfer), not in code. Do not repeat monthly.
 5. **Plus is not the engine.** At ₩9,000 one time it cannot reach ₩1M. A realistic stack (illustrative): monthly teacher plan, premium listings, hagwon placements, marketplace. Without new products the business plausibly tops out around ₩150–250k/month.
 6. **Cheapest wins before the marketplace:** test card checkout, message the capped teachers, close stale requests, close stale hagwon requests, approve the pending teacher applications.
+
+## 3b. Phase 0: free summaries first (demand test, no payments needed)
+
+**Decision (2026-12-20):** before building any paid marketplace, publish free applicant-profile summaries from information teachers already put on their profiles, and measure demand. It costs little, needs no payment provider, seeds the catalogue and SEO, and gives the founding-seller invitation list.
+
+**Why the data supports it** (read-only text search over approved teachers' `shortintroduction`, `longintroduction`, `experience`; rough regex, re-run before relying on it; 381 approved, not test):
+- about 69 mention an IB score, about 28 mention an SAT score
+- about 135 mention a Korean university (서울대, 연세대, 고려대, KAIST, 성균관, POSTECH and similar), about 68 mention a medical-type school (의대, 약대, 치대 and similar)
+- 306 have long bios (over 500 characters)
+
+**Competitor check:** Clastify's applicants page (https://www.clastify.com/applicants) is free to join, labeled "Verified Profiles. Proven Results.", and shows school, application year and accepted/rejected counts; profiles often have thin stats and activities. The page could not be opened directly from the session (network blocked), so this comes from search snippets. The owner targets Korean-university teachers and Korean admissions (IB, 특례), a different market.
+
+**What to build (small):**
+1. **Public, indexable summary pages**, generated from existing teacher data (school, major, scores, 3–5 lines), browsable by university, major and score. Keep them public so Google can index them; people already search "3년 특례 합격자 스펙", "3년 특례 의대 스펙", "sat 1560". Link each summary to the teacher's profile page (helps teachers get students). Never invent or rewrite a teacher's claims; show only what they wrote, trimmed. Keep `teachers.is_test = true` rows out. Use `lib/teacherColumns.js`, never `select('*')` on `teachers`.
+2. **Gate only the "full story" action behind free signup**, not the summaries, so SEO is not lost and interest is measurable.
+3. **A "full story coming / notify me" button**, optionally with a price shown, as a willingness-to-pay test (label it honestly as a launch notification).
+4. **GA events** (none exist today): summary_viewed, full_story_clicked, signup_from_summary, notify_me_clicked. These can start with GA only, with no new table or migration. Any stored waitlist table needs a migration the owner runs by hand.
+5. **Notify the teachers** being featured and offer an opt-out. Then invite them: "write the full story and get paid" (this is the founding-seller recruitment list, see section 4).
+
+**Keep the free tier short** (the summary), so the paid version (full timeline, activities, what they would do differently, advice) still has value.
+
+**Decision rule:** if within about 3–4 weeks the summaries bring meaningful signups and notify-me clicks (suggested bar: at least 50 notify-me clicks or 30 signups from summary pages, owner to confirm), proceed to the paid build in sections 4–6. If not, stop and keep the free pages for SEO only.
+
+**Legal and consent:** featuring teachers' own public profile facts on summary pages is low risk, but tell them and offer opt-out; do not add personal documents or verification here. Any privacy-policy or terms change needs the owner's approval.
 
 ## 4. The marketplace idea (what to build)
 
@@ -141,12 +165,19 @@ Why applicant profiles first: matches the visitors (admissions information seeke
 
 ## 8. Order of work for the next session
 
-1. Confirm card payments are approved and working (KG Inicis); confirm which provider the code should use.
-2. Read the live schema (`resources`, `purchases`, `payouts`) and the open PRs; decide whether to reuse or replace.
-3. Write `SPEC.md` using `/spec` (Goal, Included, Not included, Rules, Done when) from sections 4–6 and get the owner's approval.
-4. Build the weekend scope with `/build`, one PR, migrations as new files for the owner to run by hand.
-5. Invite about 10 verified teachers as founding sellers; launch with applicant profiles first; run the 30-day test.
-6. Add GA key events; review conversion weekly (the weekly marketplace report routine exists in `content/marketplace/`).
+**Phase 0 (start now, no payments needed):**
+1. Write a short `SPEC.md` with `/spec` for the free summary pages (section 3b), get approval, build with `/build` in one PR.
+2. Add the GA events (summary_viewed, full_story_clicked, signup_from_summary, notify_me_clicked).
+3. Notify featured teachers, offer opt-out, and invite the best ones to write full stories.
+4. Review the results after 3–4 weeks against the decision rule in section 3b.
+
+**Phase 1 (only if Phase 0 shows demand and card payments work):**
+5. Confirm card payments are approved and working (KG Inicis); confirm which provider the code should use.
+6. Read the live schema (`resources`, `purchases`, `payouts`) and the open PRs; decide whether to reuse or replace.
+7. Write `SPEC.md` using `/spec` (Goal, Included, Not included, Rules, Done when) from sections 4–6 and get the owner's approval.
+8. Build the weekend scope with `/build`, one PR, migrations as new files for the owner to run by hand.
+9. Launch with the founding sellers recruited in Phase 0; applicant profiles first; run the 30-day test with the stop rule.
+10. Review conversion weekly (the weekly marketplace report routine exists in `content/marketplace/`).
 
 ## 9. Open questions for the owner
 
@@ -156,10 +187,13 @@ Why applicant profiles first: matches the visitors (admissions information seeke
 - Which parts of 김과외's verification does the owner want to copy? ("Kimstudy" in the conversation means 김과외; see section 4 for what research found.)
 - Confirm the verification design in section 4: private unredacted upload plus badge only, or also the optional public redacted excerpt?
 - Retention rule for private verification documents (delete after approval, or keep for how long).
+- Phase 0: confirm the success bar (suggested: 50 notify-me clicks or 30 signups from summary pages in 3–4 weeks) and whether to show a price on the notify-me button.
+- Phase 0: how should the summaries be created and kept current (generated automatically from profile text, or hand-edited, or teachers opt in and fill a short form)?
 
 ## 10. Research sources
 
 - Clastify Earn (pays students for coursework uploads): https://www.clastify.com/upload/earn
+- Clastify applicant profiles (free to join, outcome and essay focused; seen via search only): https://www.clastify.com/applicants
 - Kmong IB/AP admissions casebook, ₩55k–79k: https://kmong.com/gig/471452
 - Kmong 합격자소서 PDF bundles: https://kmong.com/gig/645507
 - Kmong study-abroad consulting, about ₩60k/hour: https://kmong.com/gig/92064

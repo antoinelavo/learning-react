@@ -19,6 +19,13 @@ export default function DesktopNav() {
   return (
     <nav className="flex justify-center">
       <ul className="menu_items flex gap-1 xl:gap-4 items-center whitespace-nowrap">
+        {/* 합격자 스펙 — everyone */}
+        <li className="px-3">
+          <a href="/specs" className="text-sm text-black font-normal hover:text-blue-500">
+            합격자 스펙
+          </a>
+        </li>
+
         {/* 선생님 찾기 — not for teachers */}
         {!isTeacher && (
           <li className="px-3">

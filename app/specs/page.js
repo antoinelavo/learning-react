@@ -1,6 +1,7 @@
 import SpecsList from './SpecsList.client';
 import { supabase } from '@/lib/supabase';
 import { jsonLdString } from '@/lib/hagwonNeis';
+import { resultKey } from '@/lib/specs';
 
 const SITE_URL = 'https://www.ibmaster.net';
 
@@ -10,13 +11,14 @@ export const revalidate = 3600;
 async function getRecords() {
   const { data, error } = await supabase
     .from('spec_records_public')
-    .select('id, university, major, admission_year, result, curriculum, ib_total, ib_subjects, sat_total, sat_math, sat_rv, detail');
+    .select('id, university, major, admission_year, result, ib_total, ib_subjects, sat_total, sat_math, sat_rv, detail');
   if (error) {
     console.error('specs: failed to fetch records', error);
     return [];
   }
   // Stable order: highest scores first, so the page does not reshuffle per build.
-  return (data || []).sort(
+  const records = (data || []).map(r => ({ ...r, result: resultKey(r.result) }));
+  return records.sort(
     (a, b) => (b.ib_total ?? 0) - (a.ib_total ?? 0) || (b.sat_total ?? 0) - (a.sat_total ?? 0) || a.id.localeCompare(b.id)
   );
 }

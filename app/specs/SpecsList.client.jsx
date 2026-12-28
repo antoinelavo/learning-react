@@ -14,7 +14,6 @@ import {
   SAT_BOUNDS,
   UNIVERSITY_OPTIONS,
   admissionYear,
-  curriculumOptions,
   filterRecords,
   hasActiveFilters,
   isRangeActive,
@@ -22,7 +21,7 @@ import {
 } from '@/lib/specs';
 import { rememberReturnPath } from '@/lib/postLoginRedirect';
 
-const RESULT_TEXT = { accepted: 'text-green-700', rejected: 'text-red-600', enrolled: 'text-blue-700' };
+const RESULT_TEXT = { accepted: 'text-green-700', rejected: 'text-red-600' };
 
 function track(event, params) {
   try {
@@ -58,12 +57,11 @@ function RecordCard({ r, done, busy, disabled, onToggle }) {
         </div>
       </div>
 
-      <dl className="grid grid-cols-5 mt-3 mb-0 rounded-xl border border-gray-200 bg-gray-50 divide-x divide-gray-200">
+      <dl className="grid grid-cols-4 mt-3 mb-0 rounded-xl border border-gray-200 bg-gray-50 divide-x divide-gray-200">
         <Fact label="IB" value={r.ib_total} strong />
         <Fact label="SAT" value={r.sat_total} strong />
-        <Fact label="결과" value={RESULT_LABELS[r.result] || r.result} className={RESULT_TEXT[r.result]} />
-        <Fact label="입학" value={admissionYear(r)} />
-        <Fact label="과정" value={r.curriculum} />
+        <Fact label="결과" value={RESULT_LABELS[r.result]} className={RESULT_TEXT[r.result]} />
+        <Fact label="합격년도" value={admissionYear(r)} />
       </dl>
 
       {r.detail && (
@@ -122,8 +120,7 @@ export default function SpecsList({ records }) {
     () => [
       { key: 'uni', label: '대학', options: UNIVERSITY_OPTIONS },
       { key: 'result', label: '결과', options: Object.entries(RESULT_LABELS).map(([value, label]) => ({ value, label })) },
-      { key: 'year', label: '입학 연도', options: yearOptions(records).map(v => ({ value: v, label: v })) },
-      { key: 'curriculum', label: '과정', options: curriculumOptions(records).map(v => ({ value: v, label: v })) },
+      { key: 'year', label: '합격년도', options: yearOptions(records).map(v => ({ value: v, label: v })) },
     ],
     [records]
   );

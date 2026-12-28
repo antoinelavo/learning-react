@@ -19,8 +19,12 @@ const MANIFEST = new URL('../data/university-logos.json', import.meta.url);
 // wide wordmarks.
 const FIELDS = ['image_name', 'image', 'seal', 'coat_of_arms', 'crest', 'emblem', 'logo'];
 
-// Set a file by hand where the infobox choice is wrong.
-const OVERRIDES = {};
+// Set a file by hand where the infobox choice is wrong. null means the article
+// only has photos, so the card shows the first letter.
+const OVERRIDES = {
+  가천대학교: 'File:Gachonemblem.jpg',
+  MPSU: null,
+};
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -80,12 +84,12 @@ const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
 const asked = process.argv.slice(2);
 const names = asked.length ? asked : Object.keys(UNIVERSITIES).filter(name => !manifest[name]);
 
-const titles = [...new Set(names.filter(n => !OVERRIDES[n]).map(n => UNIVERSITIES[n][1]))];
+const titles = [...new Set(names.filter(n => !(n in OVERRIDES)).map(n => UNIVERSITIES[n][1]))];
 const articles = await pages(titles, { prop: 'revisions', rvprop: 'content', rvslots: 'main', rvsection: '0' });
 const candidates = new Map(
   names.map(name => {
     const text = articles.get(UNIVERSITIES[name][1])?.revisions?.[0]?.slots?.main?.content || '';
-    return [name, OVERRIDES[name] ? [OVERRIDES[name]] : infoboxFiles(text)];
+    return [name, name in OVERRIDES ? [OVERRIDES[name]].filter(Boolean) : infoboxFiles(text)];
   })
 );
 const images = await pages([...new Set([...candidates.values()].flat())], { prop: 'imageinfo', iiprop: 'url|size', iiurlwidth: '250' });

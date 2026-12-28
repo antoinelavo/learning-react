@@ -58,5 +58,513 @@
   "순천향대학교": {
     "file": "soonchunhyang-university.png",
     "source": "https://commons.wikimedia.org/wiki/File:Soonchunhyang_University_logo.jpg"
+  },
+  "국민대학교": {
+    "file": "kookmin-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Kookminlogo.gif"
+  },
+  "숭실대학교": {
+    "file": "soongsil-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_of_soongsil_university.png"
+  },
+  "아주대학교": {
+    "file": "ajou-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Logo_of_Ajou_University.png"
+  },
+  "이화여자대학교": {
+    "file": "ewha-womans-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Ewha_Womans_University_logo.svg"
+  },
+  "인제대학교": {
+    "file": "inje-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%A0%9C%EB%8C%80_%EB%A1%9C%EA%B3%A0.jpg"
+  },
+  "인하대학교": {
+    "file": "inha-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Inha_University.svg"
+  },
+  "전남대학교": {
+    "file": "chonnam-national-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Chonnam_National_University_logo.svg"
+  },
+  "중앙대학교": {
+    "file": "chung-ang-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:CAU_emblem.png"
+  },
+  "충북대학교": {
+    "file": "chungbuk-national-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Logo_for_Chungbuk_University.png"
+  },
+  "한국예술종합학교": {
+    "file": "korea-national-university-of-arts.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Karts.gif"
+  },
+  "홍익대학교": {
+    "file": "hongik-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Hongik_emblem.svg"
+  },
+  "싱가포르국립대학교(NUS)": {
+    "file": "national-university-of-singapore.png",
+    "source": "https://en.wikipedia.org/wiki/File:NUS_coat_of_arms.svg"
+  },
+  "난양공과대학교(NTU)": {
+    "file": "nanyang-technological-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Nanyang_Technological_University_coat_of_arms_vector.svg"
+  },
+  "싱가포르경영대학교(SMU)": {
+    "file": "singapore-management-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Singapore_Management_University_logo.svg"
+  },
+  "싱가포르 SUTD": {
+    "file": "singapore-university-of-technology-and-design.png",
+    "source": "https://en.wikipedia.org/wiki/File:Singapore_University_of_Technology_and_Design_logo.svg"
+  },
+  "홍콩대학교(HKU)": {
+    "file": "university-of-hong-kong.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Hong_Kong_coat_of_arms.png"
+  },
+  "홍콩과학기술대학교(HKUST)": {
+    "file": "hong-kong-university-of-science-and-technology.png",
+    "source": "https://en.wikipedia.org/wiki/File:Hong_Kong_University_of_Science_and_Technology_symbol.svg"
+  },
+  "홍콩중문대학교(CUHK)": {
+    "file": "chinese-university-of-hong-kong.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Emblem_of_CU.png"
+  },
+  "홍콩이공대학교(PolyU)": {
+    "file": "hong-kong-polytechnic-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Hong_Kong_Polytechnic_University_logo.svg"
+  },
+  "홍콩시티대학교": {
+    "file": "city-university-of-hong-kong.png",
+    "source": "https://en.wikipedia.org/wiki/File:CityU_logo.svg"
+  },
+  "임페리얼 칼리지 런던": {
+    "file": "imperial-college-london.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_Imperial_College_London.svg"
+  },
+  "UCL": {
+    "file": "university-college-london.png",
+    "source": "https://en.wikipedia.org/wiki/File:UCL_Logo,_plain_background.svg"
+  },
+  "LSE": {
+    "file": "london-school-of-economics.png",
+    "source": "https://commons.wikimedia.org/wiki/File:London_School_of_Economics_Coat_of_Arms.svg"
+  },
+  "킹스칼리지 런던(KCL)": {
+    "file": "king-s-college-london.png",
+    "source": "https://commons.wikimedia.org/wiki/File:King%27s_College,_London_full_achievement.svg"
+  },
+  "런던비즈니스스쿨(LBS)": {
+    "file": "london-business-school.png",
+    "source": "https://commons.wikimedia.org/wiki/File:RS9327_LBS_Standard_Logo_RGB_AW-hpr.jpg"
+  },
+  "SOAS 런던대학교": {
+    "file": "soas-university-of-london.png",
+    "source": "https://commons.wikimedia.org/wiki/File:SOAS_Crest.png"
+  },
+  "세인트조지 런던대학교": {
+    "file": "st-george-s-university-of-london.png",
+    "source": "https://en.wikipedia.org/wiki/File:Sgul_logo.png"
+  },
+  "Royal Central School of Speech and Drama": {
+    "file": "royal-central-school-of-speech-and-drama.png",
+    "source": "https://en.wikipedia.org/wiki/File:Royal_Central_School_of_Speech_and_Drama_logo.svg"
+  },
+  "로열수의과대학(RVC)": {
+    "file": "royal-veterinary-college.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Royal_Veterinary_College,_University_of_London.svg"
+  },
+  "브라이턴서식스의대(BSMS)": {
+    "file": "brighton-and-sussex-medical-school.png",
+    "source": "https://commons.wikimedia.org/wiki/File:BSMS_logo.png"
+  },
+  "옥스퍼드대학교": {
+    "file": "university-of-oxford.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Arms_of_University_of_Oxford.svg"
+  },
+  "케임브리지대학교": {
+    "file": "university-of-cambridge.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_University_of_Cambridge.svg"
+  },
+  "에딘버러대학교": {
+    "file": "university-of-edinburgh.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Edinburgh_ceremonial_roundel.svg"
+  },
+  "맨체스터대학교": {
+    "file": "university-of-manchester.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_the_University_of_Manchester.svg"
+  },
+  "맨체스터 메트로폴리탄대학교": {
+    "file": "manchester-metropolitan-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Manchester_Metropolitan_University_coat_of_arms.png"
+  },
+  "워릭대학교": {
+    "file": "university-of-warwick.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Warwick_University_Shield.svg"
+  },
+  "노팅엄대학교": {
+    "file": "university-of-nottingham.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_the_University_of_Nottingham.svg"
+  },
+  "더럼대학교": {
+    "file": "durham-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:University_of_Durham_arms.svg"
+  },
+  "랭커셔대학교": {
+    "file": "university-of-lancashire.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_the_University_of_Central_Lancashire.svg"
+  },
+  "리즈대학교": {
+    "file": "university-of-leeds.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_University_of_Leeds.svg"
+  },
+  "버밍엄대학교": {
+    "file": "university-of-birmingham.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_the_University_of_Birmingham.svg"
+  },
+  "버밍엄시티대학교": {
+    "file": "birmingham-city-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Coat_of_Arms_Birmingham_City_University.png"
+  },
+  "브루넬대학교": {
+    "file": "brunel-university-of-london.png",
+    "source": "https://en.wikipedia.org/wiki/File:Brunel_Univ_CoA.svg"
+  },
+  "브리스톨대학교": {
+    "file": "university-of-bristol.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_the_University_of_Bristol.svg"
+  },
+  "서리대학교": {
+    "file": "university-of-surrey.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Surrey_coat_of_arms.svg"
+  },
+  "애스턴대학교": {
+    "file": "aston-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_Aston_University.svg"
+  },
+  "엑서터대학교": {
+    "file": "university-of-exeter.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Arms_of_the_University_of_Exeter.svg"
+  },
+  "웨스트민스터대학교": {
+    "file": "university-of-westminster.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_University_of_Westminster.svg"
+  },
+  "킹스턴대학교": {
+    "file": "kingston-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Shield_of_Kingston_University.svg"
+  },
+  "뉴욕대학교(NYU)": {
+    "file": "new-york-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:New_York_University_Seal.svg"
+  },
+  "UCLA": {
+    "file": "university-of-california-los-angeles.png",
+    "source": "https://commons.wikimedia.org/wiki/File:The_University_of_California_UCLA.svg"
+  },
+  "UC 버클리": {
+    "file": "university-of-california-berkeley.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Seal_of_University_of_California,_Berkeley.svg"
+  },
+  "UC 샌디에이고": {
+    "file": "university-of-california-san-diego.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Seal_of_the_University_of_California,_San_Diego.svg"
+  },
+  "UC 어바인": {
+    "file": "university-of-california-irvine.png",
+    "source": "https://commons.wikimedia.org/wiki/File:The_University_of_California_Irvine.svg"
+  },
+  "UC 데이비스": {
+    "file": "university-of-california-davis.png",
+    "source": "https://commons.wikimedia.org/wiki/File:The_University_of_California_Davis.svg"
+  },
+  "University of San Diego": {
+    "file": "university-of-san-diego.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_San_Diego_seal.svg"
+  },
+  "남가주대학교(USC)": {
+    "file": "university-of-southern-california.png",
+    "source": "https://commons.wikimedia.org/wiki/File:University_of_Southern_California_(USC)_seal.svg"
+  },
+  "스탠퍼드대학교": {
+    "file": "stanford-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Seal_of_Leland_Stanford_Junior_University.svg"
+  },
+  "MIT": {
+    "file": "massachusetts-institute-of-technology.png",
+    "source": "https://en.wikipedia.org/wiki/File:MIT_Seal.svg"
+  },
+  "예일대학교": {
+    "file": "yale-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Yale_University_Shield_1.svg"
+  },
+  "컬럼비아대학교": {
+    "file": "columbia-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Columbia_University.svg"
+  },
+  "바너드칼리지": {
+    "file": "barnard-college.png",
+    "source": "https://en.wikipedia.org/wiki/File:Formal_Seal_of_Barnard_College,_New_York_City,_USA.svg"
+  },
+  "코넬대학교": {
+    "file": "cornell-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Cornell_University_seal.svg"
+  },
+  "브라운대학교": {
+    "file": "brown-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Shield_of_Brown_University.svg"
+  },
+  "펜실베이니아대학교": {
+    "file": "university-of-pennsylvania.png",
+    "source": "https://commons.wikimedia.org/wiki/File:UPenn_shield_with_banner.svg"
+  },
+  "시카고대학교": {
+    "file": "university-of-chicago.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Chicago_shield.svg"
+  },
+  "시카고 예술대학(SAIC)": {
+    "file": "school-of-the-art-institute-of-chicago.png",
+    "source": "https://en.wikipedia.org/wiki/File:SAIC_logo.svg"
+  },
+  "존스홉킨스대학교": {
+    "file": "johns-hopkins-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Johns_Hopkins_University%27s_Academic_Seal.svg"
+  },
+  "존스홉킨스대학교(SAIS)": {
+    "file": "johns-hopkins-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Johns_Hopkins_University%27s_Academic_Seal.svg"
+  },
+  "듀크대학교": {
+    "file": "duke-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Duke_University_Seal.png"
+  },
+  "조지타운대학교": {
+    "file": "georgetown-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Georgetown_University_seal.svg"
+  },
+  "조지아공과대학교": {
+    "file": "georgia-tech.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Georgia_Tech_seal.svg"
+  },
+  "카네기멜런대학교": {
+    "file": "carnegie-mellon-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Carnegie_Mellon_University_seal.svg"
+  },
+  "퍼듀대학교": {
+    "file": "purdue-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Purdue_University_seal.svg"
+  },
+  "일리노이대학교(UIUC)": {
+    "file": "university-of-illinois-urbana-champaign.png",
+    "source": "https://commons.wikimedia.org/wiki/File:University_of_Illinois_seal.svg"
+  },
+  "미시간대학교": {
+    "file": "university-of-michigan.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Seal_of_the_University_of_Michigan.svg"
+  },
+  "위스콘신대학교 매디슨": {
+    "file": "university-of-wisconsin-madison.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Seal_of_the_University_of_Wisconsin.svg"
+  },
+  "워싱턴대학교(University of Washington)": {
+    "file": "university-of-washington.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Washington_seal.svg"
+  },
+  "마이애미대학교(University of Miami)": {
+    "file": "university-of-miami.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Miami_seal.svg"
+  },
+  "보스턴대학교": {
+    "file": "boston-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Boston_University_seal.svg"
+  },
+  "보스턴칼리지": {
+    "file": "boston-college.png",
+    "source": "https://en.wikipedia.org/wiki/File:Boston_College_seal.svg"
+  },
+  "노스이스턴대학교": {
+    "file": "northeastern-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:NU_RGB_seal_R.png"
+  },
+  "시러큐스대학교": {
+    "file": "syracuse-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Syracuse_University_seal.svg"
+  },
+  "노트르담대학교": {
+    "file": "university-of-notre-dame.png",
+    "source": "https://commons.wikimedia.org/wiki/File:University_of_Notre_Dame_seal_(2).svg"
+  },
+  "케이스웨스턴리저브대학교": {
+    "file": "case-western-reserve-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Case_Western_Reserve_University_seal.svg"
+  },
+  "페퍼다인대학교": {
+    "file": "pepperdine-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Pepperdine_University_seal.svg"
+  },
+  "해밀턴칼리지": {
+    "file": "hamilton-college.png",
+    "source": "https://en.wikipedia.org/wiki/File:Hamilton_College_seal.svg"
+  },
+  "링글링 미술대학": {
+    "file": "ringling-college-of-art-and-design.png",
+    "source": "https://commons.wikimedia.org/wiki/File:RCAD_Logo_FullColor_2023_No_Background.png"
+  },
+  "프랫 인스티튜트": {
+    "file": "pratt-institute.png",
+    "source": "https://en.wikipedia.org/wiki/File:Pratt_Institute_Seal.png"
+  },
+  "SCAD": {
+    "file": "savannah-college-of-art-and-design.png",
+    "source": "https://en.wikipedia.org/wiki/File:Savannah_College_of_Art_and_Design_seal.png"
+  },
+  "SVA": {
+    "file": "school-of-visual-arts.png",
+    "source": "https://en.wikipedia.org/wiki/File:School_of_Visual_Arts_(logo).png"
+  },
+  "토론토대학교": {
+    "file": "university-of-toronto.png",
+    "source": "https://en.wikipedia.org/wiki/File:Utoronto_coa.svg"
+  },
+  "맥길대학교": {
+    "file": "mcgill-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:McGill_University_CoA.svg"
+  },
+  "워털루대학교": {
+    "file": "university-of-waterloo.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Waterloo_seal.svg"
+  },
+  "브리티시컬럼비아대학교(UBC)": {
+    "file": "university-of-british-columbia.png",
+    "source": "https://commons.wikimedia.org/wiki/File:British_columbia_univ_coat_arms.svg"
+  },
+  "시드니대학교": {
+    "file": "university-of-sydney.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_Sydney_coat_of_arms.png"
+  },
+  "웨스턴시드니대학교": {
+    "file": "western-sydney-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Western_Sydney_University_Crest.png"
+  },
+  "멜버른대학교": {
+    "file": "university-of-melbourne.png",
+    "source": "https://en.wikipedia.org/wiki/File:The_University_of_Melbourne_Coat_of_Arms.svg"
+  },
+  "모나시대학교": {
+    "file": "monash-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Arms_of_Monash_University.svg"
+  },
+  "뉴사우스웨일스대학교(UNSW)": {
+    "file": "university-of-new-south-wales.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_of_New_South_Wales_Crest_Variant_2022.png"
+  },
+  "웨스턴오스트레일리아대학교(UWA)": {
+    "file": "university-of-western-australia.png",
+    "source": "https://en.wikipedia.org/wiki/File:UWA_crest.svg"
+  },
+  "애들레이드대학교": {
+    "file": "university-of-adelaide.png",
+    "source": "https://en.wikipedia.org/wiki/File:University-of-Adelaide-Crest.svg"
+  },
+  "플린더스대학교": {
+    "file": "flinders-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Flinders_University_Emblem_Variant_2022.svg"
+  },
+  "그리피스대학교": {
+    "file": "griffith-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Griffith_University_Logo_Variant_2022.svg"
+  },
+  "제임스쿡대학교": {
+    "file": "james-cook-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:James_Cook_University_Armorial_Ensigns.png"
+  },
+  "커틴대학교": {
+    "file": "curtin-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Curtin_University_Logo.svg"
+  },
+  "와세다대학교": {
+    "file": "waseda-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Waseda_University_Logo.svg"
+  },
+  "조치대학교(Sophia)": {
+    "file": "sophia-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Sophia_University_emblem.png"
+  },
+  "국제기독교대학교(ICU)": {
+    "file": "international-christian-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:ICU_Logo.svg"
+  },
+  "나고야대학교": {
+    "file": "nagoya-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Nagoya_University_logo,_type_1.svg"
+  },
+  "도호쿠대학교": {
+    "file": "tohoku-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Tohoku_University_logo.svg"
+  },
+  "칭화대학교": {
+    "file": "tsinghua-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Tsinghua_University_Logo.svg"
+  },
+  "시안교통대학교": {
+    "file": "xi-an-jiaotong-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Xi%27an_Jiaotong_University.png"
+  },
+  "ETH 취리히": {
+    "file": "eth-zurich.png",
+    "source": "https://commons.wikimedia.org/wiki/File:ETH_Z%C3%BCrich_Logo_black.svg"
+  },
+  "로잔연방공과대학교(EPFL)": {
+    "file": "ecole-polytechnique-federale-de-lausanne.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_EPFL_2019.svg"
+  },
+  "델프트공과대학교(TU Delft)": {
+    "file": "delft-university-of-technology.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Zegel_Technische_Universiteit_Delft.svg"
+  },
+  "뮌헨공과대학교": {
+    "file": "technical-university-of-munich.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Technical_University_of_Munich.svg"
+  },
+  "시앙스포(파리정치대학)": {
+    "file": "sciences-po.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Paris_Institute_of_Political_Studies.png"
+  },
+  "에꼴 폴리테크닉 (피에르 에 마리 퀴리 대학)": {
+    "file": "ecole-polytechnique.png",
+    "source": "https://commons.wikimedia.org/wiki/File:POLYTECHNIQUE-IP_PARIS.png"
+  },
+  "사라고사대학교": {
+    "file": "university-of-zaragoza.png",
+    "source": "https://commons.wikimedia.org/wiki/File:LogoUZ1474.png"
+  },
+  "야기엘론스키대학교 (폴란드)": {
+    "file": "jagiellonian-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:POL_Jagiellonian_University_logo.svg"
+  },
+  "바르미아마주리대학교 (폴란드)": {
+    "file": "university-of-warmia-and-mazury-in-olsztyn.png",
+    "source": "https://en.wikipedia.org/wiki/File:Uwm_godlo_2018.png"
+  },
+  "트리니티칼리지 더블린(TCD)": {
+    "file": "trinity-college-dublin.png",
+    "source": "https://en.wikipedia.org/wiki/File:Trinity_College_Dublin_logo.svg"
+  },
+  "유니버시티 칼리지 더블린(UCD)": {
+    "file": "university-college-dublin.png",
+    "source": "https://en.wikipedia.org/wiki/File:University_College_Dublin_logo.svg"
+  },
+  "코크대학교(UCC)": {
+    "file": "university-college-cork.png",
+    "source": "https://en.wikipedia.org/wiki/File:UCC_logo_2026.png"
+  },
+  "아일랜드왕립외과대학(RCSI)": {
+    "file": "royal-college-of-surgeons-in-ireland.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Royal_College_of_Surgeons_in_Ireland.svg"
+  },
+  "가천대학교": {
+    "file": "gachon-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Gachonemblem.jpg"
   }
 }

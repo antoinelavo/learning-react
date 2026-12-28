@@ -4,18 +4,25 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import { Badge, Button, Chip, Input, Notice, Select, cardClasses } from '@/components/ui';
+import { Button, Input, Notice, cardClasses } from '@/components/ui';
+import UniversityLogo from '@/components/UniversityLogo';
+import { FilterDropdown, FilterOptions, FilterRow, RangeSlider, useOpenDropdown } from '@/components/FilterDropdown.client';
 import {
   EMPTY_FILTERS,
+  IB_BOUNDS,
   RESULT_LABELS,
-  UNIVERSITY_GROUPS,
-  activeFilterCount,
+  SAT_BOUNDS,
+  UNIVERSITY_OPTIONS,
+  admissionYear,
+  curriculumOptions,
   filterRecords,
+  hasActiveFilters,
+  isRangeActive,
   yearOptions,
 } from '@/lib/specs';
 import { rememberReturnPath } from '@/lib/postLoginRedirect';
 
-const RESULT_COLORS = { accepted: 'green', rejected: 'red', enrolled: 'blue' };
+const RESULT_TEXT = { accepted: 'text-green-700', rejected: 'text-red-600', enrolled: 'text-blue-700' };
 
 function track(event, params) {
   try {
@@ -25,41 +32,39 @@ function track(event, params) {
   }
 }
 
-function ScoreBlock({ label, value }) {
+// One cell of the card's fact table. Every card has the same cells, so records
+// can be compared at a glance.
+function Fact({ label, value, strong, className = 'text-gray-900' }) {
   return (
-    <div className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-1.5 text-center min-w-[72px]">
-      <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-xl font-bold text-gray-900 leading-tight">{value}</div>
+    <div className="flex flex-col items-center justify-center px-1 py-2 min-w-0">
+      <dt className="text-xs text-gray-500">{label}</dt>
+      <dd
+        className={`m-0 mt-0.5 leading-tight ${strong ? 'text-xl font-bold' : 'text-sm font-semibold'} ${value ? className : 'text-gray-300'}`}
+      >
+        {value || '–'}
+      </dd>
     </div>
   );
 }
 
 function RecordCard({ r, done, busy, disabled, onToggle }) {
-  const chips = [r.major, r.admission_year, r.curriculum].filter(Boolean);
   return (
     <li className={cardClasses({ className: 'p-4' })}>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <UniversityLogo name={r.university} />
         <div className="min-w-0">
-          <h2 className="text-xl font-bold text-gray-900 m-0 leading-snug">{r.university}</h2>
-          <div className="mt-1.5">
-            <Badge color={RESULT_COLORS[r.result] || 'gray'}>{RESULT_LABELS[r.result] || r.result}</Badge>
-          </div>
+          <h2 className="text-lg font-bold text-gray-900 m-0 leading-snug">{r.university}</h2>
+          {r.major && <p className="text-sm text-gray-600 m-0 leading-snug">{r.major}</p>}
         </div>
-        {(r.ib_total || r.sat_total) && (
-          <div className="flex gap-2 shrink-0">
-            {r.ib_total && <ScoreBlock label="IB" value={r.ib_total} />}
-            {r.sat_total && <ScoreBlock label="SAT" value={r.sat_total} />}
-          </div>
-        )}
       </div>
 
-      {chips.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-3">
-          {chips.map(c => (
-            <Badge key={c} color="gray">{c}</Badge>
-          ))}
-        </div>
-      )}
+      <dl className="grid grid-cols-5 mt-3 mb-0 rounded-xl border border-gray-200 bg-gray-50 divide-x divide-gray-200">
+        <Fact label="IB" value={r.ib_total} strong />
+        <Fact label="SAT" value={r.sat_total} strong />
+        <Fact label="결과" value={RESULT_LABELS[r.result] || r.result} className={RESULT_TEXT[r.result]} />
+        <Fact label="입학" value={admissionYear(r)} />
+        <Fact label="과정" value={r.curriculum} />
+      </dl>
 
       {r.detail && (
         <details className="mt-3 text-sm text-gray-700">
@@ -84,7 +89,7 @@ export default function SpecsList({ records }) {
   const router = useRouter();
   const { user, loading } = useAuth();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [showMore, setShowMore] = useState(false);
+  const [openDropdown, setOpenDropdown] = useOpenDropdown();
   const [interested, setInterested] = useState(() => new Set());
   const [interestLoaded, setInterestLoaded] = useState(false);
   const [busyId, setBusyId] = useState(null);
@@ -113,12 +118,40 @@ export default function SpecsList({ records }) {
   }, [user?.id]);
 
   const visible = useMemo(() => filterRecords(records, filters), [records, filters]);
-  const years = useMemo(() => yearOptions(records), [records]);
-  const activeCount = activeFilterCount(filters);
+  const listConfigs = useMemo(
+    () => [
+      { key: 'uni', label: '대학', options: UNIVERSITY_OPTIONS },
+      { key: 'result', label: '결과', options: Object.entries(RESULT_LABELS).map(([value, label]) => ({ value, label })) },
+      { key: 'year', label: '입학 연도', options: yearOptions(records).map(v => ({ value: v, label: v })) },
+      { key: 'curriculum', label: '과정', options: curriculumOptions(records).map(v => ({ value: v, label: v })) },
+    ],
+    [records]
+  );
+  const rangeConfigs = [
+    { key: 'ib', label: 'IB 점수', bounds: IB_BOUNDS, step: 1 },
+    { key: 'sat', label: 'SAT 점수', bounds: SAT_BOUNDS, step: 10 },
+  ];
 
   function setFilter(name, value) {
     setFilters(prev => ({ ...prev, [name]: value }));
-    if (value !== '' && name !== 'q') track('spec_filter_used', { filter: name });
+  }
+
+  function openFilter(name, open) {
+    setOpenDropdown(open ? name : null);
+    if (open) track('spec_filter_used', { filter: name });
+  }
+
+  function toggleOption(name, value) {
+    const list = filters[name];
+    setFilter(name, list.includes(value) ? list.filter(v => v !== value) : [...list, value]);
+  }
+
+  // Chip text once a filter is set: the choices themselves when short.
+  function chipLabel({ key, label, options }) {
+    const chosen = filters[key];
+    if (!chosen.length) return label;
+    if (chosen.length === 1) return options.find(o => o.value === chosen[0])?.label || label;
+    return `${label} (${chosen.length})`;
   }
 
   async function toggleInterest(recordId) {
@@ -151,6 +184,60 @@ export default function SpecsList({ records }) {
     }
   }
 
+  function renderListFilter(config) {
+    const { key, label, options } = config;
+    return (
+      <div key={key} className="shrink-0">
+        <FilterDropdown
+          label={label}
+          chipLabel={chipLabel(config)}
+          active={filters[key].length > 0}
+          isOpen={openDropdown === key}
+          onOpenChange={open => openFilter(key, open)}
+          onClear={() => setFilter(key, [])}
+          renderBody={variant => (
+            <FilterOptions
+              options={options}
+              selected={filters[key]}
+              onToggle={value => toggleOption(key, value)}
+              scrollClass={variant === 'desktop' ? 'max-h-80' : 'max-h-[50vh]'}
+            />
+          )}
+        />
+      </div>
+    );
+  }
+
+  function renderRangeFilter({ key, label, bounds, step }) {
+    const range = filters[key];
+    const active = isRangeActive(range, bounds);
+    const [lo, hi] = range;
+    const summary = lo <= bounds[0] ? `${hi} 이하` : hi >= bounds[1] ? `${lo} 이상` : `${lo}–${hi}`;
+    return (
+      <div key={key} className="shrink-0">
+        <FilterDropdown
+          label={label}
+          chipLabel={active ? `${label.split(' ')[0]} ${summary}` : label}
+          active={active}
+          isOpen={openDropdown === key}
+          onOpenChange={open => openFilter(key, open)}
+          onClear={() => setFilter(key, bounds)}
+          renderBody={() => (
+            <RangeSlider
+              min={bounds[0]}
+              max={bounds[1]}
+              step={step}
+              value={range}
+              onChange={value => setFilter(key, value)}
+              format={value => (value === bounds[0] ? `${value} 이하` : `${value}`)}
+              caption={label}
+            />
+          )}
+        />
+      </div>
+    );
+  }
+
   return (
     <>
       <Input
@@ -162,53 +249,22 @@ export default function SpecsList({ records }) {
         wrapperClassName="mb-3"
       />
 
-      <div className="flex flex-wrap gap-2 mb-3">
-        {UNIVERSITY_GROUPS.map(g => (
-          <Chip key={g.key} selected={filters.group === g.key} onClick={() => setFilter('group', filters.group === g.key ? '' : g.key)}>
-            {g.label}
-          </Chip>
-        ))}
-        <Chip soft selected={showMore} onClick={() => setShowMore(v => !v)}>
-          상세 필터
-        </Chip>
-      </div>
-
-      {showMore && (
-        <div className={cardClasses({ className: 'p-4 mb-3 grid grid-cols-2 gap-3' })}>
-          <Select label="결과" value={filters.result} onChange={e => setFilter('result', e.target.value)}>
-            <option value="">전체</option>
-            {Object.entries(RESULT_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </Select>
-          <Select label="커리큘럼" value={filters.curriculum} onChange={e => setFilter('curriculum', e.target.value)}>
-            <option value="">전체</option>
-            <option value="IB">IB</option>
-            <option value="SAT">SAT</option>
-            <option value="AP">AP</option>
-          </Select>
-          <Select label="입학 연도" value={filters.year} onChange={e => setFilter('year', e.target.value)}>
-            <option value="">전체</option>
-            {years.map(y => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </Select>
-          <div />
-          <Input label="SAT 최소" type="number" inputMode="numeric" min="400" max="1600" value={filters.satMin} onChange={e => setFilter('satMin', e.target.value)} />
-          <Input label="SAT 최대" type="number" inputMode="numeric" min="400" max="1600" value={filters.satMax} onChange={e => setFilter('satMax', e.target.value)} />
-          <Input label="IB 최소" type="number" inputMode="numeric" min="24" max="45" value={filters.ibMin} onChange={e => setFilter('ibMin', e.target.value)} />
-          <Input label="IB 최대" type="number" inputMode="numeric" min="24" max="45" value={filters.ibMax} onChange={e => setFilter('ibMax', e.target.value)} />
-        </div>
-      )}
-
-      <div className="flex items-center justify-between mb-3 text-sm text-gray-500">
-        <span>{visible.length}건</span>
-        {activeCount > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
+      <FilterRow>
+        {listConfigs.slice(0, 2).map(renderListFilter)}
+        {rangeConfigs.map(renderRangeFilter)}
+        {listConfigs.slice(2).map(renderListFilter)}
+        {hasActiveFilters(filters) && (
+          <button
+            type="button"
+            onClick={() => setFilters(EMPTY_FILTERS)}
+            className="shrink-0 whitespace-nowrap text-sm text-gray-500 hover:text-red-500 transition-colors ml-1 pr-4 sm:pr-0"
+          >
             필터 초기화
-          </Button>
+          </button>
         )}
-      </div>
+      </FilterRow>
+
+      <p className="text-xs text-gray-500 mt-0 mb-2 px-1">{visible.length}건</p>
 
       {error && <Notice color="red" compact className="mb-3">{error}</Notice>}
 

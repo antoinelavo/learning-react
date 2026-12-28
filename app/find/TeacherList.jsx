@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import TeacherCard from '@/components/TeacherCard';
 import { supabase } from '@/lib/supabase';
-import Slider from 'rc-slider';
-import 'rc-slider/assets/index.css';
-import { Button, Input, buttonClasses, chipClasses, SkeletonGroup, Skeleton } from '@/components/ui';
+import { FilterDropdown, FilterOptions, FilterRow, RangeSlider, useOpenDropdown } from '@/components/FilterDropdown.client';
+import { Input, buttonClasses, chipClasses, SkeletonGroup, Skeleton } from '@/components/ui';
 import { TEACHER_PUBLIC_COLUMNS } from '@/lib/teacherColumns';
 import {
   SORT_OPTIONS,
@@ -30,120 +29,6 @@ const RATE_MAX = 15;
 
 function formatRate(value) {
   return value >= RATE_MAX ? `${RATE_MAX}만원+` : `${value}만원`;
-}
-
-function CheckIcon() {
-  return (
-    <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-    </svg>
-  );
-}
-
-function FilterOptions({ options, selected, onToggle, scrollClass }) {
-  return (
-    <div className={`flex flex-col gap-1 overflow-y-auto ${scrollClass}`}>
-      {options.map(({ label, value }) => {
-        const active = selected.includes(value);
-        return (
-          <button
-            key={label}
-            type="button"
-            onClick={() => onToggle(value)}
-            className={`flex items-center justify-between w-full min-h-[48px] px-4 py-3 rounded-xl text-base text-left transition-colors ${
-              active ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-gray-800 hover:bg-gray-50'
-            }`}
-          >
-            {label}
-            {active && <CheckIcon />}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// Filter chip that opens a dropdown on desktop and a bottom sheet on mobile.
-// Changes apply immediately; 완료 / the backdrop just close.
-function FilterDropdown({ label, chipLabel, active, isOpen, onOpenChange, onClear, renderBody }) {
-
-  // Lock page scroll behind the mobile sheet.
-  useEffect(() => {
-    if (!isOpen || !window.matchMedia('(max-width: 639px)').matches) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [isOpen]);
-
-  return (
-    <div className="relative filter-dropdown">
-      <button
-        type="button"
-        onClick={() => onOpenChange(!isOpen)}
-        className={chipClasses({ selected: active, soft: true, compact: true })}
-      >
-        {chipLabel}
-        <svg className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-
-      {isOpen && (
-        <>
-          {/* Desktop dropdown */}
-          <div className="hidden sm:block absolute z-30 top-full left-0 mt-2 w-64 bg-white border border-gray-200 rounded-2xl shadow-lg p-2">
-            {renderBody('desktop')}
-          </div>
-
-          {/* Mobile bottom sheet */}
-          <div className="sm:hidden fixed inset-0 z-[1100] flex flex-col justify-end">
-            <div className="absolute inset-0 bg-black/40" onClick={() => onOpenChange(false)} aria-hidden="true" />
-            <div
-              role="dialog"
-              aria-label={label}
-              className="filter-dropdown relative bg-white rounded-t-3xl shadow-xl px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] animate-slide-up"
-            >
-              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-gray-300" aria-hidden="true" />
-              <h3 className="text-lg font-bold text-gray-900 mt-0 mb-3 px-1">{label}</h3>
-              {renderBody('mobile')}
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                <Button variant="secondary" onClick={onClear} disabled={!active}>초기화</Button>
-                <Button onClick={() => onOpenChange(false)}>완료</Button>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function RateSlider({ value, onChange }) {
-  return (
-    <div className="px-3 pt-4 pb-2">
-      <div className="px-2">
-        <Slider
-          range
-          min={RATE_MIN}
-          max={RATE_MAX}
-          step={1}
-          value={value}
-          onChange={onChange}
-          allowCross={false}
-          trackStyle={[{ backgroundColor: '#2686D1', height: 6 }]}
-          railStyle={{ backgroundColor: '#e5e7eb', height: 6 }}
-          handleStyle={[
-            { borderColor: '#2686D1', backgroundColor: '#fff', width: 24, height: 24, marginTop: -9, opacity: 1 },
-            { borderColor: '#2686D1', backgroundColor: '#fff', width: 24, height: 24, marginTop: -9, opacity: 1 },
-          ]}
-        />
-      </div>
-      <p className="text-center text-base font-semibold text-blue-700 mt-5 mb-1">
-        {formatRate(value[0])} – {formatRate(value[1])}
-      </p>
-      <p className="text-center text-xs text-gray-400 m-0">시간당 수업료</p>
-    </div>
-  );
 }
 
 function QuestionCta() {
@@ -201,37 +86,11 @@ export default function TeacherList() {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ subjects: [], lessonTypes: [], genders: [], ib: [] });
   const [subjectOptions, setSubjectOptions] = useState([]);
-  const [openDropdown, setOpenDropdown] = useState(null);
+  const [openDropdown, setOpenDropdown] = useOpenDropdown();
   const [search, setSearch] = useState('');
   const [rateRange, setRateRange] = useState([RATE_MIN, RATE_MAX]);
   const [recentOnly, setRecentOnly] = useState(false);
   const [sort, setSort] = useState('recommended');
-  const [showChipFade, setShowChipFade] = useState(false);
-  const containerRef = useRef(null);
-
-  // Show the right-edge fade only while more chips are off-screen.
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const update = () => setShowChipFade(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
-    update();
-    el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      el.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-    // Chip labels change width as filters are set, so re-check then too.
-  }, [loading, filters, rateRange, search, recentOnly, sort]);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    function handleClick(e) {
-      if (!e.target.closest('.filter-dropdown')) setOpenDropdown(null);
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
 
   function toggleFilter(category, value) {
     setFilters(prev => {
@@ -380,12 +239,7 @@ export default function TeacherList() {
         />
       </div>
 
-      {/* Filter bar: one swipeable row on phones, wrapping on desktop */}
-      <div className="relative mb-4">
-        <div
-          ref={containerRef}
-          className="flex items-center gap-1 sm:gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+      <FilterRow>
           {filterConfigs.map(({ key, label, options }) => (
             <div key={key} className="shrink-0">
               <FilterDropdown
@@ -415,7 +269,9 @@ export default function TeacherList() {
               isOpen={openDropdown === 'rate'}
               onOpenChange={open => setOpenDropdown(open ? 'rate' : null)}
               onClear={() => setRateRange([RATE_MIN, RATE_MAX])}
-              renderBody={() => <RateSlider value={rateRange} onChange={setRateRange} />}
+              renderBody={() => (
+                <RangeSlider min={RATE_MIN} max={RATE_MAX} value={rateRange} onChange={setRateRange} format={formatRate} caption="시간당 수업료" />
+              )}
             />
           </div>
 
@@ -452,11 +308,7 @@ export default function TeacherList() {
               필터 초기화
             </button>
           )}
-        </div>
-        {showChipFade && (
-          <div className="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-gray-50 to-transparent" aria-hidden="true" />
-        )}
-      </div>
+      </FilterRow>
 
       {/* Results */}
       {loading ? (

@@ -1,1 +1,62 @@
-{}
+{
+  "서울대학교": {
+    "file": "seoul-national-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Seoul_national_university_emblem.svg"
+  },
+  "연세대학교": {
+    "file": "yonsei-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:YonseiUniversityEmblem.svg"
+  },
+  "고려대학교": {
+    "file": "korea-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Korea_University_Global_Symbol.svg"
+  },
+  "KAIST": {
+    "file": "kaist.png",
+    "source": "https://commons.wikimedia.org/wiki/File:KAIST_logo.svg"
+  },
+  "POSTECH": {
+    "file": "pohang-university-of-science-and-technology.png",
+    "source": "https://en.wikipedia.org/wiki/File:POSTECH_emblem.svg"
+  },
+  "성균관대학교": {
+    "file": "sungkyunkwan-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Sungkyunkwan_University_seal.svg"
+  },
+  "한양대학교": {
+    "file": "hanyang-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Hanyang_University_new_UI.svg"
+  },
+  "가톨릭대학교": {
+    "file": "catholic-university-of-korea.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Catholic_University_of_Korea_logo.svg"
+  },
+  "건국대학교": {
+    "file": "konkuk-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Konkuk_University_logo.svg"
+  },
+  "덕성여자대학교": {
+    "file": "duksung-women-s-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Duksung_Women%27s_University_logo.svg"
+  },
+  "동국대학교": {
+    "file": "dongguk-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Dongguk_University_logo.svg"
+  },
+  "경희대학교": {
+    "file": "kyung-hee-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Kyung_Hee_University_emblem.png"
+  },
+  "부산대학교": {
+    "file": "pusan-national-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Pusan_National_University_logo.svg"
+  },
+  "서강대학교": {
+    "file": "sogang-university.png",
+    "source": "https://en.wikipedia.org/wiki/File:Sogang_University_emblem.png"
+  },
+  "순천향대학교": {
+    "file": "soonchunhyang-university.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Soonchunhyang_University_logo.jpg"
+  }
+}

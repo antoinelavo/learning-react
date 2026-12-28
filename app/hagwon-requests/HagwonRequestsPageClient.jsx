@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import RequestBoardHeader from '@/components/RequestBoardHeader';
+import RequestListSkeleton from '@/components/RequestListSkeleton';
 import HagwonNewsletterPopup from '@/components/HagwonNewsletterPopup';
 import { Input, Button, choiceClasses, cardClasses, Badge, Notice } from '@/components/ui';
 import { HAGWON_REQUEST_PUBLIC_COLUMNS, hashPassword } from '@/lib/requestColumns';
@@ -224,7 +225,7 @@ export default function HagwonRequestsPageClient() {
       <section>
         <div className="flex items-baseline justify-between mb-3">
           <h2 className="text-lg font-semibold">최근 학원 요청</h2>
-          <span className="text-xs text-gray-500">오래된 글은 자동 삭제 · 총 {requests.length}건</span>
+          <span className="text-xs text-gray-500">오래된 글은 자동 삭제 · 총 {loading ? '-' : requests.length}건</span>
         </div>
 
         {error && (
@@ -234,7 +235,7 @@ export default function HagwonRequestsPageClient() {
         )}
 
         {loading ? (
-          <p className="text-sm text-gray-600">학원 요청을 불러오는 중입니다…</p>
+          <RequestListSkeleton />
         ) : requests.length === 0 ? (
           <p className="text-sm text-gray-600">
             아직 등록된 학원 요청이 없습니다.
@@ -620,7 +621,7 @@ export default function HagwonRequestsPageClient() {
                   </Button>
                   <Button
                     onClick={handleSaveStatus}
-                    disabled={saving}
+                    loading={saving}
                     className="flex-1"
                   >
                     {saving ? '저장 중...' : '저장하기'}

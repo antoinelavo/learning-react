@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge, Button, Card, InfoTip } from '@/components/ui';
+import { Badge, Button, Card, InfoTip, SkeletonGroup, Skeleton } from '@/components/ui';
 import EmailNotificationToggle from '@/components/chat/EmailNotificationToggle.client';
 import { useChat } from '@/contexts/ChatContext';
 import { getConversationsWithParticipants } from '@/lib/chat/chatClient';
@@ -90,7 +90,14 @@ function ChatsCard({ user }) {
         메시지
       </SectionTitle>
       {conversations === null ? (
-        <p className="text-sm text-gray-500 m-0">불러오는 중...</p>
+        <SkeletonGroup className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i}>
+              <Skeleton className="h-4 w-24 mb-2" />
+              <Skeleton className="h-3 w-2/3 bg-gray-100" />
+            </div>
+          ))}
+        </SkeletonGroup>
       ) : conversations.length === 0 ? (
         <div className="text-sm text-gray-600">
           <p className="m-0 mb-3">아직 대화가 없습니다.</p>
@@ -156,11 +163,6 @@ export default function StudentHub({ user, onLogout, onDelete }) {
             <Button key={s.href} href={s.href} variant="secondary" size="sm">{s.label}</Button>
           ))}
         </div>
-      </Card>
-
-      <Card padding="sm">
-        <SectionTitle>커뮤니티</SectionTitle>
-        <Button href="/community/me" variant="secondary" size="sm">내 활동 보기</Button>
       </Card>
 
       <Card padding="sm">

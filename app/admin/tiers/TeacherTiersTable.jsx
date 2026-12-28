@@ -8,7 +8,7 @@ import { Input, cardClasses, Badge, Notice } from '@/components/ui';
 import { teacherProfilePath } from '@/lib/teacherProfile';
 
 // Toggle switch: on (파란색) = 플러스, off (회색) = 무료. Mirrors
-// app/admin/payments/PaymentRequestsTable.jsx's StatusSwitch.
+// the on/off switches elsewhere in the admin area.
 function TierSwitch({ checked, disabled, busy, onClick }) {
   return (
     <button

@@ -5,54 +5,77 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { takeReturnPath } from '@/lib/postLoginRedirect';
-import { Input, Button } from '@/components/ui';
+import { Input, Button, Notice, Spinner } from '@/components/ui';
+
+const LOGIN_ERROR_MESSAGES = {
+  invalid_credentials: '이메일 또는 비밀번호가 올바르지 않습니다.',
+  email_not_confirmed: '이메일 인증이 완료되지 않았습니다. 받은 편지함의 인증 메일을 확인해 주세요.',
+  over_request_rate_limit: '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+};
+const LOGIN_ERROR_FALLBACK = '로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [oauthProvider, setOauthProvider] = useState(null);
+
+  // Coming back from the provider's page can restore this one from the
+  // back/forward cache with the spinner still on.
+  useEffect(() => {
+    const reset = () => setOauthProvider(null);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   // Listen for OAuth callbacks or session changes
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (session?.user) {
-          const userId = session.user.id;
-            
-        await supabase
-          .from('users')
-          .upsert({ id: userId }, { onConflict: ['id'] });
+    const redirectSignedInUser = async (userId) => {
+      await supabase
+        .from('users')
+        .upsert({ id: userId }, { onConflict: ['id'] });
 
-          // fetch role/status
-          const { data: userData, error } = await supabase
-            .from('users')
-            .select('role, status')
-            .eq('id', userId)
-            .maybeSingle();
+      // fetch role/status
+      const { data: userData, error } = await supabase
+        .from('users')
+        .select('role, status')
+        .eq('id', userId)
+        .maybeSingle();
 
-          if (error) {
-            alert('Error retrieving user data: ' + error.message);
-            return;
-          }
-          if (userData?.status === 'deleted') {
-            alert('삭제된 계정입니다. 이 계정으로 로그인하실 수 없습니다.');
-            await supabase.auth.signOut();
-            return;
-          }
-
-          const { role } = userData;
-
-          const returnPath = takeReturnPath();
-          if (returnPath) {
-            router.replace(returnPath);
-          } else if (role === 'teacher') {
-            router.replace('/apply');
-          } else {
-            router.replace('/find');
-          }
-        }
+      if (error) {
+        setSubmitting(false);
+        alert('Error retrieving user data: ' + error.message);
+        return;
       }
-    );
+      if (userData?.status === 'deleted') {
+        setSubmitting(false);
+        alert('삭제된 계정입니다. 이 계정으로 로그인하실 수 없습니다.');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      const { role } = userData;
+
+      const returnPath = takeReturnPath();
+      if (returnPath) {
+        router.replace(returnPath);
+      } else if (role === 'teacher') {
+        router.replace('/apply');
+      } else {
+        router.replace('/find');
+      }
+    };
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      // supabase-js can run this callback while holding its auth lock, so a
+      // Supabase call awaited here never returns and every later request hangs.
+      // setTimeout runs the queries after the callback has returned.
+      if (session?.user) {
+        setTimeout(() => redirectSignedInUser(session.user.id), 0);
+      }
+    });
     return () => {
       listener.subscription.unsubscribe();
     };
@@ -61,16 +84,20 @@ export default function LoginPage() {
   // Email/password login
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setLoginError('');
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     if (error) {
-      alert('Login failed: ' + error.message);
+      setSubmitting(false);
+      setLoginError(LOGIN_ERROR_MESSAGES[error.code] || LOGIN_ERROR_FALLBACK);
       return;
     }
     if (!data.user) {
-      alert('No user session found.');
+      setSubmitting(false);
+      setLoginError(LOGIN_ERROR_FALLBACK);
       return;
     }
     // onAuthStateChange will catch and redirect
@@ -78,6 +105,7 @@ export default function LoginPage() {
 
   // OAuth handlers
   const handleOAuth = async (provider) => {
+    setOauthProvider(provider);
     const redirectTo = process.env.NEXT_PUBLIC_APP_URL + '/auth/callback';
         
     const { error } = await supabase.auth.signInWithOAuth({
@@ -85,6 +113,7 @@ export default function LoginPage() {
       options: { redirectTo },
     });
     if (error) {
+      setOauthProvider(null);
       alert(`${provider} 로그인 오류: ` + error.message);
     }
   };
@@ -94,11 +123,31 @@ export default function LoginPage() {
       <h1 className="text-3xl font-semibold">로그인</h1>
 
       <div className="flex flex-col w-full max-w-sm gap-4 items-center">
-        <button onClick={() => handleOAuth('kakao')}>
+        <button
+          onClick={() => handleOAuth('kakao')}
+          disabled={Boolean(oauthProvider)}
+          aria-busy={oauthProvider === 'kakao' || undefined}
+          className="relative disabled:opacity-60"
+        >
           <img src="/images/social/kakao.svg" alt="카카오 로그인" className="shadow-lg rounded-xl"/>
+          {oauthProvider === 'kakao' && (
+            <span className="absolute inset-y-0 right-4 flex items-center">
+              <Spinner />
+            </span>
+          )}
         </button>
-        <button onClick={() => handleOAuth('google')}>
+        <button
+          onClick={() => handleOAuth('google')}
+          disabled={Boolean(oauthProvider)}
+          aria-busy={oauthProvider === 'google' || undefined}
+          className="relative disabled:opacity-60"
+        >
           <img src="/images/social/google.svg" alt="구글 로그인" className="shadow-lg rounded-xl"/>
+          {oauthProvider === 'google' && (
+            <span className="absolute inset-y-0 right-4 flex items-center">
+              <Spinner />
+            </span>
+          )}
         </button>
       </div>
 
@@ -124,8 +173,15 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
 
+        {loginError && (
+          <Notice color="red" compact role="alert">
+            {loginError}
+          </Notice>
+        )}
+
         <Button
           type="submit"
+          loading={submitting}
           fullWidth
         >
           로그인

@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
 
         <Button
           type="submit"
-          disabled={loading}
+          loading={loading}
           fullWidth
         >
           {loading ? '변경 중...' : '비밀번호 변경'}

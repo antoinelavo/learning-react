@@ -166,7 +166,7 @@ export default function ApplyPage() {
       IB: formData.ib_status === 'O',
       preferred_lesson_time: formData.preferred_lesson_time || null,
       school: formData.school || null,
-      student_id_number: formData.student_id_number || null,
+      student_id_number: formData.student_id_number.trim(),
       age: formData.age ? Number(formData.age) : null,
       gender: formData.gender || null,
       shortintroduction: formData.shortintroduction || null,
@@ -246,7 +246,8 @@ export default function ApplyPage() {
   <div className={cardClasses({ className: 'flex flex-col mt-6 p-[1em] max-w-4xl mx-auto mb-[3em]' })}>
 
     <div className="max-w-4xl mx-auto p-0 mb-[3em]">
-      <h1 className="text-3xl font-bold mb-6 text-center">IB Master 선생님 지원하기</h1>
+      <h1 className="text-3xl font-bold mb-2 text-center">IB Master 선생님 지원하기</h1>
+      <p className="text-sm text-gray-500 mb-6 text-center">* 표시는 필수 항목입니다.</p>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
         {/* 이름 */}
         <div>
@@ -396,9 +397,12 @@ export default function ApplyPage() {
           <Input
             type="text"
             id="student_id_number"
-            {...register('student_id_number', {required: true})}
+            {...register('student_id_number', { validate: (value) => value.trim() !== '' })}
             placeholder="예: 21, 23"
           />
+          {errors.student_id_number && (
+            <p className="text-red-500 text-sm mt-1">학번을 입력해주세요.</p>
+          )}
         </div>
 
         {/* age */}
@@ -564,7 +568,7 @@ export default function ApplyPage() {
         {/* submit */}
         <Button
           type="submit"
-          disabled={isSubmitting}
+          loading={isSubmitting}
           fullWidth
         >
           {isSubmitting ? '제출 중...' : '제출하기'}

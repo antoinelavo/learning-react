@@ -37,11 +37,7 @@ async function logImpression(hagwonName) {
     },
   });
 
-  if (error) {
-    console.error('❌ Failed to insert impression event:', error);
-  } else {
-    console.log('👁️ Logged impression for:', hagwonName);
-  }
+  if (error) console.error('❌ Failed to insert impression event:', error);
 }
 
 async function logContactClick({ hagwonName, contactType }) {
@@ -69,11 +65,7 @@ async function logContactClick({ hagwonName, contactType }) {
     },
   });
 
-  if (error) {
-    console.error('❌ Failed to insert page_event:', error);
-  } else {
-    console.log('✅ Tracked contact click:', { hagwonName, contactType });
-  }
+  if (error) console.error('❌ Failed to insert page_event:', error);
 }
 
 async function logExpand({ hagwonName, hasFee, source }) {

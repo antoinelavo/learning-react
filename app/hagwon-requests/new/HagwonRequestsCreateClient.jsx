@@ -706,7 +706,7 @@ export default function HagwonRequestsCreateClient() {
           ) : (
             <Button
               type="submit"
-              disabled={submitting}
+              loading={submitting}
              
             >
               {submitting ? '작성 중...' : '요청 글 올리기'}

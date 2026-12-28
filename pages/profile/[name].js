@@ -4,7 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import ContactButton from './ContactButton';
+import ContactButton from '@/components/ContactButton';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChat } from '@/contexts/ChatContext';
@@ -359,7 +359,7 @@ export default function ProfilePage({ teacher, verified = false }) {
             </div>
 
             <div className="mt-4 md:mt-10 flex flex-col sm:flex-row gap-2">
-              <ContactButton teacherName={teacher.name} contactInfo={teacher.contact_information} />
+              <ContactButton key={teacher.id} teacherId={teacher.id} teacherName={teacher.name} />
               {canMessage && (
                 <Button
                   onClick={handleMessage}

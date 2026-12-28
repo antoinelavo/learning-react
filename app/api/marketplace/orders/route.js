@@ -13,6 +13,9 @@ export async function POST(request) {
     if (auth.response) return auth.response;
     const { user } = auth;
 
+    // Buying stays closed until the marketplace is launched.
+    if (process.env.MARKETPLACE_CHECKOUT !== 'on') return jsonError('checkout_closed', 403);
+
     const storeId = process.env.PORTONE_STORE_ID;
     const channelKey = process.env.PORTONE_CHANNEL_KEY;
     if (!storeId || !channelKey) return jsonError('payment_not_configured', 503);

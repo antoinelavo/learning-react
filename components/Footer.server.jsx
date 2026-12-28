@@ -8,7 +8,6 @@ const columns = [
       { href: '/students', label: '학생 찾기' },
       { href: '/hagwons', label: '학원 찾기' },
       { href: '/sat-hagwons', label: 'SAT 학원' },
-      { href: '/community', label: '커뮤니티' },
     ],
   },
   {

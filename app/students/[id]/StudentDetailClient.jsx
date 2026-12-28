@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { revealStudentJob, getRevealedStudentJobIds, revealsRemaining, getStudentJobContact } from '@/lib/reveal';
 import { STUDENT_JOB_PUBLIC_COLUMNS } from '@/lib/requestColumns';
-import { Button, cardClasses, Notice, Badge } from '@/components/ui';
+import { Button, cardClasses, Notice, Badge, SkeletonGroup, Skeleton } from '@/components/ui';
 
 export default function StudentDetailClient({ studentId }) {
   const router = useRouter();
@@ -135,7 +135,20 @@ export default function StudentDetailClient({ studentId }) {
   if (loading) {
     return (
       <main className="max-w-3xl mx-auto px-4 py-10">
-        <p className="text-center text-sm text-gray-600">불러오는 중입니다…</p>
+        <SkeletonGroup>
+          <Skeleton className="h-4 w-40 mb-4" />
+          <div className={cardClasses({ className: 'p-4 sm:p-6' })}>
+            <div className="flex items-start justify-between gap-3">
+              <Skeleton className="h-6 w-2/3" />
+              <Skeleton className="h-5 w-14 rounded-full" />
+            </div>
+            <Skeleton className="h-3 w-32 mt-3" />
+            <Skeleton className="h-3 w-24 mt-6 bg-gray-100" />
+            <Skeleton className="h-4 w-full mt-6 bg-gray-100" />
+            <Skeleton className="h-4 w-full mt-2 bg-gray-100" />
+            <Skeleton className="h-4 w-1/2 mt-2 bg-gray-100" />
+          </div>
+        </SkeletonGroup>
       </main>
     );
   }
@@ -146,12 +159,9 @@ export default function StudentDetailClient({ studentId }) {
         <Notice color="red" className="mb-4">
           {error}
         </Notice>
-        <button
-          onClick={() => router.push('/students')}
-          className="text-sm text-blue-600 hover:underline"
-        >
+        <Button href="/students" variant="secondary" size="sm">
           학생 게시판으로 돌아가기
-        </button>
+        </Button>
       </main>
     );
   }
@@ -161,9 +171,9 @@ export default function StudentDetailClient({ studentId }) {
       <main className="max-w-3xl mx-auto px-4 py-10">
         <p className="text-center text-sm text-gray-600">해당 학생 요청을 찾을 수 없습니다.</p>
         <div className="mt-4 text-center">
-          <Link href="/students" className="text-sm text-blue-600 hover:underline">
+          <Button href="/students" variant="secondary" size="sm">
             학생 게시판으로 돌아가기
-          </Link>
+          </Button>
         </div>
       </main>
     );
@@ -273,7 +283,7 @@ export default function StudentDetailClient({ studentId }) {
               </p>
               <Button
                 onClick={handleReveal}
-                disabled={revealing}
+                loading={revealing}
                 fullWidth
               >
                 {revealing ? '확인 중...' : '연락처 확인하기'}

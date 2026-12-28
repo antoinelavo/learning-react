@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ADMIN_NAV_GROUPS, isActiveLink } from './adminNav';
 
 // Grouped admin links, shared by the desktop sidebar and the mobile drawer.
-export default function AdminNav({ pendingPlus, onNavigate }) {
+export default function AdminNav({ pendingDeposits, onNavigate }) {
   const pathname = usePathname();
 
   return (
@@ -16,7 +16,7 @@ export default function AdminNav({ pendingPlus, onNavigate }) {
           <ul className="space-y-0.5">
             {group.items.map((item) => {
               const active = isActiveLink(pathname, item);
-              const badge = item.badge === 'pendingPlus' ? pendingPlus : 0;
+              const badge = item.badge === 'pendingDeposits' ? pendingDeposits : 0;
               return (
                 <li key={item.href}>
                   <Link

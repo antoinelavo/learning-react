@@ -19,13 +19,6 @@ export default function DesktopNav() {
   return (
     <nav className="flex justify-center">
       <ul className="menu_items flex gap-1 xl:gap-4 items-center whitespace-nowrap">
-        {/* 커뮤니티 — everyone */}
-        <li className="px-3">
-          <a href="/community" className="text-sm text-black font-normal hover:text-blue-500">
-            커뮤니티
-          </a>
-        </li>
-
         {/* 합격자 스펙 — everyone */}
         <li className="px-3">
           <a href="/specs" className="text-sm text-black font-normal hover:text-blue-500">

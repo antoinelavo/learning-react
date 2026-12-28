@@ -61,7 +61,7 @@ export default function MyPurchases() {
               {o.listing?.slug && (
                 <Button href={`/marketplace/${o.listing.slug}`} variant="secondary" size="sm">자료 보기</Button>
               )}
-              <Button size="sm" onClick={() => download(o.id)} disabled={busyId === o.id}>
+              <Button size="sm" onClick={() => download(o.id)} loading={busyId === o.id}>
                 {busyId === o.id ? '준비 중…' : '내려받기'}
               </Button>
             </div>

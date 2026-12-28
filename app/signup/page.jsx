@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
-import { Input, Select, Button } from '@/components/ui';
+import { Input, Select, Button, Notice } from '@/components/ui';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -40,12 +40,12 @@ export default function SignupPage() {
       return;
     }
     if (availability?.email_taken) {
-      setMessage('Error: 이미 사용 중인 이메일입니다.');
+      setMessage('이미 사용 중인 이메일입니다.');
       setLoading(false);
       return;
     }
     if (availability?.username_taken) {
-      setMessage('Error: 이미 사용 중인 아이디입니다.');
+      setMessage('이미 사용 중인 아이디입니다.');
       setLoading(false);
       return;
     }
@@ -62,7 +62,7 @@ export default function SignupPage() {
 
     if (error) {
       console.error(error);
-      setMessage(`Error: ${error.message}`);
+      setMessage(error.message);
       setLoading(false);
     } else {
       // Redirect on success
@@ -114,9 +114,15 @@ export default function SignupPage() {
           <option value="teacher">선생님</option>
         </Select>
 
+        {message && (
+          <Notice color="red" compact role="alert" className="w-full">
+            {message}
+          </Notice>
+        )}
+
         <Button
           type="submit"
-          disabled={loading}
+          loading={loading}
           fullWidth className="mt-6"
         >
           {loading ? '처리 중…' : '계정 인증 이메일 보내기'}
@@ -130,7 +136,6 @@ export default function SignupPage() {
         </a>
       </p>
 
-      {message && <p className="mt-4 text-red-600">{message}</p>}
     </div>
   );
 }

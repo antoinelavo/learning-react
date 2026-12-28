@@ -15,7 +15,8 @@ import StudentHub from '@/components/dashboard/StudentHub.client';
 // import MyPurchases from '@/components/marketplace/MyPurchases.client';
 // import SellerPanel from '@/components/marketplace/SellerPanel.client';
 import { revealsRemaining } from '@/lib/reveal';
-import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice } from '@/components/ui';
+import { Input, Select, Textarea, Button, Badge, Card, Tabs, Notice, SkeletonGroup, Skeleton, cardClasses } from '@/components/ui';
+import { logPaymentEvent } from '@/lib/paymentEvents';
 
 
 const DEFAULT_PICTURE = 'https://ibmaster.antoinelavo.com/teachers/default.jpg';
@@ -42,6 +43,12 @@ export default function DashboardPage() {
   const tierUpgradeRef = useRef(null);
   const hasResetScrollRef = useRef(false);
 
+  // Step one of the payment funnel (/admin/sales): the pricing tab was opened.
+  const approved = teacher?.status === 'approved';
+  useEffect(() => {
+    if (activeTab === 'pricing' && approved) logPaymentEvent('pricing_viewed');
+  }, [activeTab, approved]);
+
   const formRef = useRef();
 
   const quillLongContainerRef = useRef(null);
@@ -56,6 +63,7 @@ export default function DashboardPage() {
   const [picturePreview, setPicturePreview] = useState(null);
   const pictureInputRef = useRef(null);
   const [saving, setSaving] = useState(false);
+  const [profileFailed, setProfileFailed] = useState(false);
 
   useEffect(() => {
     if (!picturePreview) return;
@@ -89,6 +97,7 @@ export default function DashboardPage() {
           .single();
 
         if (teacherError || !profile) {
+          setProfileFailed(true);
           alert('선생님 정보를 불러오지 못했습니다.');
           return;
         }
@@ -317,7 +326,7 @@ export default function DashboardPage() {
         extra_subject: form['extra-subject'].value,
         preferred_lesson_time: form.preferred_lesson_time.value,
         school: form.school.value,
-        student_id_number: form.student_id_number.value,
+        student_id_number: form.student_id_number.value.trim(),
         age: Number(form.age.value) || null,
         gender: form.gender.value,
         shortintroduction: form.shortintroduction.value,
@@ -354,6 +363,22 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-[1025px] mx-auto pt-4 pb-12 px-4 min-h-screen">
+
+      {(authLoading || (role === 'teacher' && !teacher && !profileFailed)) && (
+        <SkeletonGroup className="max-w-3xl mx-auto space-y-4">
+          <Skeleton className="h-12 rounded-xl" />
+          <div className={cardClasses({ padding: 'lg' })}>
+            <Skeleton className="h-7 w-40 mb-4" />
+            <Skeleton className="h-4 w-56 max-w-full mb-4" />
+            <Skeleton className="h-11 w-32 rounded-xl" />
+          </div>
+          <div className={cardClasses({ padding: 'lg' })}>
+            <Skeleton className="h-5 w-32 mb-4" />
+            <Skeleton className="h-11 w-full rounded-xl mb-3 bg-gray-100" />
+            <Skeleton className="h-11 w-full rounded-xl bg-gray-100" />
+          </div>
+        </SkeletonGroup>
+      )}
 
       {/* Student Section */}
       {role === 'student' && user && (
@@ -550,8 +575,8 @@ export default function DashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block font-medium">학번 (선택)</label>
-                  <Input name="student_id_number" type="text" defaultValue={teacher.student_id_number} className="mt-2" />
+                  <label className="block font-medium">학번 (입학년도) *</label>
+                  <Input name="student_id_number" type="text" defaultValue={teacher.student_id_number} placeholder="예: 21, 23" required pattern=".*\S.*" title="학번을 입력해주세요." className="mt-2" />
                 </div>
 
                 <div>
@@ -604,7 +629,7 @@ export default function DashboardPage() {
                   <Input name="contact_information" type="text" defaultValue={teacher.contact_information} required className="mt-2" />
                 </div>
 
-                <Button type="submit" className="mx-auto" disabled={saving}>{saving ? '저장 중...' : '저장하기'}</Button>
+                <Button type="submit" className="mx-auto" loading={saving}>{saving ? '저장 중...' : '저장하기'}</Button>
               </Card>
                         <div className="mt-8 flex gap-4 w-full">
             <Button onClick={handleLogout} variant="secondary" className="w-1/2">로그아웃</Button>

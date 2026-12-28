@@ -14,7 +14,7 @@ export default function ListingActions({ listing }) {
   const { user, role, loading } = useAuth();
   const { openChatWithTeacher } = useChat();
   const buyer = useBuyerContact();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null); // 'buy' | 'report' | null
   const [message, setMessage] = useState(null);
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState(REPORT_REASONS[0].value);
@@ -31,7 +31,7 @@ export default function ListingActions({ listing }) {
     // pending order is created.
     const contact = buyer.validate();
     if (!contact) return;
-    setBusy(true);
+    setBusy('buy');
     setMessage(null);
     try {
       const result = await startCheckout(listing.id, contact);
@@ -43,7 +43,7 @@ export default function ListingActions({ listing }) {
       const detail = err?.message ? ` (${String(err.message).slice(0, 160)})` : '';
       setMessage({ color: 'red', text: `결제를 시작하지 못했습니다. 잠시 후 다시 시도해주세요.${detail}` });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -61,12 +61,12 @@ export default function ListingActions({ listing }) {
 
   const handleReport = async () => {
     if (!user) return goToLogin();
-    setBusy(true);
+    setBusy('report');
     const { ok, data } = await apiJson('/api/marketplace/reports', {
       method: 'POST',
       body: { listingId: listing.id, reason, detail },
     });
-    setBusy(false);
+    setBusy(null);
     if (ok) {
       setReporting(false);
       setDetail('');
@@ -85,12 +85,12 @@ export default function ListingActions({ listing }) {
         파일을 내려받은 뒤에는 환불할 수 없습니다. 결제 후 7일 이내, 내려받기 전에만 환불이 가능합니다.
       </Notice>
 
-      {!isOwn && user && <BuyerContactFields contact={buyer} disabled={busy} />}
+      {!isOwn && user && <BuyerContactFields contact={buyer} disabled={Boolean(busy)} />}
 
       <div className="flex flex-wrap gap-2">
         {!isOwn && (
-          <Button onClick={handleBuy} disabled={busy || loading} size="lg">
-            {busy ? '처리 중…' : '구매하기'}
+          <Button onClick={handleBuy} disabled={Boolean(busy) || loading} loading={busy === 'buy'} size="lg">
+            {busy === 'buy' ? '처리 중…' : '구매하기'}
           </Button>
         )}
         {canMessage && (
@@ -117,7 +117,7 @@ export default function ListingActions({ listing }) {
             onChange={(e) => setDetail(e.target.value)}
           />
           <div className="flex gap-2">
-            <Button onClick={handleReport} disabled={busy} size="sm">신고 접수</Button>
+            <Button onClick={handleReport} disabled={Boolean(busy)} loading={busy === 'report'} size="sm">신고 접수</Button>
             <Button variant="secondary" size="sm" onClick={() => setReporting(false)}>취소</Button>
           </div>
         </div>

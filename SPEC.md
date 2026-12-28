@@ -1,63 +1,85 @@
-# Spec: 합격자 스펙 v2 (anonymous admission records) and terms update
-
-Replaces the first version of `/specs` (teacher cards with name, photo and profile link) before it launches. PR #127 is reworked, not merged as is.
+# Spec: Live payments with sales and drop-off data
 
 ## Goal
-Phase 0 demand test for a future paid "detailed admissions story" marketplace. `/specs` shows anonymous admission records (university, major, year, result, IB/SAT scores) mined from teacher profiles, centered on the university and score, like Clastify's applicant list. Logged-in users can say they want more details; that interest is recorded (no teacher email for now).
+Take real money safely for 플러스 and premium (card and instant bank transfer), and record every purchase and payment step so sales and drop-off can be analysed.
 
 ## Included
-- **Mining (owner-reviewed, not automatic):**
-  - `scripts/mine-spec-records.mjs` (read-only, re-runnable) reads approved, non-test teacher text (`school`, `shortintroduction`, `longintroduction`, `experience`) and writes a review sheet (CSV in the scratchpad, not committed): one proposed record per university or score found, with the source bio line beside it.
-  - The owner approves or fixes rows. Only approved rows are loaded into the new table, by SQL the owner reviews and runs by hand.
-  - Re-mining later repeats the same steps.
-- **New table `spec_records`** (migration, run by hand by the owner):
-  - Columns: `id uuid pk`, `teacher_id integer` (references `teachers(id)`, on delete cascade), `university text`, `major text null`, `admission_year text null` (for example `2024/2025`), `result text` (`accepted` | `rejected` | `enrolled`), `curriculum text null` (`IB` | `SAT` | `AP` | `A-level` | other), `ib_total int null` (24 to 45), `ib_subjects text null`, `sat_total int null` (400 to 1600), `sat_math int null`, `sat_rv int null`, `detail text null` (verbatim excerpt of the teacher's own bio sentence about this admission), `is_hidden boolean default false`, `created_at timestamptz default now()`.
-  - RLS on with no policies: base table is server-only (admin client). Public read goes through the view below.
-- **View `spec_records_public`:** all columns except `teacher_id` and `is_hidden`; only rows with `is_hidden = false` whose teacher is `approved` and `is_test = false`. Granted to `anon` and `authenticated`.
-- **Page `/specs`** ("합격자 스펙"), ISR (`revalidate = 3600`), reading `spec_records_public`:
-  - **Card (one admission per card):** the university name as the largest text, the result badge (합격 / 불합격 / 진학), the scores (IB total, SAT total) as the second most prominent element, then major, year and curriculum chips. The `detail` excerpt is expandable. A "basics" row holds the common fields; the detail slot holds the excerpt.
-  - **No** teacher name, photo, school-as-identity, profile link, teacher id or any other teacher identifier in the HTML, props, JSON-LD or GA events.
-  - **Search and filters:** university and major text search; university groups (SKY, KAIST/POSTECH, 성균관·한양대, 의약학 계열, overseas); SAT total range; IB total range; admission year; result; curriculum; IB subject. Filtering is client-side (the dataset is small). Empty fields never match a range filter.
-  - Intro text on the page: the records are organized from information teachers published on their profiles.
-  - Metadata, canonical `/specs`, openGraph, and `ItemList` JSON-LD listing only the records (no teacher URLs).
-- **One button** per card, "자세한 합격 스토리 알림 받기", no price:
-  - Logged out: go to login, then return to `/specs`.
-  - Logged in: insert a row in `spec_record_interest` (user + record), then show "신청 완료" and a line "자세한 이야기가 준비되면 이메일로 알려드릴게요"; can be undone. Anon browser client plus RLS (users insert, select and delete only their own rows; admins read all).
-  - No email is sent to teachers for now; this is a plain interest check. A teacher nudge can be added later.
-- **New table `spec_record_interest`:** `user_id uuid` (references `auth.users`), `record_id uuid` (references `spec_records`), `created_at`; primary key (`user_id`, `record_id`).
-- **Opt-out:** `update spec_records set is_hidden = true where teacher_id = <id>` (run by the owner on request); the public view then drops those records. `data/specs-excluded.js` is removed because the page no longer sees teacher ids.
-- **GA events:** `spec_interest_click` (record id only), `spec_filter_used` (filter name).
-- **Navigation and sitemap:** keep the existing nav link and `/specs` entry.
-- **Terms update** (`app/terms/page.js`): reword clause 4 so it no longer says nothing new is collected, and describe the page as records organized from profile information. Clauses 1 and 5 and the dated 부칙 line stay. No announcement.
-- **Remove** the first version's teacher-card UI, the teacher link, the profile pictures and `spec_story_interest` (migration replaced before it is ever run).
+
+### Safe payments
+- The server creates every order and sets the price from one price list (`lib/prices.js`). The browser only says what is being bought.
+- Methods: card (`CARD`), instant transfer (`TRANSFER`), manual bank deposit. One setting, `PAYMENT_METHODS`, chooses which show (default `card,manual_bank`).
+- A database function marks an order paid and turns the product on in one step.
+- `PAYMENT_MODE` (`test` default, `live`). In `test`, card and transfer show only to test teachers. In `live`, a test-channel payment unlocks nothing for real teachers.
+- The real phone number field returns (`USE_PLACEHOLDER_PHONE = false`) and the "test" button wording is removed.
+
+### One record
+- `orders`: one row per purchase attempt, any product, any method.
+- `payment_events`: add-only history (pricing viewed, pay clicked, order created, window closed or failed with reason, paid, turned on, refunded).
+- Marketplace orders are copied into `orders` by a database trigger. Marketplace code keeps its own table.
+- Old records in `payments`, `payment_request` and `successful_payments` are copied into `orders`. The old tables stay as backup and are no longer written.
+
+### Admin page `/admin/sales`
+- Sales by month, product, method and subject, and repeat buyers.
+- Drop-off by step, with failure reasons.
+- Order list: confirm manual deposits (sends the existing upgrade email) and refund.
+- The refund button returns the money through PortOne, removes access, and shows whether the request fits the terms.
+- Replaces `/admin/payments` and `/admin/plus-payments`. Open deposit requests for both products show under 처리 필요 on `/admin`.
+
+### Other
+- Refunds made on PortOne's website are detected and remove access.
+- Marketplace buying is refused unless `MARKETPLACE_CHECKOUT=on` (default off).
+- Delete the unused NicePay code.
+- Update `CLAUDE.md`.
 
 ## Not included
-- Payments, prices, checkout, payouts, seller upload, or a marketplace.
-- A teacher-facing form to enter or edit records. A later spec can add it.
-- Teacher verification or document upload.
-- Opening a chat with the teacher, or any way for a user to contact a teacher or learn who they are.
-- Email to the interested student, and any announcement of the terms change.
-- Privacy policy changes.
-- Automatic publishing of mined rows without the owner's review.
+- Virtual accounts.
+- Marketplace launch, including its failing purchase and email problems.
+- New receipt emails for card or transfer purchases (none are sent today).
+- Changes to prices or legal pages.
+- Tracking outside the payment steps.
 
 ## Rules
-- Site text Korean; code and names English. UI kit and shell `max-w-3xl mx-auto px-4 py-4`; real buttons; phone width works.
-- **Teacher identity never leaves the server.** Not in HTML, JSON, JSON-LD, GA, URLs or the view.
-- Keep `status = 'approved'` and `is_test = false`; never expose email, contact info, bank fields or student ID.
-- `detail` is a verbatim, trimmed excerpt, not a rewrite. Scores are only loaded after the owner approves the row.
-- No payment code touched. **Ask-before-changing areas touched:**
-  - Database: two tables, one view and policies in one new migration, run by hand by the owner (the old `20261221_spec_story_interest.sql` is replaced). The build must not run it.
-  - Legal page: `app/terms/page.js`, as the owner asked. Note: Article 3 promises notice of amendments, so a silent change may be hard to enforce.
-- The page, the migration and the terms change ship together.
-- **Success bar (4 weeks after launch):** at least 50 rows in `spec_record_interest` from at least 25 distinct users (`select count(*), count(distinct user_id) from spec_record_interest`). If not met, keep the page for SEO only and do not build the paid marketplace.
+
+### Prices and refunds
+- 플러스 ₩9,000. Premium per month: 1 subject ₩5,000, 2 ₩10,000, 3 ₩12,000, 4 or more ₩4,000 each. 1 to 12 months, at most ₩60,000 per payment, 5 spots per subject, only the teacher's own subjects. Same as today.
+- Terms check: 플러스 is within 7 days and fewer than 3 contacts viewed since payment. Premium is within 7 days. The admin can still refund outside this after a warning.
+- A full refund removes only what that order gave (플러스 stays if another paid order covers it). A partial refund is recorded and access stays.
+- If the premium spot is gone after payment, refund automatically (as today).
+
+### Data
+- No IP address, phone number or card details are stored.
+- Teachers can read their own orders. Only admins can read history and all orders.
+- Test accounts are left out of the numbers.
+- Unpaid orders count as drop-off after 1 day (card, transfer) or 7 days (manual deposit).
+- Months are counted in Korea time.
+
+### Site text and approvals
+- Button wording: 카드 결제, 실시간 계좌이체, 무통장 입금.
+- Marketplace refusal message: 자료 마켓 결제는 준비 중입니다.
+- This changes payment code and the database ("Ask before changing"). Approving this spec approves both.
+- Claude writes the two migration files and never runs them.
+
+## Go-live order (owner)
+1. Run migration 1 in Supabase (new tables, functions, copy of old records).
+2. Merge and deploy.
+3. Run migration 2 (copies anything recorded in between, stops browser writes to the old tables).
+4. In Vercel set the live `PORTONE_CHANNEL_KEY`, `PAYMENT_MODE=live` and `PAYMENT_METHODS`; register the live webhook (`/api/portone/webhook`) in PortOne; redeploy. Add `transfer` only after KG Inicis confirms it, then remove `manual_bank`.
+5. Make one real ₩9,000 purchase and refund it.
 
 ## Done when
-- [x] `supabase/migrations/` has the new migration with `spec_records`, `spec_record_interest`, the `spec_records_public` view and the RLS policies, and the old `20261221_spec_story_interest.sql` is gone (not run by the build).
-- [ ] A review sheet of mined records exists, each row with its source bio line, and the owner has approved rows before any load SQL is produced.
-- [x] `/specs` shows one card per record with the university and scores as the most prominent text, result and chips, and an expandable detail excerpt.
-- [x] No teacher name, photo, link, id or school-as-identity appears anywhere on the page, in its props, JSON-LD or GA events (checked by searching the rendered HTML).
-- [x] The filters work: text search, university group, SAT range, IB range, year, result, curriculum, IB subject; empty values never match a range.
-- [ ] The single button works logged out (login, return) and logged in (record, confirmation, undo); no price is shown.
-- [x] The page states that records are organized from teacher-published profile information.
-- [x] `app/terms/page.js` has the reworded clause 4, clauses 1 and 5, and the dated 부칙 line.
+
+### Money
+- [x] An amount sent by the browser is ignored; each order's amount matches the price list.
+- [x] A test-channel payment by a real teacher unlocks nothing.
+- [x] If turning the product on fails, nothing is half-saved and a retry turns it on.
+- [x] The same payment reported twice turns the product on once.
+- [x] A refund returns the money and removes only that order's access.
+
+### Data
+- [x] Each purchase step appears in the history, and history rows cannot be edited or deleted.
+- [x] Copied old records match the old counts and sums.
+
+### Site
+- [x] `/admin/sales` shows the numbers and orders, returns nothing to non-admins and fits 375px.
+- [x] Marketplace buying is refused by default.
 - [x] `npm run build` passes.

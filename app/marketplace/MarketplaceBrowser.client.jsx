@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { Badge, Chip, Select, Notice, cardClasses } from '@/components/ui';
+import { Badge, Chip, Select, Notice, cardClasses, SkeletonGroup, Skeleton } from '@/components/ui';
 import { DOC_TYPES, LEVELS, SUBJECTS, docTypeLabel, formatKrw } from '@/lib/marketplace';
 
 const PRICE_RANGES = [
@@ -85,7 +85,20 @@ export default function MarketplaceBrowser() {
       </div>
 
       {failed && <Notice color="red">자료를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</Notice>}
-      {!failed && listings === null && <p className="text-center text-gray-500 py-10">불러오는 중…</p>}
+      {!failed && listings === null && (
+        <SkeletonGroup className="grid gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`${cardClasses({ padding: 'sm' })} flex gap-4`}>
+              <Skeleton className="w-20 h-28 sm:w-24 sm:h-32 rounded-lg flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <Skeleton className="h-5 w-32 rounded-full mb-3" />
+                <Skeleton className="h-5 w-3/4 mb-2" />
+                <Skeleton className="h-3 w-1/3 bg-gray-100" />
+              </div>
+            </div>
+          ))}
+        </SkeletonGroup>
+      )}
       {listings && visible.length === 0 && (
         <Notice color="gray" className="text-center">
           {listings.length === 0 ? '아직 등록된 자료가 없습니다.' : '조건에 맞는 자료가 없습니다.'}

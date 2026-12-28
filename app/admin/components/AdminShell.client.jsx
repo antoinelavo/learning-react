@@ -6,7 +6,7 @@ import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '@/contexts/AuthContext';
 import { cardClasses } from '@/components/ui';
 import AdminNav from './AdminNav.client';
-import usePendingPlusCount from './usePendingPlusCount';
+import usePendingDepositCount from './usePendingDepositCount';
 import { findActiveItem } from './adminNav';
 
 // Sidebar (desktop) and top bar + drawer (mobile) around every admin page.
@@ -17,7 +17,7 @@ export default function AdminShell({ children }) {
   const { role, loading } = useAuth();
   const isAdmin = !loading && role === 'admin';
   const pathname = usePathname();
-  const pendingPlus = usePendingPlusCount(isAdmin) ?? 0;
+  const pendingDeposits = usePendingDepositCount(isAdmin) ?? 0;
 
   const [open, setOpen] = useState(false);
   const closeButtonRef = useRef(null);
@@ -71,7 +71,7 @@ export default function AdminShell({ children }) {
             'hidden lg:block w-56 shrink-0 p-3 sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto',
         })}
       >
-        <AdminNav pendingPlus={pendingPlus} />
+        <AdminNav pendingDeposits={pendingDeposits} />
       </aside>
 
       {/* Mobile drawer */}
@@ -107,7 +107,7 @@ export default function AdminShell({ children }) {
               <XMarkIcon className="h-5 w-5" />
             </button>
           </div>
-          <AdminNav pendingPlus={pendingPlus} onNavigate={() => setOpen(false)} />
+          <AdminNav pendingDeposits={pendingDeposits} onNavigate={() => setOpen(false)} />
         </div>
       </div>
 

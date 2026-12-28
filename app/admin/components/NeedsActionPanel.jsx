@@ -5,7 +5,7 @@ import { formatStat } from './formatStat';
 
 // Things waiting for the admin. `null` counts are unknown (loading or failed),
 // so the all-clear message only shows once both are known to be 0.
-export default function NeedsActionPanel({ pendingTeachers, pendingPlus }) {
+export default function NeedsActionPanel({ pendingTeachers, pendingDeposits }) {
   const items = [
     {
       key: 'teachers',
@@ -14,10 +14,10 @@ export default function NeedsActionPanel({ pendingTeachers, pendingPlus }) {
       href: '#teacher-approvals',
     },
     {
-      key: 'plus',
-      label: '플러스 결제 요청',
-      count: pendingPlus,
-      href: '/admin/plus-payments',
+      key: 'deposits',
+      label: '입금 확인 대기',
+      count: pendingDeposits,
+      href: '/admin/sales',
     },
   ];
   const allClear = items.every((item) => item.count === 0);

@@ -162,7 +162,7 @@ export default function ListingForm({ listing, onDone, onCancel }) {
 
       {error && <Notice color="red" compact>{error}</Notice>}
       <div className="flex gap-2">
-        <Button type="submit" disabled={busy || !form.declaration}>{busy ? '올리는 중…' : editing ? '수정 제출' : '심사 요청'}</Button>
+        <Button type="submit" disabled={!form.declaration} loading={busy}>{busy ? '올리는 중…' : editing ? '수정 제출' : '심사 요청'}</Button>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>취소</Button>
       </div>
     </form>

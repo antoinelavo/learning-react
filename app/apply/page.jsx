@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { authFetch } from '@/lib/authFetch';
 import { resizeImage } from '@/lib/resizeImage';
 import { useForm } from 'react-hook-form';
-import { Input, Select, Textarea, Button, cardClasses } from '@/components/ui';
+import { Input, Select, Textarea, Button, cardClasses, SkeletonGroup, Skeleton } from '@/components/ui';
 
 export default function ApplyPage() {
   const router = useRouter();
@@ -223,7 +223,20 @@ export default function ApplyPage() {
   };
 
     if (loading) {
-    return <p className="text-center mt-10">Loading...</p>;
+    return (
+      <SkeletonGroup className={cardClasses({ className: 'mt-6 p-[1em] max-w-4xl mx-auto mb-[3em] min-h-[80dvh]' })}>
+        <Skeleton className="h-8 w-3/4 max-w-sm mx-auto mb-3" />
+        <Skeleton className="h-4 w-40 mx-auto mb-10 bg-gray-100" />
+        <div className="space-y-10">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i}>
+              <Skeleton className="h-4 w-32 mb-3" />
+              <Skeleton className="h-10 w-full bg-gray-100" />
+            </div>
+          ))}
+        </div>
+      </SkeletonGroup>
+    );
     }
 
     if (isTeacher === false) {

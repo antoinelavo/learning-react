@@ -103,24 +103,6 @@ export default function StudentsCreateClient() {
 
       if (insertError) {
         console.error('Error creating student request:', insertError);
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/a043678d-a737-45f3-96e4-d25e57b0c2af', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            runId: 'students_create_run1',
-            hypothesisId: 'H_insert',
-            location: 'app/students/new/StudentsCreateClient.jsx:handleSubmit',
-            message: 'Supabase student insert error',
-            data: {
-              hasError: true,
-              errorMessage: insertError?.message ?? null,
-              errorCode: insertError?.code ?? null,
-            },
-            timestamp: Date.now(),
-          }),
-        }).catch(() => {});
-        // #endregion
         setError('오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
         setSubmitting(false);
         return;

@@ -46,7 +46,8 @@ export default function LoginPage() {
 
       if (error) {
         setSubmitting(false);
-        alert('Error retrieving user data: ' + error.message);
+        console.error('Error retrieving user data:', error);
+        alert('사용자 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
       if (userData?.status === 'deleted') {
